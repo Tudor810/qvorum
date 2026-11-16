@@ -23,7 +23,7 @@ This document is the agreement between the clients (web app, mobile app) and the
 
 - `POST /auth/login` returns a **JWT**. Every other request (except the public ones marked *public*) sends it as `Authorization: Bearer <token>`.
 - The token is valid for 12 hours. A `401` on any request means the session is over: the client clears the token and shows the login screen.
-- Tokens are kept by the client: web in memory + `sessionStorage`, mobile in `expo-secure-store`.
+- Tokens are kept by the client: web in memory + `localStorage`, mobile in `expo-secure-store`.
 
 ### 1.3 Roles
 
