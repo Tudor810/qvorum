@@ -27,4 +27,22 @@ export const strings = {
     invalidInput: 'Please check your details and try again.',
     tooManyAttempts: 'Too many attempts. Please wait a moment and try again.',
   },
+  changePassword: {
+    title: 'Choose a new password',
+    intro: 'You are using a temporary password. Choose your own before you continue.',
+    currentPassword: 'Temporary password',
+    newPassword: 'New password',
+    confirmPassword: 'Repeat the new password',
+    rules: 'At least 8 characters, with a letter and a digit.',
+    submit: 'Save password',
+    currentRequired: 'Enter the temporary password from your email.',
+    newWeak: 'Use at least 8 characters, with a letter and a digit.',
+    newSameAsCurrent: 'The new password must be different from the temporary one.',
+    mismatch: 'The passwords do not match.',
+    currentWrong: 'The temporary password is wrong.',
+  },
+  dashboard: {
+    title: 'Dashboard',
+    welcome: 'Welcome',
+  },
 } as const
