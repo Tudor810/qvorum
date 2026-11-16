@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { strings } from '@qvorum/shared'
+import { PasswordInput } from '../../../components/PasswordInput'
 import { useLogin } from '../hooks/useLogin'
 
 export function LoginForm() {
@@ -9,6 +10,7 @@ export function LoginForm() {
 
   const id = useId()
   const emailErrorId = `${id}-email-error`
+  const passwordInputId = `${id}-password`
   const passwordErrorId = `${id}-password-error`
   
   return (
@@ -36,11 +38,13 @@ export function LoginForm() {
         )}
       </label>
 
-      <label className="field">
-        <span className="label">{strings.auth.password}</span>
-        <input
-          className="input"
-          type="password"
+      {/* Not a wrapping <label>: the field contains the show-password button. */}
+      <div className="field">
+        <label className="label" htmlFor={passwordInputId}>
+          {strings.auth.password}
+        </label>
+        <PasswordInput
+          id={passwordInputId}
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -52,7 +56,7 @@ export function LoginForm() {
             {fieldErrors.password}
           </span>
         )}
-      </label>
+      </div>
 
       {error && (
         <p className="alert alert-danger" role="alert">

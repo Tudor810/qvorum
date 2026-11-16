@@ -15,6 +15,8 @@ export const strings = {
     title: 'Log in',
     email: 'Email',
     password: 'Password',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     logIn: 'Log in',
     logOut: 'Log out',
     emailRequired: 'Enter your email address.',

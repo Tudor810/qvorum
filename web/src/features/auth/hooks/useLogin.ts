@@ -1,6 +1,5 @@
-import { strings } from '@qvorum/shared'
+import { strings, ApiError, NetworkError } from '@qvorum/shared'
 import { useState } from 'react'
-import { ApiError, NetworkError } from '@qvorum/shared/src/api/client' // adjust to your path
 import { tokenStore } from '../../../lib/api'
 import { loginRequest } from '../api/authApi'
 import type { LoginCredentials } from '../types'
