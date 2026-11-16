@@ -1,0 +1,60 @@
+// ViewModel of the session: owns "who is logged in" and the actions that change it.
+// Used once, by <AuthProvider>; every other component reads the result with useAuth().
+import { ApiError, type User } from '@qvorum/shared'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { tokenStore } from '../../../lib/api'
+import { currentUserRequest, loginRequest, logoutRequest } from '../api/authApi'
+import type { AuthContextValue, AuthStatus } from '../context/authContext'
+import type { LoginCredentials } from '../types'
+
+export function useAuthState(): AuthContextValue {
+  const [user, setUser] = useState<User | null>(null)
+  const [status, setStatus] = useState<AuthStatus>(() => (tokenStore.get() ? 'loading' : 'anonymous'))
+
+  // On start, restore the session from a saved token (GET /auth/me), so a refresh does not log out.
+  useEffect(() => {
+    if (!tokenStore.get()) return
+    let cancelled = false
+    currentUserRequest()
+      .then((me) => {
+        if (cancelled) return
+        setUser(me)
+        setStatus('authenticated')
+      })
+      .catch((err) => {
+        if (cancelled) return
+        // Only an invalid or expired token means "logged out"; keep it if the server is just unreachable.
+        if (err instanceof ApiError && err.status === 401) tokenStore.set(null)
+        setUser(null)
+        setStatus('anonymous')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const login = useCallback(async (credentials: LoginCredentials) => {
+    const response = await loginRequest(credentials)
+    tokenStore.set(response.token)
+    setUser(response.user)
+    setStatus('authenticated')
+    return response.user
+  }, [])
+
+  const logout = useCallback(async () => {
+    await logoutRequest().catch(() => {}) // the session ends locally even if the server is unreachable
+    tokenStore.set(null)
+    setUser(null)
+    setStatus('anonymous')
+  }, [])
+
+  const passwordChanged = useCallback(() => {
+    setUser((current) => (current ? { ...current, mustChangePassword: false } : current))
+  }, [])
+
+  // The same object while nothing changes, so components reading the context do not re-render for nothing.
+  return useMemo(
+    () => ({ status, user, login, logout, passwordChanged }),
+    [status, user, login, logout, passwordChanged],
+  )
+}

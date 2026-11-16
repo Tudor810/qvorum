@@ -1,8 +1,7 @@
-import { strings, ApiError, NetworkError } from '@qvorum/shared'
+import { strings, ApiError, NetworkError, type User } from '@qvorum/shared'
 import { useState } from 'react'
-import { tokenStore } from '../../../lib/api'
-import { loginRequest } from '../api/authApi'
 import type { LoginCredentials } from '../types'
+import { useAuth } from './useAuth'
 
 type FieldErrors = { email?: string; password?: string }
 
@@ -34,28 +33,27 @@ function messageFor(err: unknown): string {
 }
 
 export function useLogin() {
+  const { login } = useAuth()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
 
-  // Resolves to true on success so the view knows when to navigate.
-  async function submit(credentials: LoginCredentials): Promise<boolean> {
+  // Resolves to the logged-in user on success (so the view can decide where to go), null otherwise.
+  async function submit(credentials: LoginCredentials): Promise<User | null> {
     const trimmed = { ...credentials, email: credentials.email.trim() }
 
     const errors = validate(trimmed)
     setFieldErrors(errors)
 
     setError(null)
-    if (Object.keys(errors).length > 0) return false
+    if (Object.keys(errors).length > 0) return null
 
     setLoading(true)
     try {
-      const { token } = await loginRequest(trimmed)
-      tokenStore.set(token)
-      return true
+      return await login(trimmed)
     } catch (err) {
       setError(messageFor(err))
-      return false
+      return null
     } finally {
       setLoading(false)
     }
