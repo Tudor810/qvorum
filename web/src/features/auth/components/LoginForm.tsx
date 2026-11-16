@@ -1,10 +1,13 @@
 import { useId, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { strings } from '@qvorum/shared'
 import { PasswordInput } from '../../../components/PasswordInput'
 import { useLogin } from '../hooks/useLogin'
+import { homePathFor } from '../utils/routes'
 
 export function LoginForm() {
   const { loading, error, fieldErrors, submit } = useLogin()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
@@ -14,9 +17,11 @@ export function LoginForm() {
   const passwordErrorId = `${id}-password-error`
   
   return (
-    <form className="card stack" onSubmit={(e) => {
+    <form className="card stack" onSubmit={async (e) => {
       e.preventDefault()
-      void submit({email, password})
+      const user = await submit({ email, password })
+      // replace: the Back button should not return to the login form.
+      if (user) navigate(homePathFor(user), { replace: true })
     }} noValidate>
       <h2>{strings.auth.title}</h2>
 

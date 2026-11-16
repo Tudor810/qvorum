@@ -1,15 +1,23 @@
-import { createBrowserRouter, redirect } from 'react-router'
+import { createBrowserRouter } from 'react-router'
+import { AppLayout } from './AppLayout'
 import { AuthLayout } from './AuthLayout'
-import { LoginForm, ChangePasswordForm } from '../features/auth'
+import { ChangePasswordForm, GuestOnly, HomeRedirect, LoginForm, RequireAuth } from '../features/auth'
+import { DashboardPage } from '../features/dashboard'
 
 export const router = createBrowserRouter([
+  // Only for visitors who are not logged in.
   {
-    Component: AuthLayout,
+    Component: GuestOnly,
+    children: [{ Component: AuthLayout, children: [{ path: '/login', Component: LoginForm }] }],
+  },
+  // Only for logged-in users; a temporary password keeps them on /change-password.
+  {
+    Component: RequireAuth,
     children: [
-      { path: '/login', Component: LoginForm },
-      { path: '/change-password', Component: ChangePasswordForm },
+      { Component: AuthLayout, children: [{ path: '/change-password', Component: ChangePasswordForm }] },
+      { Component: AppLayout, children: [{ path: '/dashboard', Component: DashboardPage }] },
     ],
   },
-  { path: '/', loader: () => redirect('/login') },
-  { path: '*', loader: () => redirect('/login') },
+  { path: '/', Component: HomeRedirect },
+  { path: '*', Component: HomeRedirect },
 ])
