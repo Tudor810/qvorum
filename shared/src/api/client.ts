@@ -3,6 +3,11 @@ export interface ApiClientConfig {
   baseUrl: string
   /** Current JWT Token. */
   getToken: () => string | null | Promise<string | null>
+  /**
+   * The association the administrator is working on, sent as X-Association-Id on every request
+   * (docs/api-contract.md, section 1.4). Optional: residents and the president never need it.
+   */
+  getAssociationId?: () => number | null
 }
 
 export class NetworkError extends Error {
@@ -37,7 +42,7 @@ async function parseBody(response: Response): Promise<unknown> {
   }
 }
 
-export function createApiClient({ baseUrl, getToken }: ApiClientConfig) {
+export function createApiClient({ baseUrl, getToken, getAssociationId }: ApiClientConfig) {
   const root = baseUrl.replace(/\/+$/, '')
 
   async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -45,6 +50,8 @@ export function createApiClient({ baseUrl, getToken }: ApiClientConfig) {
     const headers: Record<string, string> = { Accept: 'application/json' }
     if (body !== undefined) headers['Content-Type'] = 'application/json'
     if (token) headers.Authorization = `Bearer ${token}`
+    const associationId = getAssociationId?.()
+    if (associationId != null) headers['X-Association-Id'] = String(associationId)
 
     let response: Response
     try {

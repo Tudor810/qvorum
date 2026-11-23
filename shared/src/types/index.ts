@@ -35,3 +35,76 @@ export interface AuthResponse {
   token: string
   user: User
 }
+
+// ---------- Associations, apartments and meters (UC11, UC12) ----------
+
+export interface Staircase {
+  id: Id
+  name: string
+}
+
+export interface Association {
+  id: Id
+  name: string
+  address: string
+  fiscalCode: string
+  iban: string
+  /** Day of the month the bill is due, 1-28. */
+  dueDay: number
+  /** Meter readings are accepted from this day... */
+  readingStartDay: number
+  /** ...until this day of the month. */
+  readingEndDay: number
+  /** Percent per day late, e.g. 0.2. */
+  penaltyRate: number
+  graceDays: number
+  /** Invoices above it need the president's approval. */
+  approvalThreshold: Money
+  staircases: Staircase[]
+}
+
+export type MeterType = 'COLD_WATER' | 'HOT_WATER' | 'GAS'
+
+export interface MeterReading {
+  id: Id
+  meterId: Id
+  /** "2026-10" */
+  month: string
+  value: number
+  consumption: number
+  photoUrl: string
+  submittedAt: string
+}
+
+export interface Meter {
+  id: Id
+  type: MeterType
+  serialNumber: string
+  lastReading: MeterReading | null
+}
+
+export interface Apartment {
+  id: Id
+  staircaseId: Id
+  number: string
+  floor: number
+  /** m² */
+  area: number
+  /** Cotă-parte, e.g. 0.0234. */
+  share: number
+  /** Current declaration. */
+  occupants: number
+  meters: Meter[]
+  /** Name on the apartment's account, if it has one. */
+  residentName: string | null
+}
+
+/** Body of POST /apartments and PUT /apartments/{id}. On PUT, meters without an id are new; missing meters are removed. */
+export interface ApartmentInput {
+  staircaseId: Id
+  number: string
+  floor: number
+  area: number
+  share: number
+  meters: { id: Id | null; type: MeterType; serialNumber: string }[]
+}
