@@ -52,9 +52,11 @@ export function useAuthState(): AuthContextValue {
     setUser((current) => (current ? { ...current, mustChangePassword: false } : current))
   }, [])
 
+  const userUpdated = useCallback((updated: User) => setUser(updated), [])
+
   // The same object while nothing changes, so components reading the context do not re-render for nothing.
   return useMemo(
-    () => ({ status, user, login, logout, passwordChanged }),
-    [status, user, login, logout, passwordChanged],
+    () => ({ status, user, login, logout, passwordChanged, userUpdated }),
+    [status, user, login, logout, passwordChanged, userUpdated],
   )
 }

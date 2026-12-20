@@ -17,6 +17,8 @@ export interface AuthContextValue {
   logout: () => Promise<void>
   /** Call after the temporary password was changed, so the guards let the user through. */
   passwordChanged: () => void
+  /** Call after the user's own data changed (UC2 profile), so every page shows the new values. */
+  userUpdated: (user: User) => void
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

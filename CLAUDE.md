@@ -78,7 +78,8 @@ Stay inside the feature folder. Outside it, only these additions are allowed, an
 
 - `shared/src/types/index.ts`, `shared/src/api/<area>.ts`, `shared/src/index.ts`, `shared/src/strings.ts`
 - `web/src/app/routes.ts` (the feature's routes) and the menu array in the layout (e.g. `ResidentLayout.tsx`)
-- `web/src/mocks/handlers.ts` (mocks for the feature's endpoints, matching the contract)
+- `web/src/mocks/<area>.ts` (mocks for the feature's endpoints, matching the contract) and its line in
+  `web/src/mocks/handlers.ts`
 
 Anything else outside the feature folder: ask first, or report it as a found bug.
 
@@ -95,8 +96,15 @@ Steps:
 
 ## Mocks and tests
 
+- **Every endpoint a feature uses that the server does not implement yet gets a mock**, with realistic
+  data and the contract's errors. Endpoints the server has are not mocked. Check `server/.../controller`
+  to see what exists; remove a mock when the server implements its endpoint.
 - MSW 3: import from `msw/http` (`http`, `HttpResponse`). In the browser the mocks run when
   `VITE_API_MOCKS=true` (`main.tsx`); requests without a mock go to the real server.
+- One file per area in `web/src/mocks/` (e.g. `me.ts`), collected in `handlers.ts`. Helpers in
+  `mocks/utils.ts`: `apiUrl()` (exact paths), `apiError()`, `latency()`, `loggedInUser()` (asks the real
+  `GET /auth/me`, so mocks answer for whoever is logged in), and `mockDb` (in-memory, a reload forgets it).
+- Document in the area file how to trigger each error path (e.g. a magic value that returns 409).
 - Vitest + Testing Library (`web/vitest.config.ts`, `web/src/test/`). The same handlers run in Node
   (`test/server.ts`); a request without a mock fails the test (`onUnhandledFrame: 'error'`).
   Override per test with `server.use(...)`.

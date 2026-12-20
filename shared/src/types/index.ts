@@ -36,6 +36,22 @@ export interface AuthResponse {
   user: User
 }
 
+// UC2 – Manage own profile
+
+/** PUT /me: the details a user may edit themselves. phone: null when left empty. */
+export interface ProfileInput {
+  firstName: string
+  lastName: string
+  phone: string | null
+}
+
+/** PUT /me/credentials: send the current password and at least one of the new values; the other is null. */
+export interface CredentialsInput {
+  currentPassword: string
+  newEmail: string | null
+  newPassword: string | null
+}
+
 // ---------- Associations, apartments and meters (UC11, UC12) ----------
 
 export interface Staircase {

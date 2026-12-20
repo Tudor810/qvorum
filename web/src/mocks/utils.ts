@@ -1,0 +1,58 @@
+// Helpers for the mock handlers.
+import type { ApiErrorBody, User } from '@qvorum/shared'
+import { delay } from 'msw'
+import { HttpResponse } from 'msw/http'
+
+/** The full address of an endpoint, e.g. apiUrl('/me'). Exact paths, so '/me' never matches '/auth/me'. */
+export function apiUrl(path: string): string {
+  return `${import.meta.env.VITE_API_URL.replace(/\/+$/, '')}${path}`
+}
+
+/** A short pause in the browser, so loading states are visible; none in tests. */
+export function latency() {
+  return delay(import.meta.env.MODE === 'test' ? 0 : 400)
+}
+
+/** An error response with the contract's body (docs/api-contract.md, section 1.6). */
+export function apiError(status: number, message: string, fields?: ApiErrorBody['fields']) {
+  return HttpResponse.json<ApiErrorBody>(fields ? { message, fields } : { message }, { status })
+}
+
+/**
+ * The logged-in user, asked from the REAL server (GET /auth/me is implemented there), with the
+ * changes made through the mocks applied on top. Returns an error response when there is no session.
+ */
+export async function loggedInUser(request: Request): Promise<User | Response> {
+  const response = await fetch(apiUrl('/auth/me'), {
+    headers: { Authorization: request.headers.get('Authorization') ?? '' },
+  })
+  if (!response.ok) return apiError(response.status, 'Your session has ended. Log in again.')
+  const user = (await response.json()) as User
+  return { ...user, ...mockDb.profileChanges.get(user.id) }
+}
+
+/**
+ * What the mocks remember while the page is open (a reload forgets it). The real server never sees it,
+ * so after a reload the header and the login use the server's data again.
+ */
+export const mockDb = {
+  /** Profile changes per user id (UC2). */
+  profileChanges: new Map<number, Partial<User>>(),
+  /** Passwords changed through the mocks, per user id. Everyone else has the seed password. */
+  passwords: new Map<number, string>(),
+}
+
+/** The password of every seeded test account (server/src/main/resources/db/migration/V2). */
+export const SEED_PASSWORD = 'Test1234!'
+
+/** Emails that already belong to an account, for the "already used" error. */
+export const SEED_EMAILS = [
+  'admin@qvorum.test',
+  'resident@qvorum.test',
+  'president@qvorum.test',
+  'newresident@qvorum.test',
+]
+
+export function passwordOf(userId: number): string {
+  return mockDb.passwords.get(userId) ?? SEED_PASSWORD
+}
