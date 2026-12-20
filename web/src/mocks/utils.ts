@@ -1,5 +1,5 @@
 // Helpers for the mock handlers.
-import type { ApiErrorBody, User } from '@qvorum/shared'
+import type { ApiErrorBody, IssueReport, User } from '@qvorum/shared'
 import { delay } from 'msw'
 import { HttpResponse } from 'msw/http'
 
@@ -42,6 +42,8 @@ export const mockDb = {
   passwords: new Map<number, string>(),
   /** Announcement ids each user confirmed reading (UC3), on top of the ones read in the seed. */
   announcementReads: new Map<number, Set<number>>(),
+  /** Each resident's issue reports (UC10), created from the seed on first use. */
+  issues: new Map<number, IssueReport[]>(),
 }
 
 /** The password of every seeded test account (server/src/main/resources/db/migration/V2). */

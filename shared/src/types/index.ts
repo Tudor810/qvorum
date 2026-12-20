@@ -1,5 +1,5 @@
 // Entities are added once the ERD is agreed with the server.
-import type { AnnouncementType, Role } from '../constants'
+import type { AnnouncementType, IssueCategory, IssueStatus, Role } from '../constants'
 
 export type Id = number
 
@@ -140,4 +140,46 @@ export interface Announcement {
   read: boolean
   /** How many residents confirmed reading it (for the administrator and the president). */
   readCount: number
+}
+
+// UC10 – Report an issue and track its status
+
+export interface ServiceCompany {
+  id: Id
+  name: string
+  /** The kind of work the company does. */
+  domain: IssueCategory
+  email: string
+  phone: string
+}
+
+export interface IssueStatusChange {
+  status: IssueStatus
+  comment: string | null
+  /** Date and time, ISO 8601 in UTC. */
+  changedAt: string
+}
+
+export interface IssueReport {
+  id: Id
+  apartmentNumber: string
+  category: IssueCategory
+  description: string
+  photoUrl: string | null
+  status: IssueStatus
+  /** The company the administrator assigned (UC17), once the issue is in progress. */
+  serviceCompany: ServiceCompany | null
+  createdAt: string
+  /** Every status the issue went through, oldest first. */
+  history: IssueStatusChange[]
+}
+
+/**
+ * POST /issues. photo: a Blob/File on the web; on React Native the { uri, name, type } object
+ * that FormData accepts there.
+ */
+export interface IssueInput {
+  category: IssueCategory
+  description: string
+  photo: Blob | { uri: string; name: string; type: string } | null
 }

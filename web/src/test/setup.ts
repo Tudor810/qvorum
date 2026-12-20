@@ -1,4 +1,8 @@
 // Runs before every test file.
+//
+// File uploads: in the jsdom environment MSW never finishes reading a multipart body (a photo upload),
+// so page tests override the upload endpoint, and the multipart path itself is tested in Node
+// (files starting with "// @vitest-environment node", e.g. src/mocks/issues.test.ts).
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
@@ -10,9 +14,10 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {
   cleanup()
   server.resetHandlers()
-  localStorage.clear()
+  globalThis.localStorage?.clear() // missing in the tests that run in Node (// @vitest-environment node)
   mockDb.profileChanges.clear()
   mockDb.passwords.clear()
   mockDb.announcementReads.clear()
+  mockDb.issues.clear()
 })
 afterAll(() => server.close())

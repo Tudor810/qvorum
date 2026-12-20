@@ -108,6 +108,10 @@ Steps:
 - Vitest + Testing Library (`web/vitest.config.ts`, `web/src/test/`). The same handlers run in Node
   (`test/server.ts`); a request without a mock fails the test (`onUnhandledFrame: 'error'`).
   Override per test with `server.use(...)`.
+- **File uploads (multipart):** in the jsdom environment MSW never finishes reading a multipart body. Page
+  tests override the upload endpoint with `server.use(...)` and check only the request type; the multipart
+  content is tested in Node, in a file that starts with `// @vitest-environment node`
+  (example: `web/src/mocks/issues.test.ts`). Photos in mocks become `data:` URLs.
 - Render pages through the real routes: `renderRoutes(routes, '/path')` from `test/render.tsx`.
   Sample data in `test/fixtures.ts`. Find elements by role and label using `strings`, not CSS classes.
 - Test accounts on the real server (seed data): `admin@qvorum.test`, `resident@qvorum.test`,

@@ -48,7 +48,9 @@ export function createApiClient({ baseUrl, getToken, getAssociationId }: ApiClie
   async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const token = await getToken()
     const headers: Record<string, string> = { Accept: 'application/json' }
-    if (body !== undefined) headers['Content-Type'] = 'application/json'
+    // FormData (file uploads) sets its own multipart Content-Type, with the boundary.
+    const isForm = typeof FormData !== 'undefined' && body instanceof FormData
+    if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
     if (token) headers.Authorization = `Bearer ${token}`
     const associationId = getAssociationId?.()
     if (associationId != null) headers['X-Association-Id'] = String(associationId)
@@ -58,7 +60,7 @@ export function createApiClient({ baseUrl, getToken, getAssociationId }: ApiClie
       response = await fetch(`${root}${path}`, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
       })
     } catch {
       throw new NetworkError()
@@ -71,6 +73,8 @@ export function createApiClient({ baseUrl, getToken, getAssociationId }: ApiClie
   return {
     get: <T>(path: string) => request<T>('GET', path),
     post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),
+    /** multipart/form-data, for uploads (contract §1.1: photos up to 5 MB, JPEG or PNG). */
+    postForm: <T>(path: string, form: FormData) => request<T>('POST', path, form),
     put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
     delete: <T>(path: string) => request<T>('DELETE', path),
   }
