@@ -40,6 +40,8 @@ export const mockDb = {
   profileChanges: new Map<number, Partial<User>>(),
   /** Passwords changed through the mocks, per user id. Everyone else has the seed password. */
   passwords: new Map<number, string>(),
+  /** Announcement ids each user confirmed reading (UC3), on top of the ones read in the seed. */
+  announcementReads: new Map<number, Set<number>>(),
 }
 
 /** The password of every seeded test account (server/src/main/resources/db/migration/V2). */

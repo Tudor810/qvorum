@@ -1,9 +1,8 @@
 // ViewModel of the "Personal details" form: name and phone (PUT /me).
-import type { User } from '@qvorum/shared'
+import { errorMessage, fieldErrorsFrom, type User } from '@qvorum/shared'
 import { useState } from 'react'
 import { updateProfileRequest } from '../api/profileApi'
 import type { DetailsValues, FieldErrors } from '../types'
-import { errorMessage, fieldErrorsFrom } from '../utils/serverErrors'
 import { toProfileInput, validateDetails } from '../utils/validation'
 
 export function useDetailsForm(profile: User, onSaved: (user: User) => void) {

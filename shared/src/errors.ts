@@ -1,5 +1,7 @@
 // Reads the contract's error body ({ message, fields? }, docs/api-contract.md §1.6).
-import { ApiError, NetworkError, strings, type ApiErrorBody } from '@qvorum/shared'
+import { ApiError, NetworkError } from './api/client'
+import { strings } from './strings'
+import type { ApiErrorBody } from './types'
 
 /** The server's message for the user, or ours when it sent none. */
 export function errorMessage(err: unknown): string {

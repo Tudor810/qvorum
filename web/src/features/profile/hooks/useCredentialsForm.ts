@@ -1,10 +1,9 @@
 // ViewModel of the "Email and password" form (PUT /me/credentials). The server confirms the change by
 // email and SMS and ends the user's other sessions; this session stays logged in.
-import { ApiError, strings, type User } from '@qvorum/shared'
+import { ApiError, errorMessage, fieldErrorsFrom, strings, type User } from '@qvorum/shared'
 import { useState } from 'react'
 import { changeCredentialsRequest } from '../api/profileApi'
 import type { CredentialsValues, FieldErrors } from '../types'
-import { errorMessage, fieldErrorsFrom } from '../utils/serverErrors'
 import { toCredentialsInput, validateCredentials } from '../utils/validation'
 
 const EMPTY: CredentialsValues = { currentPassword: '', newEmail: '', newPassword: '', confirmPassword: '' }

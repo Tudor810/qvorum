@@ -1,5 +1,5 @@
 // Entities are added once the ERD is agreed with the server.
-import type { Role } from '../constants'
+import type { AnnouncementType, Role } from '../constants'
 
 export type Id = number
 
@@ -123,4 +123,21 @@ export interface ApartmentInput {
   area: number
   share: number
   meters: { id: Id | null; type: MeterType; serialNumber: string }[]
+}
+
+// UC3 – View notice board and confirm reading
+
+export interface Announcement {
+  id: Id
+  title: string
+  content: string
+  type: AnnouncementType
+  /** When the work or change happens, if it has a date (e.g. the day the water is shut off). */
+  eventDate: IsoDate | null
+  /** Date and time, ISO 8601 in UTC. */
+  publishedAt: string
+  /** Whether the calling resident confirmed reading it. */
+  read: boolean
+  /** How many residents confirmed reading it (for the administrator and the president). */
+  readCount: number
 }

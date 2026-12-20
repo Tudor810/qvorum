@@ -5,6 +5,7 @@ import { ResidentLayout } from './ResidentLayout'
 import { ChangePasswordForm, GuestOnly, HomeRedirect, LoginForm, RequireAuth } from '../features/auth'
 import { DashboardPage } from '../features/dashboard'
 import { HomePage } from '../features/home'
+import { AnnouncementPage, NoticeBoardPage } from '../features/notice-board'
 import { ProfilePage } from '../features/profile'
 
 // The route tree on its own, so tests can render the real app routes in a memory router.
@@ -25,6 +26,8 @@ export const routes: RouteObject[] = [
         Component: ResidentLayout,
         children: [
           { path: '/home', Component: HomePage },
+          { path: '/notice-board', Component: NoticeBoardPage },
+          { path: '/notice-board/:id', Component: AnnouncementPage },
           { path: '/profile', Component: ProfilePage },
           // { path: '/notice-board', Component: NoticeBoardPage }, ... one line per page
         ],

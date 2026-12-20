@@ -13,5 +13,6 @@ afterEach(() => {
   localStorage.clear()
   mockDb.profileChanges.clear()
   mockDb.passwords.clear()
+  mockDb.announcementReads.clear()
 })
 afterAll(() => server.close())

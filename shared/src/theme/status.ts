@@ -21,6 +21,10 @@ export const STATUS_TONES: Record<string, Tone> = {
   CLOSED: 'neutral',
   APPROVED: 'success',
   REJECTED: 'danger',
+  // Notice board post types
+  ANNOUNCEMENT: 'brand',
+  PLANNED_WORK: 'warning',
+  BUILDING_CHANGE: 'info',
 }
 
 /** Tone for a status value; unknown values are neutral. */

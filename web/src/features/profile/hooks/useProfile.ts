@@ -1,9 +1,8 @@
 // ViewModel of the profile page: loads the profile (GET /me) and keeps it up to date after a save.
-import type { User } from '@qvorum/shared'
+import { errorMessage, type User } from '@qvorum/shared'
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../../auth'
 import { profileRequest } from '../api/profileApi'
-import { errorMessage } from '../utils/serverErrors'
 
 export function useProfile() {
   const { userUpdated } = useAuth()

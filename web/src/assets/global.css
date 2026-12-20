@@ -4,7 +4,7 @@
  *
  * Classes: .container .stack .row .card .btn (.btn-primary .btn-secondary .btn-ghost .btn-danger
  * .btn-sm .btn-lg .btn-block) .field .label .input .hint .error .badge (.badge-{tone})
- * .alert (.alert-{tone}) .text-muted .text-subtle .text-sm .text-xs, headings h1-h3.
+ * .list-plain .alert (.alert-{tone}) .text-muted .text-subtle .text-sm .text-xs, headings h1-h3.
  */
 
 *,
@@ -120,6 +120,13 @@ p {
   align-items: center;
   gap: var(--space-sm);
   flex-wrap: wrap;
+}
+
+/* A list without bullets or indentation, e.g. a list of cards. */
+.list-plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 /* Header of the pages after login. */
