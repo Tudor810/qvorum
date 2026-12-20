@@ -4,7 +4,7 @@
  *
  * Classes: .container .stack .row .card .btn (.btn-primary .btn-secondary .btn-ghost .btn-danger
  * .btn-sm .btn-lg .btn-block) .field .label .input .hint .error .badge (.badge-{tone})
- * .list-plain .alert (.alert-{tone}) .text-muted .text-subtle .text-sm .text-xs, headings h1-h3.
+ * .list-plain .table (.table-scroll, .num) .alert (.alert-{tone}) .text-muted .text-subtle .text-sm .text-xs, headings h1-h3.
  */
 
 *,
@@ -120,6 +120,35 @@ p {
   align-items: center;
   gap: var(--space-sm);
   flex-wrap: wrap;
+}
+
+/* Data tables (reading history, bills). Wrap in .table-scroll so wide tables scroll on phones. */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 /* A list without bullets or indentation, e.g. a list of cards. */

@@ -174,14 +174,14 @@ export interface IssueReport {
   history: IssueStatusChange[]
 }
 
-/**
- * POST /issues. photo: a Blob/File on the web; on React Native the { uri, name, type } object
- * that FormData accepts there.
- */
+/** A file to upload: a Blob/File on the web; on React Native the { uri, name, type } object its FormData accepts. */
+export type UploadFile = Blob | { uri: string; name: string; type: string }
+
+/** POST /issues */
 export interface IssueInput {
   category: IssueCategory
   description: string
-  photo: Blob | { uri: string; name: string; type: string } | null
+  photo: UploadFile | null
 }
 
 // UC6 – Declare number of occupants
@@ -200,4 +200,12 @@ export interface OccupancyInput {
   occupants: number
   /** Must be the first day of a month. */
   validFrom: IsoDate
+}
+
+// UC5 – Submit meter readings
+
+/** POST /meters/{id}/readings: the value shown on the meter and a photo of it (both required). */
+export interface ReadingInput {
+  value: number
+  photo: UploadFile
 }

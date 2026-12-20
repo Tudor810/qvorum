@@ -2,7 +2,7 @@
 import { formatDate, strings } from '@qvorum/shared'
 import { Link, useLocation, useParams } from 'react-router'
 import { useIssue } from '../hooks/useIssue'
-import { photoSrc } from '../utils/photoSrc'
+import { photoSrc } from '../../../lib/photoSrc'
 import { IssueStatusBadge } from './IssueStatusBadge'
 
 const t = strings.issues

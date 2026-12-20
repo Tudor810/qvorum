@@ -1,5 +1,5 @@
 // Helpers for the mock handlers.
-import type { ApiErrorBody, IssueReport, OccupancyDeclaration, User } from '@qvorum/shared'
+import type { ApiErrorBody, IssueReport, Meter, MeterReading, OccupancyDeclaration, User } from '@qvorum/shared'
 import { delay } from 'msw'
 import { HttpResponse } from 'msw/http'
 
@@ -46,6 +46,8 @@ export const mockDb = {
   issues: new Map<number, IssueReport[]>(),
   /** The occupancy declaration per apartment id (UC6), once changed through the mocks. */
   occupancy: new Map<number, OccupancyDeclaration>(),
+  /** Each apartment's meters and their readings (UC5), created from the seed on first use. */
+  meters: new Map<number, { meters: Omit<Meter, 'lastReading'>[]; readings: MeterReading[] }>(),
 }
 
 /** The password of every seeded test account (server/src/main/resources/db/migration/V2). */

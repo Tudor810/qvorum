@@ -3,6 +3,7 @@
 import { announcementHandlers } from './announcements'
 import { issueHandlers } from './issues'
 import { meHandlers } from './me'
+import { meterHandlers } from './meters'
 import { occupancyHandlers } from './occupancy'
 
-export const handlers = [...meHandlers, ...announcementHandlers, ...issueHandlers, ...occupancyHandlers]
+export const handlers = [...meHandlers, ...announcementHandlers, ...issueHandlers, ...occupancyHandlers, ...meterHandlers]

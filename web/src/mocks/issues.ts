@@ -12,6 +12,7 @@ import {
   type User,
 } from '@qvorum/shared'
 import { http, HttpResponse } from 'msw/http'
+import { toDataUrl, uploadedFile } from './files'
 import { apiError, apiUrl, latency, loggedInUser, mockDb } from './utils'
 
 const PLUMBER: ServiceCompany = {
@@ -82,14 +83,6 @@ function issuesOf(user: User): IssueReport[] {
 
 let nextId = 1000
 
-/** A data: URL, so the photo can be shown without a file server (works in the browser and in tests). */
-async function toDataUrl(file: File): Promise<string> {
-  const bytes = new Uint8Array(await file.arrayBuffer())
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return `data:${file.type || 'image/jpeg'};base64,${btoa(binary)}`
-}
-
 export const issueHandlers = [
   // My issues, newest first
   http.get(apiUrl('/issues'), async ({ request }) => {
@@ -120,9 +113,7 @@ export const issueHandlers = [
     const form = await request.formData()
     const category = form.get('category')
     const description = String(form.get('description') ?? '').trim()
-    // Checked by shape, not instanceof File: in the tests the parsed upload is a different File class.
-    const entry = form.get('photo')
-    const photo = typeof entry === 'object' && entry !== null && entry.size > 0 ? entry : null
+    const photo = uploadedFile(form.get('photo'))
 
     if (!ISSUE_CATEGORIES.includes(category as IssueCategory)) {
       return apiError(400, 'Invalid data.', { category: 'Choose a category.' })

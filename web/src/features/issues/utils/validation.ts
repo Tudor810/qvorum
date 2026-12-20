@@ -1,5 +1,5 @@
 // The report form's rules (contract: description required; photo JPEG or PNG up to 5 MB).
-import { ISSUE_CATEGORIES, PHOTO_MAX_BYTES, PHOTO_TYPES, strings, type IssueCategory } from '@qvorum/shared'
+import { ISSUE_CATEGORIES, photoProblem, strings, type IssueCategory } from '@qvorum/shared'
 
 const t = strings.issues
 
@@ -14,9 +14,8 @@ export type ReportErrors = Partial<Record<keyof ReportValues, string>>
 /** The photo's problem, or null when it can be sent. */
 export function photoError(photo: File | null): string | null {
   if (!photo) return null
-  if (!(PHOTO_TYPES as readonly string[]).includes(photo.type)) return t.photoType
-  if (photo.size > PHOTO_MAX_BYTES) return t.photoTooLarge
-  return null
+  const problem = photoProblem(photo)
+  return problem === 'TYPE' ? t.photoType : problem === 'SIZE' ? t.photoTooLarge : null
 }
 
 export function validateReport(values: ReportValues): ReportErrors {
