@@ -19,5 +19,6 @@ afterEach(() => {
   mockDb.passwords.clear()
   mockDb.announcementReads.clear()
   mockDb.issues.clear()
+  mockDb.occupancy.clear()
 })
 afterAll(() => server.close())

@@ -183,3 +183,21 @@ export interface IssueInput {
   description: string
   photo: Blob | { uri: string; name: string; type: string } | null
 }
+
+// UC6 – Declare number of occupants
+
+export interface OccupancyDeclaration {
+  apartmentId: Id
+  occupants: number
+  /** The first day of the month the number applies from, e.g. "2027-01-01". */
+  validFrom: IsoDate
+  /** When it was declared, ISO 8601 in UTC. */
+  declaredAt: string
+}
+
+/** PUT /apartments/{id}/occupancy */
+export interface OccupancyInput {
+  occupants: number
+  /** Must be the first day of a month. */
+  validFrom: IsoDate
+}

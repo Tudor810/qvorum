@@ -12,3 +12,10 @@ export function formatMoney(amount: Money): string {
 export function formatDate(value: IsoDate | Date): string {
   return date.format(typeof value === 'string' ? new Date(value) : value)
 }
+
+const month = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+/** "2026-12" or "2026-12-01" → "December 2026" */
+export function formatMonth(value: string): string {
+  return month.format(new Date(`${value.slice(0, 7)}-01T00:00:00Z`))
+}
