@@ -1,12 +1,13 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AppLayout } from './AppLayout'
 import { AuthLayout } from './AuthLayout'
 import { ResidentLayout } from './ResidentLayout'
 import { ChangePasswordForm, GuestOnly, HomeRedirect, LoginForm, RequireAuth } from '../features/auth'
 import { DashboardPage } from '../features/dashboard'
-export { HomePage } from './components/HomePage'
+import { HomePage } from '../features/home'
 
-export const router = createBrowserRouter([
+// The route tree on its own, so tests can render the real app routes in a memory router.
+export const routes: RouteObject[] = [
   // Only for visitors who are not logged in.
   {
     Component: GuestOnly,
@@ -30,4 +31,6 @@ export const router = createBrowserRouter([
   },
   { path: '/', Component: HomeRedirect },
   { path: '*', Component: HomeRedirect },
-])
+]
+
+export const router = createBrowserRouter(routes)
