@@ -47,12 +47,12 @@ describe('ChangePasswordForm', () => {
     expect(await screen.findByText(strings.changePassword.currentWrong)).toBeInTheDocument()
   })
 
-  it('lets the user in once the password is changed', async () => {
+  it('opens the resident home page once the password is changed', async () => {
     server.use(http.put('*/me/password', () => new HttpResponse(null, { status: 204 })))
     const { router } = renderRoutes(routes, '/change-password')
 
     await fill('Temp1234', 'NewPass123')
 
-    await waitFor(() => expect(router.state.location.pathname).not.toBe('/change-password'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/home'))
   })
 })

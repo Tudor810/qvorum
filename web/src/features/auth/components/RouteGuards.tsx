@@ -2,7 +2,7 @@
 // who is not logged in (401) or has not changed the temporary password yet (403).
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
-import { CHANGE_PASSWORD_PATH, DASHBOARD_PATH, LOGIN_PATH, homePathFor } from '../utils/routes'
+import { CHANGE_PASSWORD_PATH, LOGIN_PATH, homePathFor } from '../utils/routes'
 
 /** Pages for logged-in users. A temporary password keeps the user on the change-password page. */
 export function RequireAuth() {
@@ -14,7 +14,7 @@ export function RequireAuth() {
     return <Navigate to={CHANGE_PASSWORD_PATH} replace />
   }
   if (!user.mustChangePassword && pathname === CHANGE_PASSWORD_PATH) {
-    return <Navigate to={DASHBOARD_PATH} replace />
+    return <Navigate to={homePathFor(user)} replace />
   }
   return <Outlet />
 }

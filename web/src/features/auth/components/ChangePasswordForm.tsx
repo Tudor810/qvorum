@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router'
 import { PasswordInput } from '../../../components/PasswordInput'
 import { useAuth } from '../hooks/useAuth'
 import { useChangePassword, type ChangePasswordInput } from '../hooks/useChangePassword'
-import { DASHBOARD_PATH } from '../utils/routes'
+import { homePathFor } from '../utils/routes'
 
 const FIELDS: { name: keyof ChangePasswordInput; label: string; autoComplete: string }[] = [
   { name: 'currentPassword', label: strings.changePassword.currentPassword, autoComplete: 'current-password' },
@@ -15,7 +15,7 @@ const FIELDS: { name: keyof ChangePasswordInput; label: string; autoComplete: st
 
 export function ChangePasswordForm() {
   const { loading, error, fieldErrors, submit } = useChangePassword()
-  const { logout } = useAuth()
+  const { user, logout } = useAuth()
   const navigate = useNavigate()
   const id = useId()
   const [values, setValues] = useState<ChangePasswordInput>({
@@ -33,7 +33,8 @@ export function ChangePasswordForm() {
       noValidate
       onSubmit={async (e) => {
         e.preventDefault()
-        if (await submit(values)) navigate(DASHBOARD_PATH, { replace: true })
+        // The context updates after this render, so compute the home page from the changed user.
+        if ((await submit(values)) && user) navigate(homePathFor({ ...user, mustChangePassword: false }), { replace: true })
       }}
     >
       <h2>{strings.changePassword.title}</h2>

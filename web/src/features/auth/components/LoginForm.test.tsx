@@ -8,7 +8,6 @@ import { tokenStore } from '../../../lib/api'
 import { resident } from '../../../test/fixtures'
 import { renderRoutes } from '../../../test/render'
 import { server } from '../../../test/server'
-import { homePathFor } from '../utils/routes'
 
 async function logIn(email: string, password: string) {
   const user = userEvent.setup()
@@ -27,13 +26,13 @@ describe('LoginForm', () => {
     expect(screen.getByText(strings.auth.passwordRequired)).toBeInTheDocument()
   })
 
-  it('saves the token and opens the home page after a successful login', async () => {
+  it('saves the token and opens the resident home page after a successful login', async () => {
     server.use(http.post('*/auth/login', () => HttpResponse.json({ token: 'jwt-1', user: resident })))
     const { router } = renderRoutes(routes, '/login')
 
     await logIn(resident.email, 'Test1234!')
 
-    await waitFor(() => expect(router.state.location.pathname).toBe(homePathFor(resident)))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/home'))
     expect(tokenStore.get()).toBe('jwt-1')
   })
 
@@ -45,6 +44,16 @@ describe('LoginForm', () => {
     await logIn(user.email, 'Temp1234')
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/change-password'))
+  })
+
+  it('opens the dashboard for an administrator', async () => {
+    const admin = { ...resident, roles: ['ADMINISTRATOR' as const], associationId: null, apartmentId: null }
+    server.use(http.post('*/auth/login', () => HttpResponse.json({ token: 'jwt-1', user: admin })))
+    const { router } = renderRoutes(routes, '/login')
+
+    await logIn(admin.email, 'Test1234!')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard'))
   })
 
   it('explains a wrong email or password', async () => {
