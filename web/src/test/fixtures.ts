@@ -1,0 +1,14 @@
+// Sample data for tests. Build variations with spreads: { ...resident, mustChangePassword: true }.
+import type { User } from '@qvorum/shared'
+
+export const resident: User = {
+  id: 2,
+  firstName: 'Ana',
+  lastName: 'Popescu',
+  email: 'resident@qvorum.test',
+  phone: null,
+  roles: ['RESIDENT'],
+  associationId: 1,
+  apartmentId: 1,
+  mustChangePassword: false,
+}
