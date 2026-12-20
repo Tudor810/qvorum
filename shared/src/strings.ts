@@ -41,6 +41,18 @@ export const strings = {
     mismatch: 'The passwords do not match.',
     currentWrong: 'The temporary password is wrong.',
   },
+  residentNav: {
+    label: 'Main menu',
+    home: 'Home',
+    noticeBoard: 'Notice board',
+    bills: 'Bills & payments',
+    meters: 'Meter readings',
+    occupants: 'Occupants',
+    votes: 'Votes',
+    issues: 'Issue reports',
+    notifications: 'Notifications',
+    profile: 'Profile',
+  },
   dashboard: {
     title: 'Dashboard',
     welcome: 'Welcome',
