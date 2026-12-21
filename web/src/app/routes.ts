@@ -3,6 +3,7 @@ import { AppLayout } from './AppLayout'
 import { AuthLayout } from './AuthLayout'
 import { ResidentLayout } from './ResidentLayout'
 import { ChangePasswordForm, GuestOnly, HomeRedirect, LoginForm, RequireAuth } from '../features/auth'
+import { BillPage, BillsPage, PaymentsPage, ReceiptPage } from '../features/bills'
 import { DashboardPage } from '../features/dashboard'
 import { HomePage } from '../features/home'
 import { MeterPage, MetersPage } from '../features/meters'
@@ -31,6 +32,10 @@ export const routes: RouteObject[] = [
           { path: '/home', Component: HomePage },
           { path: '/notice-board', Component: NoticeBoardPage },
           { path: '/notice-board/:id', Component: AnnouncementPage },
+          { path: '/bills', Component: BillsPage },
+          { path: '/bills/payments', Component: PaymentsPage },
+          { path: '/bills/payments/:id', Component: ReceiptPage },
+          { path: '/bills/:month', Component: BillPage },
           { path: '/meters', Component: MetersPage },
           { path: '/meters/:id', Component: MeterPage },
           { path: '/occupants', Component: OccupantsPage },

@@ -209,3 +209,60 @@ export interface ReadingInput {
   value: number
   photo: UploadFile
 }
+
+// UC7 – View maintenance bill, payment history and receipts
+
+export type SplitMethod = 'CONSUMPTION' | 'OCCUPANTS' | 'SHARE'
+export type BillItemStatus = 'UNPAID' | 'PAID'
+
+/** One expense on an apartment's bill. */
+export interface BillLine {
+  category: string
+  splitMethod: SplitMethod
+  amount: Money
+}
+
+/** One apartment's part of a monthly bill. */
+export interface BillItem {
+  id: Id
+  billId: Id
+  /** "2026-10" */
+  month: string
+  apartmentId: Id
+  apartmentNumber: string
+  lines: BillLine[]
+  /** Unpaid amounts from previous months. */
+  arrears: Money
+  penalties: Money
+  total: Money
+  dueDate: IsoDate
+  status: BillItemStatus
+}
+
+export type PaymentMethod = 'CARD' | 'CASH'
+export type PaymentStatus = 'PENDING' | 'SUCCEEDED' | 'FAILED'
+
+export interface Payment {
+  id: Id
+  billItemId: Id
+  /** The bill's month, "2026-10". */
+  month: string
+  amount: Money
+  method: PaymentMethod
+  status: PaymentStatus
+  /** Set when the payment succeeds. */
+  receiptNumber: string | null
+  paidAt: string | null
+}
+
+export interface Receipt {
+  receiptNumber: string
+  associationName: string
+  fiscalCode: string
+  apartmentNumber: string
+  payerName: string
+  month: string
+  amount: Money
+  method: PaymentMethod
+  paidAt: string
+}

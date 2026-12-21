@@ -45,9 +45,9 @@ async function parseBody(response: Response): Promise<unknown> {
 export function createApiClient({ baseUrl, getToken, getAssociationId }: ApiClientConfig) {
   const root = baseUrl.replace(/\/+$/, '')
 
-  async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  async function send(method: string, path: string, body?: unknown, accept = 'application/json'): Promise<Response> {
     const token = await getToken()
-    const headers: Record<string, string> = { Accept: 'application/json' }
+    const headers: Record<string, string> = { Accept: accept }
     // FormData (file uploads) sets its own multipart Content-Type, with the boundary.
     const isForm = typeof FormData !== 'undefined' && body instanceof FormData
     if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
@@ -55,9 +55,8 @@ export function createApiClient({ baseUrl, getToken, getAssociationId }: ApiClie
     const associationId = getAssociationId?.()
     if (associationId != null) headers['X-Association-Id'] = String(associationId)
 
-    let response: Response
     try {
-      response = await fetch(`${root}${path}`, {
+      return await fetch(`${root}${path}`, {
         method,
         headers,
         body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
@@ -65,13 +64,25 @@ export function createApiClient({ baseUrl, getToken, getAssociationId }: ApiClie
     } catch {
       throw new NetworkError()
     }
+  }
 
+  async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const response = await send(method, path, body)
     const data = await parseBody(response)
     if (!response.ok) throw new ApiError(response.status, data)
     return data as T
   }
+
+  /** A text file (e.g. a CSV export), returned as is, never parsed. Errors are still JSON. */
+  async function getText(path: string, type: string): Promise<string> {
+    const response = await send('GET', path, undefined, `${type}, application/json`)
+    if (!response.ok) throw new ApiError(response.status, await parseBody(response))
+    return response.text()
+  }
+
   return {
     get: <T>(path: string) => request<T>('GET', path),
+    getText,
     post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),
     /** multipart/form-data, for uploads (contract §1.1: photos up to 5 MB, JPEG or PNG). */
     postForm: <T>(path: string, form: FormData) => request<T>('POST', path, form),

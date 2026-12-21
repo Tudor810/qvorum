@@ -478,3 +478,19 @@ textarea.input {
     padding-bottom: 80px; /* so the fixed bar doesn't cover the end of the page */
   }
 }
+
+/* Printing (receipts): black on white in both themes, without the menu, the header and the buttons. */
+@media print {
+  :root {
+    --color-background: #fff !important;
+    --color-surface: #fff !important;
+    --color-text: #000 !important;
+    --color-text-muted: #444 !important;
+  }
+
+  .app-header,
+  .side-nav,
+  .no-print {
+    display: none !important;
+  }
+}
