@@ -1,8 +1,8 @@
 // ViewModel of the session: owns "who is logged in" and the actions that change it.
 // Used once, by <AuthProvider>; every other component reads the result with useAuth().
 import { ApiError, type User } from '@qvorum/shared'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { tokenStore } from '../../../lib/api'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { session, tokenStore } from '../../../lib/api'
 import { currentUserRequest, loginRequest, logoutRequest } from '../api/authApi'
 import type { AuthContextValue, AuthStatus } from '../context/authContext'
 import type { LoginCredentials } from '../types'
@@ -54,9 +54,37 @@ export function useAuthState(): AuthContextValue {
 
   const userUpdated = useCallback((updated: User) => setUser(updated), [])
 
+  const checking = useRef(false)
+  const checkSession = useCallback(async () => {
+    // This request can itself answer 401 and lead back here: one check at a time.
+    if (checking.current || !tokenStore.get()) return
+    checking.current = true
+    try {
+      await currentUserRequest()
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        tokenStore.set(null)
+        setUser(null)
+        setStatus('anonymous')
+      }
+    } finally {
+      checking.current = false
+    }
+  }, [])
+
+  // A 401 does not always mean "session ended": a wrong current password (UC2) gives one too. So on any
+  // 401 of a logged-in user, ask the server before logging out.
+  useEffect(() => {
+    if (status !== 'authenticated') return
+    session.onUnauthorized = () => void checkSession()
+    return () => {
+      session.onUnauthorized = () => {}
+    }
+  }, [status, checkSession])
+
   // The same object while nothing changes, so components reading the context do not re-render for nothing.
   return useMemo(
-    () => ({ status, user, login, logout, passwordChanged, userUpdated }),
-    [status, user, login, logout, passwordChanged, userUpdated],
+    () => ({ status, user, login, logout, passwordChanged, userUpdated, checkSession }),
+    [status, user, login, logout, passwordChanged, userUpdated, checkSession],
   )
 }

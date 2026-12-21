@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@qvorum/shared": "*",
+    "@stomp/stompjs": "^7.5.0",
     "@stripe/react-stripe-js": "^8.0.1",
     "@stripe/stripe-js": "^10.5.1",
     "react": "^19.3.1",

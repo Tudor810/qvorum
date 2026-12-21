@@ -48,7 +48,8 @@ function BillDetails({ bill }: { bill: BillItem }) {
 
       <section className="card stack" aria-labelledby="bill-breakdown-title">
         <h3 id="bill-breakdown-title">{t.breakdown}</h3>
-        <div className="table-scroll">
+        {/* Focusable, so the table can also be scrolled with the keyboard on narrow screens. */}
+        <div className="table-scroll" tabIndex={0} role="group" aria-label={t.breakdown}>
           <table className="table">
             <thead>
               <tr>

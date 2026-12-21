@@ -4,7 +4,7 @@
  *
  * Classes: .container .stack .row .card .btn (.btn-primary .btn-secondary .btn-ghost .btn-danger
  * .btn-sm .btn-lg .btn-block) .field .label .input .hint .error .badge (.badge-{tone})
- * .list-plain .table (.table-scroll, .num) .alert (.alert-{tone}) .text-muted .text-subtle .text-sm .text-xs, headings h1-h3.
+ * .list-plain .choices (.choice) .progress .row-between .pre-line .table (.table-scroll, .num) .alert (.alert-{tone}) .text-muted .text-subtle .text-sm .text-xs, headings h1-h4.
  */
 
 *,
@@ -55,7 +55,8 @@ a {
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   margin: 0;
   color: var(--color-text);
 }
@@ -70,6 +71,12 @@ h2 {
   font-size: var(--font-size-xxl);
   line-height: 32px;
   font-weight: 700;
+}
+
+h4 {
+  font-size: var(--font-size-md);
+  line-height: 24px;
+  font-weight: 600;
 }
 
 h3 {
@@ -120,6 +127,69 @@ p {
   align-items: center;
   gap: var(--space-sm);
   flex-wrap: wrap;
+}
+
+/* A notification that was not read yet. */
+.card.card-unread {
+  border-color: var(--color-primary);
+}
+
+/* A message that appears over the page, e.g. a live notification. */
+.toast-region {
+  position: fixed;
+  top: 72px;
+  right: var(--space-md);
+  z-index: 20;
+  width: min(360px, calc(100vw - 2 * var(--space-md)));
+}
+
+.card.toast {
+  border-color: var(--color-primary);
+}
+
+/* A group of radio buttons, each on its own full-width, clickable line. */
+.choices {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: var(--space-sm);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--color-primary);
+}
+
+.choice input,
+.progress {
+  accent-color: var(--color-primary);
+}
+
+.progress {
+  width: 100%;
+}
+
+.row-between {
+  justify-content: space-between;
+}
+
+/* Text typed by a user: keep its line breaks. */
+.pre-line {
+  white-space: pre-line;
 }
 
 /* Data tables (reading history, bills). Wrap in .table-scroll so wide tables scroll on phones. */
@@ -425,7 +495,10 @@ textarea.input {
 }
 
 .nav-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
   color: var(--color-text-muted);
@@ -490,6 +563,7 @@ textarea.input {
 
   .app-header,
   .side-nav,
+  .toast-region,
   .no-print {
     display: none !important;
   }

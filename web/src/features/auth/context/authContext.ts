@@ -19,6 +19,8 @@ export interface AuthContextValue {
   passwordChanged: () => void
   /** Call after the user's own data changed (UC2 profile), so every page shows the new values. */
   userUpdated: (user: User) => void
+  /** Asks the server if the session is still valid; when it is not, the user is sent to the login page. */
+  checkSession: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

@@ -276,3 +276,56 @@ export interface OnlinePayment {
   clientSecret: string
   amount: Money
 }
+
+// UC9 – Take part in votes
+
+/** CLOSED: voting is over, the president has not decided yet (UC22). */
+export type VoteStatus = 'ACTIVE' | 'CLOSED' | 'APPROVED' | 'REJECTED'
+
+export interface Vote {
+  id: Id
+  title: string
+  description: string
+  options: { id: Id; text: string }[]
+  /** ISO 8601 in UTC. */
+  deadline: string
+  /** Minimum turnout, in percent. */
+  validationThreshold: number
+  status: VoteStatus
+  /** The option the resident's apartment voted for, if any. */
+  myOptionId: Id | null
+}
+
+export interface VoteResults {
+  voteId: Id
+  /** Apartments that can vote. */
+  eligible: number
+  ballots: number
+  /** Percent. */
+  turnout: number
+  thresholdMet: boolean
+  options: { id: Id; text: string; ballots: number; percent: number }[]
+  status: VoteStatus
+}
+
+// UC4 – View notifications
+
+export type NotificationType =
+  | 'DUE_DATE'
+  | 'NEW_VOTE'
+  | 'NEW_ANNOUNCEMENT'
+  | 'ISSUE_UPDATE'
+  | 'APPROVAL_RESULT'
+  | 'DEADLINE'
+
+/** `Notification` in the contract; renamed because browsers have a global type with that name. */
+export interface AppNotification {
+  id: Id
+  type: NotificationType
+  title: string
+  message: string
+  /** Id of the announcement, vote, issue, bill... it is about. */
+  referenceId: Id | null
+  createdAt: string
+  read: boolean
+}

@@ -10,7 +10,11 @@ export const tokenStore = {
   },
 }
 
+/** Set by the auth feature: what to do when the server answers 401. */
+export const session: { onUnauthorized: () => void } = { onUnauthorized: () => {} }
+
 export const api = createApiClient({
   baseUrl: import.meta.env.VITE_API_URL,
   getToken: tokenStore.get,
+  onUnauthorized: () => session.onUnauthorized(),
 })

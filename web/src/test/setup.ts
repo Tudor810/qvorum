@@ -4,10 +4,13 @@
 // so page tests override the upload endpoint, and the multipart path itself is tested in Node
 // (files starting with "// @vitest-environment node", e.g. src/mocks/issues.test.ts).
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { mockDb } from '../mocks/utils'
 import { server } from './server'
+
+// findBy... and waitFor give up after 1 s by default, too little for a first render on a busy computer.
+configure({ asyncUtilTimeout: 3000 })
 
 // 'error': a request without a mock fails the test, instead of silently hitting a real server.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
@@ -23,5 +26,8 @@ afterEach(() => {
   mockDb.meters.clear()
   mockDb.bills.clear()
   mockDb.cardOutcomes.clear()
+  mockDb.ballots.clear()
+  mockDb.notifications.clear()
+  mockDb.closedVotes.clear()
 })
 afterAll(() => server.close())

@@ -9,7 +9,7 @@
 //   - the receipt of the failed payment, or of an unknown one (/bills/payments/999), gives 404.
 import type { BillItem, BillLine, Payment, Receipt, User } from '@qvorum/shared'
 import { http, HttpResponse } from 'msw/http'
-import { apiError, apiUrl, latency, loggedInUser, mockDb } from './utils'
+import { APARTMENT_NUMBER, apiError, apiUrl, latency, loggedInUser, mockDb } from './utils'
 
 const LINES: Omit<BillLine, 'amount'>[] = [
   { category: 'Cold water', splitMethod: 'CONSUMPTION' },
@@ -43,7 +43,7 @@ export function apartmentData(apartmentId: number): { bills: BillItem[]; payment
         billId: i + 1,
         month: seed.month,
         apartmentId,
-        apartmentNumber: String(apartmentId),
+        apartmentNumber: APARTMENT_NUMBER,
         lines: LINES.map((line, k) => ({ ...line, amount: seed.amounts[k] })),
         arrears,
         penalties: seed.penalties,
@@ -125,7 +125,7 @@ export const billHandlers = [
       receiptNumber: payment.receiptNumber,
       associationName: 'Asociatia de Proprietari Bloc M3',
       fiscalCode: 'RO12345678',
-      apartmentNumber: String(user.apartmentId),
+      apartmentNumber: APARTMENT_NUMBER,
       payerName: `${user.firstName} ${user.lastName}`,
       month: payment.month,
       amount: payment.amount,

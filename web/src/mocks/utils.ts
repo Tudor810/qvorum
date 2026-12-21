@@ -1,6 +1,7 @@
 // Helpers for the mock handlers.
 import type {
   ApiErrorBody,
+  AppNotification,
   BillItem,
   IssueReport,
   Meter,
@@ -59,9 +60,18 @@ export const mockDb = {
   meters: new Map<number, { meters: Omit<Meter, 'lastReading'>[]; readings: MeterReading[] }>(),
   /** Each apartment's bills and payments (UC7), created from the seed on first use. */
   bills: new Map<number, { bills: BillItem[]; payments: Payment[] }>(),
+  /** The option each apartment voted for: apartment id → vote id → option id (UC9). */
+  ballots: new Map<number, Map<number, number>>(),
+  /** Votes that were closed while the page was open (UC9). */
+  closedVotes: new Set<number>(),
+  /** Each user's notifications (UC4), created from the seed on first use. */
+  notifications: new Map<number, AppNotification[]>(),
   /** What the simulated card form answered, per client secret (UC8). */
   cardOutcomes: new Map<string, 'APPROVED' | 'DECLINED'>(),
 }
+
+/** The seeded resident's apartment number (V5). It is not the apartment's id, and User has only the id. */
+export const APARTMENT_NUMBER = '1'
 
 /** The password of every seeded test account (server/src/main/resources/db/migration/V2). */
 export const SEED_PASSWORD = 'Test1234!'

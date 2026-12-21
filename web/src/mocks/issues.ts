@@ -1,5 +1,7 @@
 // Mocks for UC10 – Report an issue and track its status (the server does not implement them yet).
 // Every resident starts with the three sample issues below; new reports are added on top.
+// In the browser, a new report moves to IN_PROGRESS after a few seconds, as if the administrator had handled
+// it, and the resident gets a live ISSUE_UPDATE notification (UC4).
 // To try the error paths:
 //   - a photo over 5 MB gives 413 (the form checks it first, so this only shows if that check is skipped);
 //   - /issues/999 gives 404; /issues/998 gives 403 (another apartment's issue).
@@ -13,7 +15,8 @@ import {
 } from '@qvorum/shared'
 import { http, HttpResponse } from 'msw/http'
 import { toDataUrl, uploadedFile } from './files'
-import { apiError, apiUrl, latency, loggedInUser, mockDb } from './utils'
+import { notify } from './notifications'
+import { APARTMENT_NUMBER, apiError, apiUrl, latency, loggedInUser, mockDb } from './utils'
 
 const PLUMBER: ServiceCompany = {
   id: 1,
@@ -23,14 +26,12 @@ const PLUMBER: ServiceCompany = {
   phone: '+40 264 555 101',
 }
 
-/** Apartment number shown on the mock issues (the real User has only the apartment id). */
-const APARTMENT = '12'
-
 function seedIssues(): IssueReport[] {
+  const apartmentNumber = APARTMENT_NUMBER
   return [
     {
       id: 103,
-      apartmentNumber: APARTMENT,
+      apartmentNumber,
       category: 'ELEVATOR',
       description: 'The lift stops between the 4th and 5th floor and the doors do not open for a few seconds.',
       photoUrl: null,
@@ -41,7 +42,7 @@ function seedIssues(): IssueReport[] {
     },
     {
       id: 102,
-      apartmentNumber: APARTMENT,
+      apartmentNumber,
       category: 'PLUMBING',
       description: 'Water is leaking from the ceiling of the bathroom, probably from the riser pipe.',
       photoUrl: null,
@@ -59,7 +60,7 @@ function seedIssues(): IssueReport[] {
     },
     {
       id: 101,
-      apartmentNumber: APARTMENT,
+      apartmentNumber,
       category: 'ELECTRICAL',
       description: 'The light on the 2nd floor landing does not turn on.',
       photoUrl: null,
@@ -82,6 +83,21 @@ function issuesOf(user: User): IssueReport[] {
 }
 
 let nextId = 1000
+
+const HANDLED_AFTER_MS = 10_000
+
+/** What the administrator does in UC17: takes the issue over, which notifies the resident. */
+export function startWorkOn(user: User, issue: IssueReport) {
+  const comment = 'We received your report and scheduled the repair.'
+  issue.status = 'IN_PROGRESS'
+  issue.history.push({ status: 'IN_PROGRESS', comment, changedAt: new Date().toISOString() })
+  notify(user.id, {
+    type: 'ISSUE_UPDATE',
+    title: 'Your issue report is in progress',
+    message: comment,
+    referenceId: issue.id,
+  })
+}
 
 export const issueHandlers = [
   // My issues, newest first
@@ -124,7 +140,7 @@ export const issueHandlers = [
     const now = new Date().toISOString()
     const issue: IssueReport = {
       id: nextId++,
-      apartmentNumber: APARTMENT,
+      apartmentNumber: APARTMENT_NUMBER,
       category: category as IssueCategory,
       description,
       photoUrl: photo ? await toDataUrl(photo) : null,
@@ -134,6 +150,8 @@ export const issueHandlers = [
       history: [{ status: 'NEW', comment: null, changedAt: now }],
     }
     issuesOf(user).push(issue)
+    // Not in the tests: they call startWorkOn() themselves.
+    if (import.meta.env.MODE !== 'test') setTimeout(() => startWorkOn(user, issue), HANDLED_AFTER_MS)
     return HttpResponse.json(issue, { status: 201 })
   }),
 ]

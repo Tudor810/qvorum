@@ -19,3 +19,16 @@ const month = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric',
 export function formatMonth(value: string): string {
   return month.format(new Date(`${value.slice(0, 7)}-01T00:00:00Z`))
 }
+
+const dateTime = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** "2026-12-21T18:00:00Z" → "21 December 2026 at 20:00", in the user's time zone */
+export function formatDateTime(value: string): string {
+  return dateTime.format(new Date(value))
+}

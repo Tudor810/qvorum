@@ -5,8 +5,10 @@ import { billHandlers } from './bills'
 import { issueHandlers } from './issues'
 import { meHandlers } from './me'
 import { meterHandlers } from './meters'
+import { notificationHandlers } from './notifications'
 import { occupancyHandlers } from './occupancy'
 import { paymentHandlers } from './payments'
+import { voteHandlers } from './votes'
 
 export const handlers = [
   ...meHandlers,
@@ -16,4 +18,6 @@ export const handlers = [
   ...meterHandlers,
   ...billHandlers,
   ...paymentHandlers,
+  ...voteHandlers,
+  ...notificationHandlers,
 ]

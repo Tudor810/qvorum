@@ -8,6 +8,8 @@ export interface ApiClientConfig {
    * (docs/api-contract.md, section 1.4). Optional: residents and the president never need it.
    */
   getAssociationId?: () => number | null
+  /** Called on every 401, so the app can check if the session ended (§1.6: go to the login screen). */
+  onUnauthorized?: () => void
 }
 
 export class NetworkError extends Error {
@@ -42,7 +44,7 @@ async function parseBody(response: Response): Promise<unknown> {
   }
 }
 
-export function createApiClient({ baseUrl, getToken, getAssociationId }: ApiClientConfig) {
+export function createApiClient({ baseUrl, getToken, getAssociationId, onUnauthorized }: ApiClientConfig) {
   const root = baseUrl.replace(/\/+$/, '')
 
   async function send(method: string, path: string, body?: unknown, accept = 'application/json'): Promise<Response> {
@@ -56,11 +58,13 @@ export function createApiClient({ baseUrl, getToken, getAssociationId }: ApiClie
     if (associationId != null) headers['X-Association-Id'] = String(associationId)
 
     try {
-      return await fetch(`${root}${path}`, {
+      const response = await fetch(`${root}${path}`, {
         method,
         headers,
         body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
       })
+      if (response.status === 401) onUnauthorized?.()
+      return response
     } catch {
       throw new NetworkError()
     }

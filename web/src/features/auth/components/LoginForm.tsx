@@ -12,6 +12,7 @@ export function LoginForm() {
   const [password, setPassword] = useState('')
 
   const id = useId()
+  const emailInputId = `${id}-email`
   const emailErrorId = `${id}-email-error`
   const passwordInputId = `${id}-password`
   const passwordErrorId = `${id}-password-error`
@@ -25,9 +26,12 @@ export function LoginForm() {
     }} noValidate>
       <h2>{strings.auth.title}</h2>
 
-      <label className="field">
-        <span className="label">{strings.auth.email}</span>
+      <div className="field">
+        <label className="label" htmlFor={emailInputId}>
+          {strings.auth.email}
+        </label>
         <input
+          id={emailInputId}
           className="input"
           type="email"
           autoComplete="email"
@@ -41,9 +45,8 @@ export function LoginForm() {
             {fieldErrors.email}
           </span>
         )}
-      </label>
+      </div>
 
-      {/* Not a wrapping <label>: the field contains the show-password button. */}
       <div className="field">
         <label className="label" htmlFor={passwordInputId}>
           {strings.auth.password}

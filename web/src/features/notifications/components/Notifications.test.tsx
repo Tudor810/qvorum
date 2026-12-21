@@ -1,0 +1,111 @@
+// UC4 inside the resident layout: list, badge and live banner. The app's own mocks answer, and the live
+// messages go through the real STOMP client (src/mocks/notifications.ts). Only GET /auth/me is faked.
+import { DISCONNECTED_BY_ADMIN, strings } from '@qvorum/shared'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw/http'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { routes } from '../../../app/routes'
+import { tokenStore } from '../../../lib/api'
+import { connectionsOf, disconnect, notify } from '../../../mocks/notifications'
+import { resident } from '../../../test/fixtures'
+import { renderRoutes } from '../../../test/render'
+import { server } from '../../../test/server'
+
+const t = strings.notifications
+
+beforeEach(() => {
+  tokenStore.set('jwt-1')
+  server.use(http.get('*/auth/me', () => HttpResponse.json(resident)))
+})
+
+const items = async () => within(await screen.findByRole('list', { name: t.title })).getAllByRole('listitem')
+const connected = () => waitFor(() => expect(connectionsOf(resident.id)).toBe(1), { timeout: 3000 })
+
+describe('NotificationsPage', () => {
+  it('lists the notifications with the unread ones marked, and counts them in the menu', async () => {
+    renderRoutes(routes, '/notifications')
+    const list = await items()
+    expect(list).toHaveLength(4)
+    expect(list[0]).toHaveTextContent(t.unread)
+    expect(list[2]).not.toHaveTextContent(t.unread)
+    expect(screen.getByLabelText(t.unreadCount(2))).toBeInTheDocument()
+  })
+
+  it('opens the item and marks its notification as read', async () => {
+    renderRoutes(routes, '/notifications')
+    await items()
+    await userEvent.click(screen.getByRole('link', { name: 'New vote: Repainting the staircase' }))
+    expect(await screen.findByRole('heading', { name: 'Repainting the staircase' })).toBeInTheDocument()
+    expect(screen.getByLabelText(t.unreadCount(1))).toBeInTheDocument()
+  })
+
+  it('stays unread when the server refuses', async () => {
+    server.use(http.put('*/notifications/4/read', () => HttpResponse.json({ message: 'x' }, { status: 404 })))
+    renderRoutes(routes, '/notifications')
+    await items()
+    await userEvent.click(screen.getByRole('link', { name: 'New vote: Repainting the staircase' }))
+    expect(await screen.findByLabelText(t.unreadCount(2))).toBeInTheDocument()
+  })
+
+  it('marks all as read', async () => {
+    renderRoutes(routes, '/notifications')
+    await userEvent.click(await screen.findByRole('button', { name: t.markAllRead }))
+    await waitFor(() => expect(screen.queryByRole('button', { name: t.markAllRead })).not.toBeInTheDocument())
+    expect(screen.queryByText(t.unread)).not.toBeInTheDocument()
+  })
+
+  it('shows the empty list and a server error', async () => {
+    server.use(http.get('*/notifications', () => HttpResponse.json([])))
+    const empty = renderRoutes(routes, '/notifications')
+    expect(await screen.findByText(t.empty)).toBeInTheDocument()
+    empty.unmount()
+
+    server.use(http.get('*/notifications', () => HttpResponse.json({ message: 'Broken.' }, { status: 500 })))
+    renderRoutes(routes, '/notifications')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Broken.')
+  })
+})
+
+describe('live notifications', () => {
+  it('shows a banner on any page, updates the badge, and opens the item', async () => {
+    renderRoutes(routes, '/home')
+    await connected()
+    expect(await screen.findByLabelText(t.unreadCount(2))).toBeInTheDocument()
+
+    notify(resident.id, { type: 'ISSUE_UPDATE', title: 'Repair planned', message: 'Tomorrow.', referenceId: 103 })
+    const banner = within(screen.getByRole('status', { name: t.live }))
+    expect(await banner.findByText('Repair planned')).toBeInTheDocument()
+    expect(screen.getByLabelText(t.unreadCount(3))).toBeInTheDocument()
+
+    await userEvent.click(banner.getByRole('link', { name: t.open }))
+    expect(await screen.findByRole('heading', { name: strings.issues.categories.ELEVATOR })).toBeInTheDocument()
+    expect(banner.queryByText('Repair planned')).not.toBeInTheDocument()
+    expect(screen.getByLabelText(t.unreadCount(2))).toBeInTheDocument()
+  })
+
+  it('can be dismissed and then stays unread', async () => {
+    renderRoutes(routes, '/home')
+    await connected()
+    notify(resident.id, { type: 'NEW_VOTE', title: 'A vote', message: 'Vote now.', referenceId: 5 })
+    await userEvent.click(await screen.findByRole('button', { name: t.dismiss }))
+    expect(screen.queryByText('A vote')).not.toBeInTheDocument()
+    expect(await screen.findByLabelText(t.unreadCount(3))).toBeInTheDocument()
+  })
+
+  it('goes to the login page when the administrator of the system closes the session', async () => {
+    renderRoutes(routes, '/home')
+    await connected()
+    server.use(http.get('*/auth/me', () => HttpResponse.json({ message: 'Closed.' }, { status: 401 })))
+    disconnect(resident.id, DISCONNECTED_BY_ADMIN)
+    expect(await screen.findByRole('button', { name: strings.auth.logIn })).toBeInTheDocument()
+    expect(tokenStore.get()).toBeNull()
+  })
+
+  it('disconnects when the user leaves', async () => {
+    const page = renderRoutes(routes, '/home')
+    await connected()
+    page.unmount()
+    await waitFor(() => expect(connectionsOf(resident.id)).toBe(0))
+  })
+})

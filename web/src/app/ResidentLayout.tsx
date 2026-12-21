@@ -1,6 +1,7 @@
 import { strings } from '@qvorum/shared'
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../features/auth'
+import { LiveNotification, NotificationsProvider, UnreadBadge } from '../features/notifications'
 
 // The resident's menu. One line per page: to add a page, add a line here and a route in routes.ts.
 const NAV = [
@@ -18,6 +19,14 @@ const NAV = [
 // Frame of every resident page: header on top, menu on the side (bottom bar on phones),
 // and the current page in the middle.
 export function ResidentLayout() {
+  return (
+    <NotificationsProvider>
+      <ResidentShell />
+    </NotificationsProvider>
+  )
+}
+
+function ResidentShell() {
   const { user, logout } = useAuth()
 
   return (
@@ -41,6 +50,7 @@ export function ResidentLayout() {
               <li key={item.to}>
                 <NavLink to={item.to} className="nav-link">
                   {item.label}
+                  {item.to === '/notifications' && <UnreadBadge />}
                 </NavLink>
               </li>
             ))}
@@ -51,6 +61,7 @@ export function ResidentLayout() {
           <Outlet />
         </main>
       </div>
+      <LiveNotification />
     </div>
   )
 }

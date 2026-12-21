@@ -9,9 +9,10 @@ const t = strings.issues
 
 export function IssuePage() {
   const { id } = useParams()
-  const { issue, loading, error } = useIssue(Number(id))
+  const location = useLocation()
+  const { issue, loading, error } = useIssue(Number(id), location.key)
   // Set by the report form, so the page can confirm the report was sent.
-  const justSent = (useLocation().state as { justSent?: boolean } | null)?.justSent === true
+  const justSent = (location.state as { justSent?: boolean } | null)?.justSent === true
 
   return (
     <section className="stack">

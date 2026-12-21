@@ -9,8 +9,10 @@ import { HomePage } from '../features/home'
 import { MeterPage, MetersPage } from '../features/meters'
 import { IssuePage, IssuesPage, ReportIssuePage } from '../features/issues'
 import { AnnouncementPage, NoticeBoardPage } from '../features/notice-board'
+import { NotificationsPage } from '../features/notifications'
 import { OccupantsPage } from '../features/occupants'
 import { ProfilePage } from '../features/profile'
+import { VotePage, VotesPage } from '../features/votes'
 
 // The route tree on its own, so tests can render the real app routes in a memory router.
 export const routes: RouteObject[] = [
@@ -40,11 +42,13 @@ export const routes: RouteObject[] = [
           { path: '/meters', Component: MetersPage },
           { path: '/meters/:id', Component: MeterPage },
           { path: '/occupants', Component: OccupantsPage },
+          { path: '/votes', Component: VotesPage },
+          { path: '/votes/:id', Component: VotePage },
           { path: '/issues', Component: IssuesPage },
           { path: '/issues/new', Component: ReportIssuePage },
           { path: '/issues/:id', Component: IssuePage },
+          { path: '/notifications', Component: NotificationsPage },
           { path: '/profile', Component: ProfilePage },
-          // { path: '/notice-board', Component: NoticeBoardPage }, ... one line per page
         ],
       },
     ],

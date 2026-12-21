@@ -6,7 +6,8 @@ import { issueRequest } from '../api/issuesApi'
 /** The answer for one id; `id` says which issue it belongs to, so a stale answer is never shown. */
 type DetailsResult = { id: number; issue: IssueReport | null; error: string | null }
 
-export function useIssue(id: number) {
+/** visit: changes on every navigation, so opening the same issue again shows its latest status. */
+export function useIssue(id: number, visit: string) {
   const [result, setResult] = useState<DetailsResult | null>(null)
 
   useEffect(() => {
@@ -26,7 +27,7 @@ export function useIssue(id: number) {
     return () => {
       cancelled = true
     }
-  }, [id])
+  }, [id, visit])
 
   // Object.is, not ===: for /issues/abc the id is NaN, and NaN === NaN is false.
   const current = result && Object.is(result.id, id) ? result : null
