@@ -48,6 +48,15 @@ describe('MeterPage', () => {
     expect(rows[3]).toHaveTextContent('September 2026')
   })
 
+  it('shows the photo of a reading in the page and hides it again', async () => {
+    const { history, user } = await openMeter()
+    await user.click(await history.findByRole('button', { name: t.showPhoto('October 2026') }))
+    const photo = history.getByRole('img', { name: t.photoAlt('October 2026') })
+    expect(photo.getAttribute('src')).toMatch(/^data:image\//)
+    await user.click(history.getByRole('button', { name: t.hidePhoto }))
+    expect(history.queryByRole('img')).not.toBeInTheDocument()
+  })
+
   it('needs the value and the photo before sending', async () => {
     const { form, user } = await openMeter()
     await user.click(form.getByRole('button', { name: t.submit }))
