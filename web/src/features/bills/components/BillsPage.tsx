@@ -5,6 +5,7 @@ import { StatusBadge } from '../../../components/StatusBadge'
 import { useAuth } from '../../auth'
 import { useBills } from '../hooks/useBills'
 import { LoadState } from './LoadState'
+import { PayAction } from './PayAction'
 
 const t = strings.bills
 
@@ -54,6 +55,7 @@ export function BillsPage() {
                 >
                   {t.view}
                 </Link>
+                <PayAction bill={bill} bills={bills} />
               </div>
             </li>
           ))}

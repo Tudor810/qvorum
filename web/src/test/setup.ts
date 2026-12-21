@@ -22,5 +22,6 @@ afterEach(() => {
   mockDb.occupancy.clear()
   mockDb.meters.clear()
   mockDb.bills.clear()
+  mockDb.cardOutcomes.clear()
 })
 afterAll(() => server.close())

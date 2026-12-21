@@ -1,12 +1,13 @@
 // Mocks for UC7 – View maintenance bill, payment history and receipts (the server does not implement them yet).
 // The association is the one in the server's seed (V5): due day 20, 30 grace days, 0.2% penalty per day.
-// Every apartment has published bills for September (a failed card payment, then paid late in cash),
-// October (paid on time by card) and November 2026 (unpaid, with the penalty for September).
+// Every apartment has published bills for August (a failed card payment, then paid in cash) and for
+// September–November 2026 (unpaid). Each unpaid bill is carried into the next one as arrears.
+// Payments made through UC8 (./payments.ts) change these bills and add to the history.
 // To try the error paths:
 //   - a month without a published bill (/bills/2026-12) gives 404 "The bill is not published yet.";
 //   - another apartment's id (/apartments/999/bills) gives 403;
 //   - the receipt of the failed payment, or of an unknown one (/bills/payments/999), gives 404.
-import type { BillItem, BillLine, Payment, PaymentMethod, Receipt, User } from '@qvorum/shared'
+import type { BillItem, BillLine, Payment, Receipt, User } from '@qvorum/shared'
 import { http, HttpResponse } from 'msw/http'
 import { apiError, apiUrl, latency, loggedInUser, mockDb } from './utils'
 
@@ -19,51 +20,50 @@ const LINES: Omit<BillLine, 'amount'>[] = [
   { category: 'Repair fund', splitMethod: 'SHARE' },
 ]
 
-/** Amounts in bani, in the order of LINES. Penalty: 316.22 × 0.2% × 8 days (grace ended on 19 November). */
+/** Oldest first; amounts in bani, in the order of LINES. */
 const SEED: { month: string; dueDate: string; amounts: number[]; penalties: number; paid: boolean }[] = [
-  { month: '2026-11', dueDate: '2026-12-20', amounts: [7062, 9810, 5400, 1875, 3250, 5000], penalties: 506, paid: false },
-  { month: '2026-10', dueDate: '2026-11-20', amounts: [6996, 10050, 5400, 1790, 3250, 5000], penalties: 0, paid: true },
-  { month: '2026-09', dueDate: '2026-10-20', amounts: [6732, 9600, 5400, 1640, 3250, 5000], penalties: 0, paid: true },
+  { month: '2026-08', dueDate: '2026-09-20', amounts: [6420, 9120, 5400, 1580, 3250, 5000], penalties: 0, paid: true },
+  { month: '2026-09', dueDate: '2026-10-20', amounts: [6732, 9600, 5400, 1640, 3250, 5000], penalties: 0, paid: false },
+  { month: '2026-10', dueDate: '2026-11-20', amounts: [6996, 10050, 5400, 1790, 3250, 5000], penalties: 0, paid: false },
+  // Published on 5 December, 16 days after September's grace period: 316.22 × 0.2% × 16 = 10.12.
+  { month: '2026-11', dueDate: '2026-12-20', amounts: [7062, 9810, 5400, 1875, 3250, 5000], penalties: 1012, paid: false },
 ]
 
 /** The apartment's bills and payments, newest first. */
-function apartmentData(apartmentId: number): { bills: BillItem[]; payments: Payment[] } {
+export function apartmentData(apartmentId: number): { bills: BillItem[]; payments: Payment[] } {
   let data = mockDb.bills.get(apartmentId)
   if (!data) {
-    const bills = SEED.map((seed, i): BillItem => ({
-      id: apartmentId * 100 + SEED.length - i,
-      billId: SEED.length - i,
-      month: seed.month,
-      apartmentId,
-      apartmentNumber: String(apartmentId),
-      lines: LINES.map((line, k) => ({ ...line, amount: seed.amounts[k] })),
-      arrears: 0,
-      penalties: seed.penalties,
-      total: seed.amounts.reduce((sum, amount) => sum + amount, seed.penalties),
-      dueDate: seed.dueDate,
-      status: seed.paid ? 'PAID' : 'UNPAID',
-    }))
-    const payment = (
-      n: number,
-      bill: BillItem,
-      method: PaymentMethod,
-      receiptNumber: string | null,
-      paidAt: string | null,
-    ): Payment => ({
-      id: apartmentId * 100 + n,
-      billItemId: bill.id,
-      month: bill.month,
-      amount: bill.total,
-      method,
-      status: receiptNumber ? 'SUCCEEDED' : 'FAILED',
-      receiptNumber,
-      paidAt,
+    const bills: BillItem[] = []
+    SEED.forEach((seed, i) => {
+      const previous = bills[0]
+      // An unpaid bill is carried over whole: its total already has the months before it.
+      const arrears = previous?.status === 'UNPAID' ? previous.total : 0
+      bills.unshift({
+        id: apartmentId * 100 + i + 1,
+        billId: i + 1,
+        month: seed.month,
+        apartmentId,
+        apartmentNumber: String(apartmentId),
+        lines: LINES.map((line, k) => ({ ...line, amount: seed.amounts[k] })),
+        arrears,
+        penalties: seed.penalties,
+        total: seed.amounts.reduce((sum, amount) => sum + amount, arrears + seed.penalties),
+        dueDate: seed.dueDate,
+        status: seed.paid ? 'PAID' : 'UNPAID',
+      })
     })
-    const [, october, september] = bills
-    const payments = [
-      payment(3, september, 'CASH', `QV-2026-${apartmentId}03`, '2026-11-27T10:15:00Z'),
-      payment(2, october, 'CARD', `QV-2026-${apartmentId}02`, '2026-11-18T18:42:00Z'),
-      payment(1, september, 'CARD', null, null),
+    const august = bills[bills.length - 1]
+    const common = { billItemId: august.id, month: august.month, amount: august.total }
+    const payments: Payment[] = [
+      {
+        ...common,
+        id: apartmentId * 100 + 2,
+        method: 'CASH',
+        status: 'SUCCEEDED',
+        receiptNumber: `QV-${apartmentId * 100 + 2}`,
+        paidAt: '2026-09-18T10:15:00Z',
+      },
+      { ...common, id: apartmentId * 100 + 1, method: 'CARD', status: 'FAILED', receiptNumber: null, paidAt: null },
     ]
     mockDb.bills.set(apartmentId, (data = { bills, payments }))
   }

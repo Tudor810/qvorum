@@ -266,3 +266,13 @@ export interface Receipt {
   method: PaymentMethod
   paidAt: string
 }
+
+// UC8 – Pay maintenance online
+
+/** 201 of POST /payments/online: what the Stripe SDK needs to charge the card. */
+export interface OnlinePayment {
+  paymentId: Id
+  /** Stripe's secret for this one payment; the card details go to Stripe with it, never to our server. */
+  clientSecret: string
+  amount: Money
+}

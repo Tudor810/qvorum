@@ -4,7 +4,9 @@ import { Link, useParams } from 'react-router'
 import { StatusBadge } from '../../../components/StatusBadge'
 import { useAuth } from '../../auth'
 import { useBill } from '../hooks/useBill'
+import { useBills } from '../hooks/useBills'
 import { LoadState } from './LoadState'
+import { PayAction } from './PayAction'
 
 const t = strings.bills
 
@@ -13,6 +15,8 @@ export function BillPage() {
   const { user } = useAuth()
   const apartmentId = user?.apartmentId ?? null
   const { bill, loading, error } = useBill(apartmentId, month)
+  // Only to know which bill is payable; without the list there is just no Pay button.
+  const { bills } = useBills(apartmentId)
 
   return (
     <section className="stack">
@@ -22,6 +26,11 @@ export function BillPage() {
       {apartmentId === null && <p className="alert alert-info">{t.noApartment}</p>}
       <LoadState loading={loading} error={error} />
       {bill && <BillDetails bill={bill} />}
+      {bill && (
+        <div className="row">
+          <PayAction bill={bill} bills={bills} />
+        </div>
+      )}
     </section>
   )
 }

@@ -59,6 +59,8 @@ export const mockDb = {
   meters: new Map<number, { meters: Omit<Meter, 'lastReading'>[]; readings: MeterReading[] }>(),
   /** Each apartment's bills and payments (UC7), created from the seed on first use. */
   bills: new Map<number, { bills: BillItem[]; payments: Payment[] }>(),
+  /** What the simulated card form answered, per client secret (UC8). */
+  cardOutcomes: new Map<string, 'APPROVED' | 'DECLINED'>(),
 }
 
 /** The password of every seeded test account (server/src/main/resources/db/migration/V2). */

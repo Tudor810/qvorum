@@ -31,11 +31,15 @@ describe('BillsPage', () => {
   it('lists the bills, newest first, and opens one', async () => {
     renderRoutes(routes, '/bills')
     const items = within(await screen.findByRole('list', { name: t.list })).getAllByRole('listitem')
-    expect(items).toHaveLength(3)
+    expect(items).toHaveLength(4)
     expect(items[0]).toHaveTextContent('November 2026')
-    expect(items[0]).toHaveTextContent('329.03')
+    expect(items[0]).toHaveTextContent('975.17')
     expect(items[0]).toHaveTextContent(t.statuses.UNPAID)
-    expect(items[1]).toHaveTextContent(t.statuses.PAID)
+    expect(items[3]).toHaveTextContent(t.statuses.PAID)
+    // Only the newest unpaid bill can be paid: it includes the older ones.
+    expect(within(items[0]).getByRole('link', { name: strings.pay.payFor('November 2026') })).toBeInTheDocument()
+    expect(within(items[1]).getByText(strings.pay.includedIn('November 2026'))).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /^Pay the bill/ })).toHaveLength(1)
 
     await userEvent.click(screen.getByRole('link', { name: t.viewFor('November 2026') }))
     expect(await screen.findByRole('heading', { name: t.billFor('November 2026') })).toBeInTheDocument()
@@ -61,13 +65,25 @@ describe('BillsPage', () => {
 })
 
 describe('BillPage', () => {
-  it('shows the expenses, the penalties and the total', async () => {
+  it('shows the expenses, the unpaid months, the penalties and the total', async () => {
     renderRoutes(routes, '/bills/2026-11')
     const table = await screen.findByRole('table')
     expect(within(table).getByRole('row', { name: /Cold water/ })).toHaveTextContent(t.splitMethods.CONSUMPTION)
-    expect(within(table).getByRole('row', { name: new RegExp(t.penalties) })).toHaveTextContent('5.06')
-    expect(within(table).getByRole('row', { name: new RegExp(`^${t.total}`) })).toHaveTextContent('329.03')
+    expect(within(table).getByRole('row', { name: new RegExp(t.penalties) })).toHaveTextContent('10.12')
+    expect(within(table).getByRole('row', { name: new RegExp(t.arrears) })).toHaveTextContent('641.08')
+    expect(within(table).getByRole('row', { name: new RegExp(`^${t.total}`) })).toHaveTextContent('975.17')
+    expect(await screen.findByRole('link', { name: strings.pay.payFor('November 2026') })).toHaveAttribute(
+      'href',
+      '/bills/2026-11/pay',
+    )
+  })
+
+  it('hides empty extras and the Pay button on a paid bill', async () => {
+    renderRoutes(routes, '/bills/2026-08')
+    const table = await screen.findByRole('table')
     expect(within(table).queryByText(t.arrears)).not.toBeInTheDocument()
+    expect(within(table).queryByText(t.penalties)).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Pay the bill/ })).not.toBeInTheDocument()
   })
 
   it('says that the month is not published yet (404)', async () => {
@@ -80,12 +96,12 @@ describe('PaymentsPage', () => {
   it('lists the payments; only successful ones have a receipt', async () => {
     renderRoutes(routes, '/bills/payments')
     const rows = within(await screen.findByRole('table', { name: p.title })).getAllByRole('row')
-    expect(rows).toHaveLength(4) // header + 3 payments
+    expect(rows).toHaveLength(3) // header + 2 payments
     expect(rows[1]).toHaveTextContent(p.methods.CASH)
-    expect(rows[1]).toHaveTextContent('27 November 2026')
-    expect(within(rows[1]).getByRole('link')).toHaveAttribute('href', '/bills/payments/103')
-    expect(rows[3]).toHaveTextContent(p.statuses.FAILED)
-    expect(within(rows[3]).queryByRole('link')).not.toBeInTheDocument()
+    expect(rows[1]).toHaveTextContent('18 September 2026')
+    expect(within(rows[1]).getByRole('link')).toHaveAttribute('href', '/bills/payments/102')
+    expect(rows[2]).toHaveTextContent(p.statuses.FAILED)
+    expect(within(rows[2]).queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('downloads the history as CSV', async () => {
@@ -94,7 +110,7 @@ describe('PaymentsPage', () => {
     await waitFor(() => expect(saveCsv).toHaveBeenCalledOnce())
     const [text, fileName] = vi.mocked(saveCsv).mock.calls[0]
     expect(fileName).toBe(p.exportFile)
-    expect(text.split('\r\n')[1]).toBe('2026-09,316.22,CASH,SUCCEEDED,QV-2026-103,2026-11-27T10:15:00Z')
+    expect(text.split('\r\n')[1]).toBe('2026-08,307.70,CASH,SUCCEEDED,QV-102,2026-09-18T10:15:00Z')
   })
 
   it('shows an error when the export fails, and keeps the list', async () => {
@@ -114,9 +130,9 @@ describe('ReceiptPage', () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => {})
     renderRoutes(routes, '/bills/payments/102')
     const table = await screen.findByRole('table', { name: p.receipt })
-    expect(screen.getByRole('heading', { name: p.receiptTitle('QV-2026-102') })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: p.receiptTitle('QV-102') })).toBeInTheDocument()
     expect(table).toHaveTextContent('Ana Popescu')
-    expect(table).toHaveTextContent('324.86')
+    expect(table).toHaveTextContent('307.70')
     await userEvent.click(screen.getByRole('button', { name: p.print }))
     expect(print).toHaveBeenCalledOnce()
   })

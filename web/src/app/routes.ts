@@ -3,7 +3,7 @@ import { AppLayout } from './AppLayout'
 import { AuthLayout } from './AuthLayout'
 import { ResidentLayout } from './ResidentLayout'
 import { ChangePasswordForm, GuestOnly, HomeRedirect, LoginForm, RequireAuth } from '../features/auth'
-import { BillPage, BillsPage, PaymentsPage, ReceiptPage } from '../features/bills'
+import { BillPage, BillsPage, PaymentsPage, PayPage, ReceiptPage } from '../features/bills'
 import { DashboardPage } from '../features/dashboard'
 import { HomePage } from '../features/home'
 import { MeterPage, MetersPage } from '../features/meters'
@@ -36,6 +36,7 @@ export const routes: RouteObject[] = [
           { path: '/bills/payments', Component: PaymentsPage },
           { path: '/bills/payments/:id', Component: ReceiptPage },
           { path: '/bills/:month', Component: BillPage },
+          { path: '/bills/:month/pay', Component: PayPage },
           { path: '/meters', Component: MetersPage },
           { path: '/meters/:id', Component: MeterPage },
           { path: '/occupants', Component: OccupantsPage },
