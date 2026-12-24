@@ -28,8 +28,13 @@ public class ApartmentAccess {
 
     public Apartment find(AuthenticatedUser currentUser, Long apartmentId) {
         return currentUser.hasRole(Role.ADMINISTRATOR)
-                ? findManaged(currentUser, apartmentId)
+                ? findInBuilding(currentUser, apartmentId)
                 : findOwn(currentUser, apartmentId);
+    }
+
+    public Apartment findForBilling(AuthenticatedUser currentUser, Long apartmentId) {
+        boolean seesWholeBuilding = currentUser.hasRole(Role.ADMINISTRATOR) || currentUser.hasRole(Role.PRESIDENT);
+        return seesWholeBuilding ? findInBuilding(currentUser, apartmentId) : findOwn(currentUser, apartmentId);
     }
 
     public Apartment findOwn(AuthenticatedUser currentUser) {
@@ -39,9 +44,9 @@ public class ApartmentAccess {
                         HttpStatus.FORBIDDEN, "Your account is not linked to an apartment."));
     }
 
-    private Apartment findManaged(AuthenticatedUser administrator, Long apartmentId) {
+    private Apartment findInBuilding(AuthenticatedUser currentUser, Long apartmentId) {
         return apartmentRepository
-                .findByIdAndAssociationId(apartmentId, currentAssociation.getId(administrator))
+                .findByIdAndAssociationId(apartmentId, currentAssociation.getId(currentUser))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Apartment not found."));
     }
 

@@ -271,7 +271,8 @@ The database is **PostgreSQL**. Its tables are created by **Flyway** from the SQ
 - `V5__seed_demo_association.sql` adds a demo association run by `admin@qvorum.test`, with staircases, apartments and meters; the resident lives in apartment 1, the president in apartment 2;
 - `V6__seed_new_resident.sql` adds a resident in apartment 3 who still has a temporary password, to try the first login;
 - `V7__open_demo_reading_period.sql` lets the demo association send meter readings on any day of the month;
-- `V8__seed_demo_votes.sql` adds two open votes and a finished one to the demo association. The open ones end 30 days after the migration runs.
+- `V8__seed_demo_votes.sql` adds two open votes and a finished one to the demo association. The open ones end 30 days after the migration runs;
+- `V9__seed_demo_bills.sql` adds the bills of the last four months to the demo association. The oldest is paid; the others are unpaid and carried over as arrears.
 
 Every table exists from V4 on, but an entity class is written only when a feature first uses that table (Hibernate validates only the tables that have an entity).
 
@@ -386,6 +387,7 @@ Already in place (phase 0):
 - **Photo links:** `PhotoLinks.create(path)` makes the `photoUrl` the apps receive. The link is signed with `jwt.secret` and expires after an hour; `PhotoController` refuses it if any part was changed.
 - **Issue reports (UC10):** `IssueService.report` saves the report with its first history entry and notifies the administrator, all in one transaction. The list shows only the resident's own apartment; the details are also open to the administrator and the president of the building.
 - **Votes (UC9):** `VoteService.cast` saves the apartment's ballot with `ON CONFLICT DO NOTHING`: the database accepts only the first one, so two phones voting at the same moment cannot both count.
+- **Bills and receipts (UC7):** `BillService` only reads: published bills, payments, receipts and the CSV export. Amounts are `long` in bani; only the CSV shows RON. `ApartmentAccess.findForBilling` also lets the president see the whole building.
 - **Client sessions:** each login creates a client session in `ClientRegistry`, and its id is stored in the token. Logout, or `disconnect <id>` in the console, ends the session and the token stops working at once. Sessions live in memory, so restarting the server logs everyone out.
 - **Request history:** `RequestLoggingFilter` writes every request (method, path, status, duration, client, user) and every connect/disconnect to `request_logs`.
 - **Email and SMS:** `EmailService` (SMTP; in development Mailpit from `docker-compose.yml` catches every email, see http://localhost:8025) and `SmsService` (writes to the log for now), both in `integration/`.

@@ -39,5 +39,8 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D33 | `POST /votes/{id}/ballots` | An option of another vote, or one that does not exist, is refused. | `400 "This option does not exist."` |
 | D34 | `GET /votes/{id}/results` | Everyone in the building can read the results at any time; hiding them until the resident votes is done only by the web page. Percentages have one decimal, but the threshold is compared with the exact turnout. | – |
 | D35 | `/votes/{id}/...` | An unknown vote and one from another building get the same answer. | `404 "Vote not found."` |
+| D36 | `GET /payments/{id}/receipt` | The payer is the resident account of the apartment at that moment, because a payment does not record who paid. Without an account the name is `Apartment <number>`. | – |
+| D37 | `/apartments/{id}/bills`, `/apartments/{id}/payments`, `/payments/{id}/receipt` | A president sees every apartment of the building, also when they are a resident. Draft bills are hidden from everyone here. | – |
+| D38 | `GET /apartments/{id}/payments/export` | Columns: `Month,Amount (RON),Method,Status,Receipt number,Paid at`; amounts in RON with two decimals. Errors are still JSON. | – |
 
 The web app needs no change for any of them.
