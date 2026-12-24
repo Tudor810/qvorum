@@ -359,4 +359,16 @@ export const strings = {
     passwordSame: 'The new password must be different from the current one.',
     passwordMismatch: 'The passwords do not match.',
   },
+  home: {
+    welcome: (firstName: string) => `Welcome, ${firstName}! Here is what needs your attention.`,
+    overdue: 'Overdue',
+    allPaid: 'All your bills are paid.',
+    readingsMissing: (month: string) => `Readings not sent for ${month}:`,
+    readingsSent: (month: string) => `You sent all the readings for ${month}.`,
+    votesToCast: (n: number) => (n === 1 ? '1 vote is waiting for you:' : `${n} votes are waiting for you:`),
+    noVotesToCast: 'No votes are waiting for you.',
+    unreadNotices: (n: number) => (n === 1 ? '1 announcement to read:' : `${n} announcements to read:`),
+    noUnreadNotices: 'You have read all the announcements.',
+    noOpenIssues: 'You have no open issues.',
+  },
 } as const

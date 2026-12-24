@@ -129,6 +129,14 @@ p {
   flex-wrap: wrap;
 }
 
+/* Cards side by side, as many as fit; one per line on phones. */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  align-items: start;
+  gap: var(--space-md);
+}
+
 /* A notification that was not read yet. */
 .card.card-unread {
   border-color: var(--color-primary);
