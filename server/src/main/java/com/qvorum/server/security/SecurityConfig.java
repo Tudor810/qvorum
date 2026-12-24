@@ -56,6 +56,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/photos/**").permitAll()
                         // Spring forwards errors to /error; without this, every error would become a 401.
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())

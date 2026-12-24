@@ -269,7 +269,8 @@ The database is **PostgreSQL**. Its tables are created by **Flyway** from the SQ
 - `V3__rename_schema_to_english.sql` renames the tables, columns and roles to English (`users`, `user_roles`, `RESIDENT` / `ADMINISTRATOR` / `PRESIDENT`);
 - `V4__create_full_schema.sql` creates every other table of the ERD (`docs/Qvorum_ERD.drawio`) and adds the missing columns to `users`;
 - `V5__seed_demo_association.sql` adds a demo association run by `admin@qvorum.test`, with staircases, apartments and meters; the resident lives in apartment 1, the president in apartment 2;
-- `V6__seed_new_resident.sql` adds a resident in apartment 3 who still has a temporary password, to try the first login.
+- `V6__seed_new_resident.sql` adds a resident in apartment 3 who still has a temporary password, to try the first login;
+- `V7__open_demo_reading_period.sql` lets the demo association send meter readings on any day of the month.
 
 Every table exists from V4 on, but an entity class is written only when a feature first uses that table (Hibernate validates only the tables that have an entity).
 
@@ -380,6 +381,8 @@ Already in place (phase 0):
 - **Notice board (UC3):** residents filter announcements by type and confirm reading them. The database keeps one confirmation per resident, so a repeated one is ignored and the first date stays.
 - **Apartment access:** `ApartmentAccess.find(currentUser, apartmentId)` returns the apartment only if the caller may see it: residents their own, administrators those of the selected association. Every service with an apartment id in its address starts with it.
 - **Occupants (UC6):** `OccupancyService` keeps every declaration, because an older month is billed with the number valid then.
+- **Meter readings (UC5):** `MeterService.submitReading` checks the reading period and the previous reading, then saves this month's reading or replaces it. The meter's row is locked meanwhile, so two readings sent at once cannot both be the first of the month. The old photo is deleted only after the new reading is saved.
+- **Photo links:** `PhotoLinks.create(path)` makes the `photoUrl` the apps receive. The link is signed with `jwt.secret` and expires after an hour; `PhotoController` refuses it if any part was changed.
 - **Client sessions:** each login creates a client session in `ClientRegistry`, and its id is stored in the token. Logout, or `disconnect <id>` in the console, ends the session and the token stops working at once. Sessions live in memory, so restarting the server logs everyone out.
 - **Request history:** `RequestLoggingFilter` writes every request (method, path, status, duration, client, user) and every connect/disconnect to `request_logs`.
 - **Email and SMS:** `EmailService` (SMTP; in development Mailpit from `docker-compose.yml` catches every email, see http://localhost:8025) and `SmsService` (writes to the log for now), both in `integration/`.

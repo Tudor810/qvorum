@@ -26,5 +26,10 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D20 | `PUT /apartments/{id}/occupancy` | `validFrom` must be the first day of a month. | `400 "Choose the first day of a month."` |
 | D21 | `/apartments/{id}/...` | Residents get `403` for any apartment that is not theirs, even if it does not exist; administrators get `404` for one outside the selected association. | `403 "You can only access your own apartment."` · `404 "Apartment not found."` |
 | D22 | all | A decimal sent where a whole number is expected is refused, not rounded. | `400 "Invalid data."` |
+| D23 | `photoUrl`, new `GET /photos/{folder}/{file}?expires=&signature=` | `photoUrl` is a path on the server, signed and valid for one hour. It opens without the `Authorization` header, because `<img>` cannot send it. Whoever has the link can see the photo until it expires. | `403 "This photo link is not valid."` |
+| D24 | `POST /meters/{id}/readings` | A second reading in the same month replaces the first one and its photo. | `201` |
+| D25 | `POST /meters/{id}/readings` | The first reading of a meter is a starting point: its consumption is 0. | – |
+| D26 | `POST /meters/{id}/readings` | The month and the reading period follow Romanian time. The value has at most 9 digits before the point and 3 after it. | `400` with `fields` |
+| D27 | `/meters/{id}/readings` | A meter the caller may not see gets the same answer as one that does not exist. | `404 "Meter not found."` |
 
 The web app needs no change for any of them.
