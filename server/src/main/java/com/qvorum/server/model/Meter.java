@@ -10,6 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 /** A water or gas meter installed in an apartment. */
 @Entity
@@ -30,6 +32,8 @@ public class Meter {
 
     private String serialNumber;
 
+    private LocalDateTime removedAt;
+
     protected Meter() {
     }
 
@@ -39,8 +43,22 @@ public class Meter {
         this.serialNumber = serialNumber;
     }
 
+    public void edit(MeterType newType, String newSerialNumber) {
+        this.type = newType;
+        this.serialNumber = newSerialNumber;
+    }
+
+    public void remove() {
+        this.removedAt = LocalDateTime.now(ZoneOffset.UTC);
+    }
+
+    public void restore() {
+        this.removedAt = null;
+    }
+
     public Long getId() { return id; }
     public Apartment getApartment() { return apartment; }
     public MeterType getType() { return type; }
     public String getSerialNumber() { return serialNumber; }
+    public boolean isRemoved() { return removedAt != null; }
 }

@@ -47,5 +47,13 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D41 | `POST /payments/online` | A bill of another apartment, a draft and an unknown one get the same answer. | `403 "You can only pay the bills of your apartment."` |
 | D42 | `POST /payments/{id}/confirm` | Can be repeated safely. A declined card ends the payment as `FAILED`; trying again starts a new one. | `404 "Payment not found."` |
 | D43 | `/payments/...` | Without `STRIPE_SECRET_KEY` the server still starts, and online payments are refused. The web app needs the publishable key of the same Stripe account. | `502 "Online payments are not available right now. Please try again later."` |
+| D44 | `GET /apartments` | Ordered by staircase, then by number, so 2 comes before 10. `occupants` is the last declaration sent, as in D18; without any it is 0. | – |
+| D45 | `POST /apartments`, `PUT /apartments/{id}` | The number is unique in the association and the serial number in the whole application, both ignoring upper and lower case. | `409 "Meter M3-1-CW already exists."` |
+| D46 | `POST /apartments`, `PUT /apartments/{id}` | The staircase must belong to the selected association. | `400 "Choose a staircase of this association."` |
+| D47 | `POST /apartments`, `PUT /apartments/{id}` | The share is between 0 and 1, with at most 4 decimals. The sum over the building is not checked, because apartments are added one at a time. | `400` with `fields` |
+| D48 | `PUT /apartments/{id}` | A removed meter that has readings disappears from every list and accepts no more readings, but its readings are kept for bills and statistics. Adding the same serial number and type to the same apartment brings it back; anywhere else the serial number counts as used. The table `meters` has a new column `removed_at`, which is missing from the ERD. | – |
+| D49 | `PUT /apartments/{id}` | The type of a meter with readings cannot change; its serial number can. | `409 "The type of a meter with readings cannot be changed."` |
+| D50 | `POST /apartments`, `PUT /apartments/{id}` | A meter `id` must belong to the edited apartment and appear once. A new apartment's meters have no `id`. | `400 "This meter does not belong to the apartment."` |
+| D51 | `DELETE /apartments/{id}` | Deletes the apartment's readings, declarations, issues, ballots and photos too. A draft bill also blocks the deletion. | – |
 
 The web app needs no change for any of them.

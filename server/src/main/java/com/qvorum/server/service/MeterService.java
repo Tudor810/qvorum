@@ -61,7 +61,7 @@ public class MeterService {
     @Transactional(readOnly = true)
     public List<MeterDto> listMeters(AuthenticatedUser currentUser, Long apartmentId) {
         Apartment apartment = apartmentAccess.find(currentUser, apartmentId);
-        return meterRepository.findByApartmentIdOrderById(apartment.getId()).stream()
+        return meterRepository.findByApartmentIdAndRemovedAtIsNullOrderById(apartment.getId()).stream()
                 .map(meter -> MeterDto.from(meter, findLastReading(meter)))
                 .toList();
     }
@@ -86,7 +86,7 @@ public class MeterService {
     }
 
     private SavedReading save(AuthenticatedUser currentUser, Long meterId, ReadingRequest request) {
-        Meter meter = requireAccess(currentUser, meterRepository.findAndLockById(meterId));
+        Meter meter = requireAccess(currentUser, meterRepository.findAndLockByIdAndRemovedAtIsNull(meterId));
         LocalDate today = LocalDate.now(BUILDING_TIME);
         checkPeriodIsOpen(meter.getApartment().getAssociation(), today);
 

@@ -15,4 +15,6 @@ public interface BillItemRepository extends JpaRepository<BillItem, Long> {
 
     Optional<BillItem> findByApartmentIdAndBillStatusAndBillMonth(
             Long apartmentId, BillStatus status, LocalDate month);
+
+    boolean existsByApartmentId(Long apartmentId);
 }

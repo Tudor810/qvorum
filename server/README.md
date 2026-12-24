@@ -272,7 +272,8 @@ The database is **PostgreSQL**. Its tables are created by **Flyway** from the SQ
 - `V6__seed_new_resident.sql` adds a resident in apartment 3 who still has a temporary password, to try the first login;
 - `V7__open_demo_reading_period.sql` lets the demo association send meter readings on any day of the month;
 - `V8__seed_demo_votes.sql` adds two open votes and a finished one to the demo association. The open ones end 30 days after the migration runs;
-- `V9__seed_demo_bills.sql` adds the bills of the last four months to the demo association. The oldest is paid; the others are unpaid and carried over as arrears.
+- `V9__seed_demo_bills.sql` adds the bills of the last four months to the demo association. The oldest is paid; the others are unpaid and carried over as arrears;
+- `V10__keep_history_of_removed_meters.sql` adds `meters.removed_at`, set when a meter with readings is removed.
 
 Every table exists from V4 on, but an entity class is written only when a feature first uses that table (Hibernate validates only the tables that have an entity).
 
@@ -382,6 +383,7 @@ Already in place (phase 0):
 - **Announcements (UC14):** `AnnouncementService` publishes, edits and deletes announcements and notifies the residents when one is published or changed. A change also deletes the read confirmations.
 - **Notice board (UC3):** residents filter announcements by type and confirm reading them. The database keeps one confirmation per resident, so a repeated one is ignored and the first date stays.
 - **Apartment access:** `ApartmentAccess.find(currentUser, apartmentId)` returns the apartment only if the caller may see it: residents their own, administrators those of the selected association. Every service with an apartment id in its address starts with it.
+- **Apartments and meters (UC12):** `ApartmentService` lists, adds, edits and deletes apartments; `ApartmentMeters` makes the installed meters match the list in the request. A removed meter that has readings is only marked with `removed_at`, so queries for installed meters must ask for `RemovedAtIsNull`. If another request takes the same number or serial first, the database refuses the second one and the service tries once more, which gives the usual 409.
 - **Occupants (UC6):** `OccupancyService` keeps every declaration, because an older month is billed with the number valid then.
 - **Meter readings (UC5):** `MeterService.submitReading` checks the reading period and the previous reading, then saves this month's reading or replaces it. The meter's row is locked meanwhile, so two readings sent at once cannot both be the first of the month. The old photo is deleted only after the new reading is saved.
 - **Photo links:** `PhotoLinks.create(path)` makes the `photoUrl` the apps receive. The link is signed with `jwt.secret` and expires after an hour; `PhotoController` refuses it if any part was changed.
@@ -401,5 +403,5 @@ Next steps:
 
 - **Server state (UC23):** console commands to stop and resume accepting client requests (e.g. answer 503 while stopped).
 - **Request history export (UC25):** a console command that prints the history for a period and saves it to CSV.
-- **Domain features:** apartments, announcements, invoices and maintenance lists, cash payments, meter readings, issue reports, votes, deadline calendar, statistics, following the ERD.
+- **Domain features:** user accounts, associations, invoices and maintenance lists, cash payments, issue management, creating votes, deadline calendar, statistics, following the ERD.
 - **Tests:** service tests with fake repositories for each new feature.
