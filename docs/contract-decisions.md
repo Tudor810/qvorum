@@ -42,5 +42,10 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D36 | `GET /payments/{id}/receipt` | The payer is the resident account of the apartment at that moment, because a payment does not record who paid. Without an account the name is `Apartment <number>`. | – |
 | D37 | `/apartments/{id}/bills`, `/apartments/{id}/payments`, `/payments/{id}/receipt` | A president sees every apartment of the building, also when they are a resident. Draft bills are hidden from everyone here. | – |
 | D38 | `GET /apartments/{id}/payments/export` | Columns: `Month,Amount (RON),Method,Status,Receipt number,Paid at`; amounts in RON with two decimals. Errors are still JSON. | – |
+| D39 | `POST /payments/online` | Only the newest unpaid bill can be paid, because it includes the older ones as arrears; paying it marks them as paid too. | `409 "This bill is included in a newer one."` |
+| D40 | `POST /payments/online` | A payment already started for the bill is continued, not duplicated. If the card was charged meanwhile, the bill becomes paid. | `201` with the same payment · `409 "This bill is already paid."` |
+| D41 | `POST /payments/online` | A bill of another apartment, a draft and an unknown one get the same answer. | `403 "You can only pay the bills of your apartment."` |
+| D42 | `POST /payments/{id}/confirm` | Can be repeated safely. A declined card ends the payment as `FAILED`; trying again starts a new one. | `404 "Payment not found."` |
+| D43 | `/payments/...` | Without `STRIPE_SECRET_KEY` the server still starts, and online payments are refused. The web app needs the publishable key of the same Stripe account. | `502 "Online payments are not available right now. Please try again later."` |
 
 The web app needs no change for any of them.

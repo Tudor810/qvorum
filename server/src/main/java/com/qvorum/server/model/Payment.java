@@ -11,6 +11,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "payments")
@@ -32,6 +34,8 @@ public class Payment {
     @Enumerated(EnumType.STRING)
     private PaymentStatus status;
 
+    private String stripePaymentId;
+
     private String receiptNumber;
 
     private LocalDateTime paidAt;
@@ -39,11 +43,36 @@ public class Payment {
     protected Payment() {
     }
 
+    public static Payment byCard(BillItem billItem, String stripePaymentId) {
+        Payment payment = new Payment();
+        payment.billItem = billItem;
+        payment.amount = billItem.getTotal();
+        payment.method = PaymentMethod.CARD;
+        payment.status = PaymentStatus.PENDING;
+        payment.stripePaymentId = stripePaymentId;
+        return payment;
+    }
+
+    public boolean isWaitingForCard() {
+        return method == PaymentMethod.CARD && status == PaymentStatus.PENDING;
+    }
+
+    public void succeed() {
+        this.status = PaymentStatus.SUCCEEDED;
+        this.receiptNumber = "QV-" + id;
+        this.paidAt = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
+    }
+
+    public void fail() {
+        this.status = PaymentStatus.FAILED;
+    }
+
     public Long getId() { return id; }
     public BillItem getBillItem() { return billItem; }
     public long getAmount() { return amount; }
     public PaymentMethod getMethod() { return method; }
     public PaymentStatus getStatus() { return status; }
+    public String getStripePaymentId() { return stripePaymentId; }
     public String getReceiptNumber() { return receiptNumber; }
     public LocalDateTime getPaidAt() { return paidAt; }
 }

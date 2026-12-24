@@ -12,5 +12,9 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @EntityGraph(attributePaths = {"billItem", "billItem.bill"})
     List<Payment> findByBillItemApartmentIdOrderByIdDesc(Long apartmentId);
 
+    List<Payment> findByBillItemIdAndStatus(Long billItemId, PaymentStatus status);
+
+    Optional<Payment> findByIdAndBillItemApartmentId(Long id, Long apartmentId);
+
     Optional<Payment> findByIdAndStatus(Long id, PaymentStatus status);
 }

@@ -48,6 +48,10 @@ public class BillItem {
     protected BillItem() {
     }
 
+    public void markPaid() {
+        this.status = BillItemStatus.PAID;
+    }
+
     public Long getId() { return id; }
     public MaintenanceBill getBill() { return bill; }
     public Apartment getApartment() { return apartment; }
