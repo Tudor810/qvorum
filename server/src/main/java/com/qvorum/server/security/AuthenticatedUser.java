@@ -13,7 +13,8 @@ import java.util.Set;
  *
  * @param clientId the client session the token belongs to (see ClientRegistry)
  */
-public record AuthenticatedUser(Long userId, String clientId, String email, Set<Role> roles) {
+public record AuthenticatedUser(Long userId, String clientId, String email, Set<Role> roles,
+        boolean mustChangePassword) {
 
     public boolean hasRole(Role role) {
         return roles.contains(role);

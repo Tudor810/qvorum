@@ -70,7 +70,8 @@ public class SecurityConfig {
                                 writeError(response, HttpServletResponse.SC_FORBIDDEN,
                                         "You are not allowed to do this.")))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(loggingFilter, JwtAuthenticationFilter.class);
+                .addFilterAfter(loggingFilter, JwtAuthenticationFilter.class)
+                .addFilterAfter(new TemporaryPasswordFilter(), RequestLoggingFilter.class);
         return http.build();
     }
 
@@ -79,7 +80,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    private static void writeError(HttpServletResponse response, int status, String message) throws IOException {
+    static void writeError(HttpServletResponse response, int status, String message) throws IOException {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");

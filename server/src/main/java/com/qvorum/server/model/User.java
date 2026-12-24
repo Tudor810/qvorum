@@ -86,6 +86,21 @@ public class User {
         return roles.contains(role);
     }
 
+    public void updateDetails(String newFirstName, String newLastName, String newPhone) {
+        this.firstName = newFirstName;
+        this.lastName = newLastName;
+        this.phone = newPhone;
+    }
+
+    public void changeEmail(String newEmail) {
+        this.email = newEmail;
+    }
+
+    public void changePassword(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+        this.mustChangePassword = false;
+    }
+
     public Long getId() { return id; }
     public Association getAssociation() { return association; }
     public Apartment getApartment() { return apartment; }

@@ -63,6 +63,14 @@ public class ClientRegistry {
         return Optional.ofNullable(removed);
     }
 
+    public void disconnectOtherSessions(Long userId, String currentClientId) {
+        for (ClientInfo client : list()) {
+            if (client.userId().equals(userId) && !client.id().equals(currentClientId)) {
+                disconnect(client.id());
+            }
+        }
+    }
+
     /** The system administrator closes a session from the console (UC24). */
     public Optional<ClientInfo> forceDisconnect(String clientId) {
         Optional<ClientInfo> removed = disconnect(clientId);

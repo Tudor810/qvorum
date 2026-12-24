@@ -268,7 +268,8 @@ The database is **PostgreSQL**. Its tables are created by **Flyway** from the SQ
 - `V2__seed_test_users.sql` inserts test accounts;
 - `V3__rename_schema_to_english.sql` renames the tables, columns and roles to English (`users`, `user_roles`, `RESIDENT` / `ADMINISTRATOR` / `PRESIDENT`);
 - `V4__create_full_schema.sql` creates every other table of the ERD (`docs/Qvorum_ERD.drawio`) and adds the missing columns to `users`;
-- `V5__seed_demo_association.sql` adds a demo association run by `admin@qvorum.test`, with staircases, apartments and meters; the resident lives in apartment 1, the president in apartment 2.
+- `V5__seed_demo_association.sql` adds a demo association run by `admin@qvorum.test`, with staircases, apartments and meters; the resident lives in apartment 1, the president in apartment 2;
+- `V6__seed_new_resident.sql` adds a resident in apartment 3 who still has a temporary password, to try the first login.
 
 Every table exists from V4 on, but an entity class is written only when a feature first uses that table (Hibernate validates only the tables that have an entity).
 
@@ -288,6 +289,7 @@ Why Flyway instead of letting Hibernate create tables: the schema is written exp
 | `resident@qvorum.test` | RESIDENT |
 | `admin@qvorum.test` | ADMINISTRATOR |
 | `president@qvorum.test` | PRESIDENT, RESIDENT |
+| `newresident@qvorum.test` | RESIDENT, must change the temporary password first |
 
 ---
 
@@ -301,6 +303,7 @@ Why Flyway instead of letting Hibernate create tables: the schema is written exp
   - **VS Code** with *Extension Pack for Java* and *Spring Boot Extension Pack*. Open the `server/` folder or the whole repository; the *Spring Boot Dashboard* in the sidebar starts the app.
 - **PostgreSQL**, in one of two ways:
   - **Docker** (easiest): install Docker Desktop, then from `server/` run `docker compose up -d`. This starts a database already configured with the values from `.env.example`, and Mailpit, a fake email server (inbox at http://localhost:8025).
+    With Docker Desktop open, the server also runs this command itself when it starts, and ignores the `DB_*` values. Set `DOCKER_COMPOSE=false` in `.env` to use your own database.
   - **Local install:** install PostgreSQL from postgresql.org, then in *psql* or *pgAdmin* run:
     ```sql
     CREATE USER qvorum WITH PASSWORD 'qvorum';
@@ -369,6 +372,8 @@ Keep URLs as plural nouns (`/announcements`, `/invoices`, `/issues/{id}`) and us
 Already in place (phase 0):
 
 - **Authentication on every request:** `JwtAuthenticationFilter` reads `Authorization: Bearer <token>`; every endpoint except `POST /auth/login` needs a valid token (401 otherwise). Restrict an endpoint to a role with `@PreAuthorize("hasRole('ADMINISTRATOR')")` (403 otherwise). A controller gets the current user with a parameter `@AuthenticationPrincipal AuthenticatedUser currentUser`. Endpoints: `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`.
+- **Temporary password:** `PUT /me/password` changes it (`MeController`, `AccountService`) and ends the user's other sessions. Until then, `TemporaryPasswordFilter` answers 403 to every request except the password change, `GET /auth/me`, login and logout.
+- **Profile:** `GET /me` and `PUT /me` show and edit the user's own details. `PUT /me/credentials` changes the email and/or the password. The confirmation is sent inside the database transaction, so if it fails, the change is undone and the client gets a 502; the other sessions end only after the change is saved. The email goes to the previous address, so the owner finds out about a change they did not make. The SMS is skipped when the user has no phone. SMTP calls stop after 5 seconds without an answer.
 - **Client sessions:** each login creates a client session in `ClientRegistry`, and its id is stored in the token. Logout, or `disconnect <id>` in the console, ends the session and the token stops working at once. Sessions live in memory, so restarting the server logs everyone out.
 - **Request history:** `RequestLoggingFilter` writes every request (method, path, status, duration, client, user) and every connect/disconnect to `request_logs`.
 - **Email and SMS:** `EmailService` (SMTP; in development Mailpit from `docker-compose.yml` catches every email, see http://localhost:8025) and `SmsService` (writes to the log for now), both in `integration/`.

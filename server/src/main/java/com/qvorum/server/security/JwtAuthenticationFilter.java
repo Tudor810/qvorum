@@ -75,7 +75,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         AuthenticatedUser principal = new AuthenticatedUser(
-                user.getId(), content.clientId(), user.getEmail(), Set.copyOf(user.getRoles()));
+                user.getId(), content.clientId(), user.getEmail(), Set.copyOf(user.getRoles()),
+                user.isMustChangePassword());
         // Spring Security checks roles as "authorities" named ROLE_<name>; hasRole("ADMINISTRATOR")
         // looks for ROLE_ADMINISTRATOR.
         List<SimpleGrantedAuthority> authorities = user.getRoles().stream()
