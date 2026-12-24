@@ -2,6 +2,7 @@ import { ROLES, type User } from '@qvorum/shared'
 
 export const LOGIN_PATH = '/login'
 export const CHANGE_PASSWORD_PATH = '/change-password'
+export const ADMIN_HOME_PATH = '/admin'
 export const DASHBOARD_PATH = '/dashboard'
 export const RESIDENT_HOME_PATH = '/home'
 
@@ -13,8 +14,8 @@ export const RESIDENT_HOME_PATH = '/home'
  */
 export function homePathFor(user: User): string {
   if (user.mustChangePassword) return CHANGE_PASSWORD_PATH
-  // Administrator and president pages are not built yet; both use the placeholder dashboard for now.
-  if (user.roles.includes(ROLES.ADMINISTRATOR)) return DASHBOARD_PATH
+  if (user.roles.includes(ROLES.ADMINISTRATOR)) return ADMIN_HOME_PATH
+  // The president's pages are not built yet (UC22): a placeholder for now.
   if (user.roles.includes(ROLES.PRESIDENT)) return DASHBOARD_PATH
   return RESIDENT_HOME_PATH
 }

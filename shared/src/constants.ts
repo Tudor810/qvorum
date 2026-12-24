@@ -24,3 +24,6 @@ export type IssueStatus = (typeof ISSUE_STATUSES)[number]
 /** Upload limits for photos (contract §1.1). */
 export const PHOTO_MAX_BYTES = 5 * 1024 * 1024
 export const PHOTO_TYPES = ['image/jpeg', 'image/png'] as const
+
+/** The highest late payment penalty the law allows, in percent per day (contract, UC11). */
+export const MAX_PENALTY_RATE = 0.2

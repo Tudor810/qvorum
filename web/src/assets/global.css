@@ -137,6 +137,54 @@ p {
   gap: var(--space-md);
 }
 
+/* Form fields side by side, as many as fit; one per line on phones. */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  align-items: start;
+  gap: var(--space-md);
+}
+
+/* Name and value pairs, e.g. the settings of an association. */
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-sm) var(--space-lg);
+  margin: 0;
+}
+
+.details dt {
+  color: var(--color-text-muted);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A short text, e.g. the name of a staircase. */
+.input-short {
+  flex: 0 1 240px;
+  min-width: 0;
+}
+
+/* Several fields with one title. */
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fieldset legend {
+  margin-bottom: var(--space-sm);
+  padding: 0;
+}
+
+.fieldset + .fieldset {
+  margin-top: var(--space-sm);
+}
+
 /* A notification that was not read yet. */
 .card.card-unread {
   border-color: var(--color-primary);
@@ -248,10 +296,21 @@ p {
   border-bottom: 1px solid var(--color-border);
 }
 
+.app-header .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .app-header-brand {
   font-size: var(--font-size-lg);
   font-weight: 700;
   color: var(--color-primary);
+}
+
+/* The association the administrator works on, in the header. */
+.app-header-select {
+  flex: 0 1 320px;
+  min-width: 0;
 }
 
 /* Full-height page with its content centered: login, change password. */
@@ -265,6 +324,11 @@ p {
 .auth-layout-content {
   width: 100%;
   max-width: 420px;
+}
+
+/* The registration form needs more room than the login. */
+.auth-layout-content:has(.form-wide) {
+  max-width: 760px;
 }
 
 .card {
@@ -553,6 +617,20 @@ textarea.input {
   .nav-link {
     white-space: nowrap;
     font-size: var(--font-size-sm);
+  }
+
+  /* No room for the name next to the association selector. */
+  .app-header-select ~ .row .app-header-user {
+    display: none;
+  }
+
+  .details {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .details dd {
+    margin-bottom: var(--space-sm);
   }
 
   .shell-main {

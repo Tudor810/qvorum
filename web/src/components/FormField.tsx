@@ -1,6 +1,6 @@
 // One labelled input with its hint or error, wired for screen readers (aria-invalid, aria-describedby).
 import { useId, type ChangeEvent, type InputHTMLAttributes } from 'react'
-import { PasswordInput } from '../../../components/PasswordInput'
+import { PasswordInput } from './PasswordInput'
 
 interface FormFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
   label: string

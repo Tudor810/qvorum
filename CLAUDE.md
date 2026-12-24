@@ -43,10 +43,10 @@ npm workspaces: install from the root (`npm install`).
 
 ## Build order
 
-1. Resident on web: UC2–UC10. ← current phase
-2. The same resident features on mobile.
-3. Administrator on web: UC11–UC21, with the association selector (`X-Association-Id` header).
-4. President on web: UC22.
+1. Resident on web: UC2–UC10. (done, on mocks)
+2. Administrator on web: UC11–UC21, with the association selector (`X-Association-Id` header). ← current phase
+3. President on web: UC22.
+4. The resident features on mobile.
 5. System administrator console: UC23–UC25 (server).
 
 ## Architecture: MVVM per feature

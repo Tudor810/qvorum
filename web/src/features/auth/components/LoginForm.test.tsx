@@ -46,14 +46,15 @@ describe('LoginForm', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/change-password'))
   })
 
-  it('opens the dashboard for an administrator', async () => {
+  it('opens the administrator pages for an administrator', async () => {
     const admin = { ...resident, roles: ['ADMINISTRATOR' as const], associationId: null, apartmentId: null }
-    server.use(http.post('*/auth/login', () => HttpResponse.json({ token: 'jwt-1', user: admin })))
+    server.use(http.post('*/auth/login', () => HttpResponse.json({ token: 'jwt-1', user: admin })),
+      http.get('*/auth/me', () => HttpResponse.json(admin)))
     const { router } = renderRoutes(routes, '/login')
 
     await logIn(admin.email, 'Test1234!')
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin'))
   })
 
   it('explains a wrong email or password', async () => {

@@ -1,6 +1,7 @@
 // Every mock handler, grouped by area (one file per area). Only endpoints the server does not
 // implement yet belong here; the others go to the real server (main.tsx: onUnhandledFrame 'bypass').
 import { announcementHandlers } from './announcements'
+import { associationHandlers } from './associations'
 import { billHandlers } from './bills'
 import { issueHandlers } from './issues'
 import { meHandlers } from './me'
@@ -20,4 +21,5 @@ export const handlers = [
   ...paymentHandlers,
   ...voteHandlers,
   ...notificationHandlers,
+  ...associationHandlers,
 ]

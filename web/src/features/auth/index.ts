@@ -2,7 +2,7 @@
 export { AuthProvider } from './components/AuthProvider'
 export { LoginForm } from './components/LoginForm'
 export { ChangePasswordForm } from './components/ChangePasswordForm'
-export { GuestOnly, HomeRedirect, RequireAuth } from './components/RouteGuards'
+export { GuestOnly, HomeRedirect, RequireAdministrator, RequireAuth } from './components/RouteGuards'
 export { useAuth } from './hooks/useAuth'
 export { useLogin } from './hooks/useLogin'
 export type { AuthStatus } from './context/authContext'

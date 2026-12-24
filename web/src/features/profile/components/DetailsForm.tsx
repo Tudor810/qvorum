@@ -1,7 +1,7 @@
 // View: "Personal details" — name and phone; the email is shown here and changed in the other form.
 import { strings, type User } from '@qvorum/shared'
 import { useDetailsForm } from '../hooks/useDetailsForm'
-import { FormField } from './FormField'
+import { FormField } from '../../../components/FormField'
 
 const t = strings.profile
 

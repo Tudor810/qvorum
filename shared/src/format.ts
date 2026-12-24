@@ -32,3 +32,9 @@ const dateTime = new Intl.DateTimeFormat('en-GB', {
 export function formatDateTime(value: string): string {
   return dateTime.format(new Date(value))
 }
+
+/** "123.45" or "123,4" (lei) → 12345 (bani); null when it is not an amount of 0 or more. */
+export function parseMoney(text: string): Money | null {
+  const match = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(text.trim())
+  return match ? Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0')) : null
+}

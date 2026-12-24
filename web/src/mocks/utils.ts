@@ -2,6 +2,7 @@
 import type {
   ApiErrorBody,
   AppNotification,
+  Association,
   BillItem,
   IssueReport,
   Meter,
@@ -12,6 +13,7 @@ import type {
 } from '@qvorum/shared'
 import { delay } from 'msw'
 import { HttpResponse } from 'msw/http'
+import { mockAccountOf } from './accounts'
 
 /** The full address of an endpoint, e.g. apiUrl('/me'). Exact paths, so '/me' never matches '/auth/me'. */
 export function apiUrl(path: string): string {
@@ -30,9 +32,12 @@ export function apiError(status: number, message: string, fields?: ApiErrorBody[
 
 /**
  * The logged-in user, asked from the REAL server (GET /auth/me is implemented there), with the
- * changes made through the mocks applied on top. Returns an error response when there is no session.
+ * changes made through the mocks applied on top. Accounts registered in the mocks (UC11) are known only here. Returns an error response when there is no session.
  */
 export async function loggedInUser(request: Request): Promise<User | Response> {
+  const registered = mockAccountOf(request)
+  if (registered) return { ...registered.user, ...mockDb.profileChanges.get(registered.user.id) }
+
   const response = await fetch(apiUrl('/auth/me'), {
     headers: { Authorization: request.headers.get('Authorization') ?? '' },
   })
@@ -66,6 +71,8 @@ export const mockDb = {
   closedVotes: new Set<number>(),
   /** Each user's notifications (UC4), created from the seed on first use. */
   notifications: new Map<number, AppNotification[]>(),
+  /** Each administrator's associations (UC11), created from the seed on first use. */
+  associations: new Map<number, Association[]>(),
   /** What the simulated card form answered, per client secret (UC8). */
   cardOutcomes: new Map<string, 'APPROVED' | 'DECLINED'>(),
 }

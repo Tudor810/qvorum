@@ -1,6 +1,6 @@
 // ViewModel of the session: owns "who is logged in" and the actions that change it.
 // Used once, by <AuthProvider>; every other component reads the result with useAuth().
-import { ApiError, type User } from '@qvorum/shared'
+import { ApiError, type AuthResponse, type User } from '@qvorum/shared'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { session, tokenStore } from '../../../lib/api'
 import { currentUserRequest, loginRequest, logoutRequest } from '../api/authApi'
@@ -33,13 +33,20 @@ export function useAuthState(): AuthContextValue {
     }
   }, [])
 
-  const login = useCallback(async (credentials: LoginCredentials) => {
-    const response = await loginRequest(credentials)
-    tokenStore.set(response.token)
-    setUser(response.user)
+  const sessionStarted = useCallback(({ token, user }: AuthResponse) => {
+    tokenStore.set(token)
+    setUser(user)
     setStatus('authenticated')
-    return response.user
   }, [])
+
+  const login = useCallback(
+    async (credentials: LoginCredentials) => {
+      const response = await loginRequest(credentials)
+      sessionStarted(response)
+      return response.user
+    },
+    [sessionStarted],
+  )
 
   const logout = useCallback(async () => {
     await logoutRequest().catch(() => {}) // the session ends locally even if the server is unreachable
@@ -84,7 +91,7 @@ export function useAuthState(): AuthContextValue {
 
   // The same object while nothing changes, so components reading the context do not re-render for nothing.
   return useMemo(
-    () => ({ status, user, login, logout, passwordChanged, userUpdated, checkSession }),
-    [status, user, login, logout, passwordChanged, userUpdated, checkSession],
+    () => ({ status, user, login, sessionStarted, logout, passwordChanged, userUpdated, checkSession }),
+    [status, user, login, sessionStarted, logout, passwordChanged, userUpdated, checkSession],
   )
 }

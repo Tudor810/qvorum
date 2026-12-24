@@ -12,3 +12,14 @@ export const resident: User = {
   apartmentId: 1,
   mustChangePassword: false,
 }
+
+export const administrator: User = {
+  ...resident,
+  id: 1,
+  firstName: 'Andrei',
+  lastName: 'Ionescu',
+  email: 'admin@qvorum.test',
+  roles: ['ADMINISTRATOR'],
+  associationId: null,
+  apartmentId: null,
+}

@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { strings } from '@qvorum/shared'
 import { PasswordInput } from '../../../components/PasswordInput'
 import { useLogin } from '../hooks/useLogin'
@@ -75,6 +75,10 @@ export function LoginForm() {
       <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
         {strings.auth.logIn}
       </button>
+
+      <p className="text-sm text-muted">
+        {strings.register.invite} <Link to="/register">{strings.register.createAccount}</Link>
+      </p>
     </form>
   )
 }

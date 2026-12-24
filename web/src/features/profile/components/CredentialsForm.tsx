@@ -1,7 +1,7 @@
 // View: "Email and password" — needs the current password, then a new email, a new password, or both.
 import { strings, type User } from '@qvorum/shared'
 import { useCredentialsForm } from '../hooks/useCredentialsForm'
-import { FormField } from './FormField'
+import { FormField } from '../../../components/FormField'
 
 const t = strings.profile
 

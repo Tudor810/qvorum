@@ -1,8 +1,23 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
+import { AdminLayout } from './AdminLayout'
 import { AppLayout } from './AppLayout'
 import { AuthLayout } from './AuthLayout'
 import { ResidentLayout } from './ResidentLayout'
-import { ChangePasswordForm, GuestOnly, HomeRedirect, LoginForm, RequireAuth } from '../features/auth'
+import {
+  AssociationFormPage,
+  AssociationsPage,
+  OverviewPage,
+  RegisterPage,
+  VerifyEmailPage,
+} from '../features/associations'
+import {
+  ChangePasswordForm,
+  GuestOnly,
+  HomeRedirect,
+  LoginForm,
+  RequireAdministrator,
+  RequireAuth,
+} from '../features/auth'
 import { BillPage, BillsPage, PaymentsPage, PayPage, ReceiptPage } from '../features/bills'
 import { DashboardPage } from '../features/dashboard'
 import { HomePage } from '../features/home'
@@ -19,14 +34,40 @@ export const routes: RouteObject[] = [
   // Only for visitors who are not logged in.
   {
     Component: GuestOnly,
-    children: [{ Component: AuthLayout, children: [{ path: '/login', Component: LoginForm }] }],
+    children: [
+      {
+        Component: AuthLayout,
+        children: [
+          { path: '/login', Component: LoginForm },
+          { path: '/register', Component: RegisterPage },
+        ],
+      },
+    ],
   },
+  // From the activation email; it works whether or not somebody is logged in on this browser.
+  { Component: AuthLayout, children: [{ path: '/verify-email', Component: VerifyEmailPage }] },
   // Only for logged-in users; a temporary password keeps them on /change-password.
   {
     Component: RequireAuth,
     children: [
       { Component: AuthLayout, children: [{ path: '/change-password', Component: ChangePasswordForm }] },
       { Component: AppLayout, children: [{ path: '/dashboard', Component: DashboardPage }] },
+      // Administrator pages, about the association selected in the header.
+      {
+        Component: RequireAdministrator,
+        children: [
+          {
+            Component: AdminLayout,
+            children: [
+              { path: '/admin', Component: OverviewPage },
+              { path: '/admin/associations', Component: AssociationsPage },
+              { path: '/admin/associations/new', Component: AssociationFormPage },
+              { path: '/admin/associations/:id/edit', Component: AssociationFormPage },
+              { path: '/admin/profile', Component: ProfilePage },
+            ],
+          },
+        ],
+      },
       // Resident pages: the menu on the side, the page in the middle.
       {
         Component: ResidentLayout,

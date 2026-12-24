@@ -1,0 +1,10 @@
+// Public API of the associations feature (UC11): other code imports from here, not from inner files.
+export { AssociationFormPage } from './components/AssociationFormPage'
+export { AssociationOutlet } from './components/AssociationOutlet'
+export { AssociationSelector } from './components/AssociationSelector'
+export { AssociationsPage } from './components/AssociationsPage'
+export { AssociationsProvider } from './components/AssociationsProvider'
+export { OverviewPage } from './components/OverviewPage'
+export { RegisterPage } from './components/RegisterPage'
+export { VerifyEmailPage } from './components/VerifyEmailPage'
+export { useAssociations } from './hooks/useAssociations'

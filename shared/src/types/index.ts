@@ -329,3 +329,30 @@ export interface AppNotification {
   createdAt: string
   read: boolean
 }
+
+// UC11 – Register administrator account and add associations
+
+/** POST /associations, and the association part of POST /auth/register. */
+export interface AssociationInput extends Omit<Association, 'id' | 'staircases'> {
+  /** The names of the staircases. */
+  staircases: string[]
+}
+
+/** PUT /associations/{id}: staircases without an id are new; missing ones are removed. */
+export interface AssociationUpdate extends Omit<Association, 'id' | 'staircases'> {
+  staircases: { id: Id | null; name: string }[]
+}
+
+export interface AdministratorInput {
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
+  password: string
+}
+
+/** POST /auth/register: a new administrator with their first association. */
+export interface RegisterInput {
+  administrator: AdministratorInput
+  association: AssociationInput
+}

@@ -1,5 +1,6 @@
 // Route guards. They only improve navigation: the server still refuses every request from a user
 // who is not logged in (401) or has not changed the temporary password yet (403).
+import { ROLES } from '@qvorum/shared'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
 import { CHANGE_PASSWORD_PATH, LOGIN_PATH, homePathFor } from '../utils/routes'
@@ -17,6 +18,12 @@ export function RequireAuth() {
     return <Navigate to={homePathFor(user)} replace />
   }
   return <Outlet />
+}
+
+/** The administrator's pages; other users go to their own home page. Used inside RequireAuth. */
+export function RequireAdministrator() {
+  const { user } = useAuth()
+  return user?.roles.includes(ROLES.ADMINISTRATOR) ? <Outlet /> : <HomeRedirect />
 }
 
 /** Pages for visitors (the login page). A logged-in user is sent to where they belong. */
