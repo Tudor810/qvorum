@@ -32,6 +32,13 @@ public class ApartmentAccess {
                 : findOwn(currentUser, apartmentId);
     }
 
+    public Apartment findOwn(AuthenticatedUser currentUser) {
+        return userRepository.findById(currentUser.userId())
+                .map(User::getApartment)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.FORBIDDEN, "Your account is not linked to an apartment."));
+    }
+
     private Apartment findManaged(AuthenticatedUser administrator, Long apartmentId) {
         return apartmentRepository
                 .findByIdAndAssociationId(apartmentId, currentAssociation.getId(administrator))
@@ -39,10 +46,10 @@ public class ApartmentAccess {
     }
 
     private Apartment findOwn(AuthenticatedUser currentUser, Long apartmentId) {
-        return userRepository.findById(currentUser.userId())
-                .map(User::getApartment)
-                .filter(apartment -> apartment.getId().equals(apartmentId))
-                .orElseThrow(() -> new ApiException(
-                        HttpStatus.FORBIDDEN, "You can only access your own apartment."));
+        Apartment apartment = findOwn(currentUser);
+        if (!apartment.getId().equals(apartmentId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "You can only access your own apartment.");
+        }
+        return apartment;
     }
 }

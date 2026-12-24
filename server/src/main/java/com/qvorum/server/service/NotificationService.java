@@ -15,6 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class NotificationService {
 
+    private static final int MAX_TITLE = 150;
+    private static final int MAX_MESSAGE = 200;
+
     private final NotificationRepository notificationRepository;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -28,7 +31,8 @@ public class NotificationService {
     @Transactional
     public void send(Long userId, NotificationType type, String title, String message, Long referenceId) {
         Notification notification = notificationRepository.save(
-                new Notification(userId, type, title, message, referenceId));
+                new Notification(
+                        userId, type, shorten(title, MAX_TITLE), shorten(message, MAX_MESSAGE), referenceId));
         eventPublisher.publishEvent(new NotificationCreated(userId, NotificationDto.from(notification)));
     }
 
@@ -52,5 +56,12 @@ public class NotificationService {
     public void markAllRead(AuthenticatedUser currentUser) {
         notificationRepository.findByUserIdAndReadAtIsNullOrderByCreatedAtDescIdDesc(currentUser.userId())
                 .forEach(Notification::markRead);
+    }
+
+    private static String shorten(String text, int maxLength) {
+        if (text.codePointCount(0, text.length()) <= maxLength) {
+            return text;
+        }
+        return text.substring(0, text.offsetByCodePoints(0, maxLength - 1)) + "…";
     }
 }

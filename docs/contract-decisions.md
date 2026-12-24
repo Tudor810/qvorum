@@ -31,5 +31,13 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D25 | `POST /meters/{id}/readings` | The first reading of a meter is a starting point: its consumption is 0. | – |
 | D26 | `POST /meters/{id}/readings` | The month and the reading period follow Romanian time. The value has at most 9 digits before the point and 3 after it. | `400` with `fields` |
 | D27 | `/meters/{id}/readings` | A meter the caller may not see gets the same answer as one that does not exist. | `404 "Meter not found."` |
+| D28 | `POST /issues` | The administrator is notified with type `ISSUE_UPDATE`, because there is no type for a new report. | – |
+| D29 | `GET /issues` | A president who is also a resident gets only the issues of their own apartment. **To be settled before UC17**, where the president sees the whole building through the same address. | – |
+| D30 | `GET /issues/{id}` | Residents get `403` for a neighbour's issue; an unknown one and one from another building get `404`. | `404 "Issue not found."` |
+| D31 | `POST /issues`, `GET /issues` | A resident account without an apartment is refused. | `403 "Your account is not linked to an apartment."` |
+| D32 | `GET /votes`, `POST /votes/{id}/ballots` | After its deadline a vote accepts no more ballots, but stays `ACTIVE` until the administrator closes it. | `409 "The vote is closed."` |
+| D33 | `POST /votes/{id}/ballots` | An option of another vote, or one that does not exist, is refused. | `400 "This option does not exist."` |
+| D34 | `GET /votes/{id}/results` | Everyone in the building can read the results at any time; hiding them until the resident votes is done only by the web page. Percentages have one decimal, but the threshold is compared with the exact turnout. | – |
+| D35 | `/votes/{id}/...` | An unknown vote and one from another building get the same answer. | `404 "Vote not found."` |
 
 The web app needs no change for any of them.

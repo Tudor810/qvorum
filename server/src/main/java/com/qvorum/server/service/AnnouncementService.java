@@ -24,9 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AnnouncementService {
 
-    private static final int MAX_NOTIFICATION_TITLE = 150;
-    private static final int MAX_NOTIFICATION_MESSAGE = 200;
-
     private final AnnouncementRepository announcementRepository;
     private final AnnouncementReadRepository readRepository;
     private final UserRepository userRepository;
@@ -124,16 +121,9 @@ public class AnnouncementService {
             notificationService.send(
                     resident.getId(),
                     NotificationType.NEW_ANNOUNCEMENT,
-                    shorten(title, MAX_NOTIFICATION_TITLE),
-                    shorten(announcement.getContent(), MAX_NOTIFICATION_MESSAGE),
+                    title,
+                    announcement.getContent(),
                     announcement.getId());
         }
-    }
-
-    private static String shorten(String text, int maxLength) {
-        if (text.codePointCount(0, text.length()) <= maxLength) {
-            return text;
-        }
-        return text.substring(0, text.offsetByCodePoints(0, maxLength - 1)) + "…";
     }
 }

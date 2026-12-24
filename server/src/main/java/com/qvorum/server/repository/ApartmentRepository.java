@@ -7,4 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ApartmentRepository extends JpaRepository<Apartment, Long> {
 
     Optional<Apartment> findByIdAndAssociationId(Long id, Long associationId);
+
+    long countByAssociationId(Long associationId);
 }
