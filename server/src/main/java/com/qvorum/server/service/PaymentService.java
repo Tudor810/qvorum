@@ -12,6 +12,7 @@ import com.qvorum.server.model.BillItem;
 import com.qvorum.server.model.BillItemStatus;
 import com.qvorum.server.model.BillStatus;
 import com.qvorum.server.model.Payment;
+import com.qvorum.server.model.PaymentMethod;
 import com.qvorum.server.model.PaymentStatus;
 import com.qvorum.server.repository.ApartmentRepository;
 import com.qvorum.server.repository.BillItemRepository;
@@ -27,6 +28,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class PaymentService {
+
+    private static final long MIN_ONLINE_AMOUNT = 200;
 
     private final PaymentRepository paymentRepository;
     private final BillItemRepository billItemRepository;
@@ -65,6 +68,27 @@ public class PaymentService {
             updateFromGateway(payment);
         }
         return PaymentDto.from(payment);
+    }
+
+    public List<Long> findWaitingPaymentIds() {
+        return paymentRepository.findIdsByMethodAndStatus(PaymentMethod.CARD, PaymentStatus.PENDING);
+    }
+
+    public void settleIfFinished(Long paymentId) {
+        transactionTemplate.executeWithoutResult(transaction -> {
+            Long apartmentId = paymentRepository.findApartmentIdOf(paymentId);
+            apartmentRepository.findAndLockById(apartmentId).orElseThrow();
+            paymentRepository.findById(paymentId)
+                    .filter(Payment::isWaitingForCard)
+                    .ifPresent(this::settleIfFinished);
+        });
+    }
+
+    private void settleIfFinished(Payment payment) {
+        CardPayment cardPayment = paymentGateway.find(payment.getStripePaymentId());
+        if (cardPayment.status() != CardStatus.DECLINED) {
+            applyStatus(payment, cardPayment);
+        }
     }
 
     private Optional<OnlinePaymentDto> continueOrCreate(AuthenticatedUser currentUser, Long billItemId) {
@@ -106,11 +130,19 @@ public class PaymentService {
         if (!newestUnpaid.getId().equals(item.getId())) {
             throw new ApiException(HttpStatus.CONFLICT, "This bill is included in a newer one.");
         }
+        if (item.getTotal() < MIN_ONLINE_AMOUNT) {
+            throw new ApiException(HttpStatus.CONFLICT, "Bills under 2.00 RON cannot be paid online.");
+        }
         return item;
     }
 
     private CardPayment updateFromGateway(Payment payment) {
         CardPayment cardPayment = paymentGateway.find(payment.getStripePaymentId());
+        applyStatus(payment, cardPayment);
+        return cardPayment;
+    }
+
+    private void applyStatus(Payment payment, CardPayment cardPayment) {
         if (cardPayment.status() == CardStatus.SUCCEEDED) {
             payment.succeed();
             markBillsPaid(payment.getBillItem());
@@ -120,7 +152,6 @@ public class PaymentService {
         } else if (cardPayment.status() == CardStatus.CANCELED) {
             payment.fail();
         }
-        return cardPayment;
     }
 
     private void markBillsPaid(BillItem paidItem) {

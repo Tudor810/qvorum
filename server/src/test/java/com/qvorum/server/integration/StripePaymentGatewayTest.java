@@ -92,6 +92,14 @@ class StripePaymentGatewayTest {
     }
 
     @Test
+    void paymentUnknownToStripeCountsAsCanceled() {
+        answerStatus = 404;
+        answer = "{\"error\":{\"message\":\"No such payment_intent\"}}";
+
+        assertThat(gateway.find("pi_1").status()).isEqualTo(CardStatus.CANCELED);
+    }
+
+    @Test
     void unreachableStripeBecomes502() {
         server.stop(0);
 

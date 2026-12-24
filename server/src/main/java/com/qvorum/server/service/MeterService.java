@@ -101,9 +101,11 @@ public class MeterService {
         return new SavedReading(readingRepository.save(reading), replacedPhoto);
     }
 
-    private static void checkPeriodIsOpen(Association association, LocalDate today) {
+    static void checkPeriodIsOpen(Association association, LocalDate today) {
+        int lastDayOfMonth = today.lengthOfMonth();
+        int startDay = Math.min(association.getReadingStartDay(), lastDayOfMonth);
         int day = today.getDayOfMonth();
-        if (day < association.getReadingStartDay() || day > association.getReadingEndDay()) {
+        if (day < startDay || day > association.getReadingEndDay()) {
             throw new ApiException(HttpStatus.CONFLICT, "The reading period is closed.");
         }
     }

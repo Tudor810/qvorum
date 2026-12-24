@@ -16,6 +16,7 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -64,10 +65,17 @@ public class StripePaymentGateway implements PaymentGateway {
 
     @Override
     public CardPayment find(String id) {
-        return callStripe(() -> toCardPayment(stripe.get()
-                .uri("/v1/payment_intents/{id}", id)
-                .retrieve()
-                .body(JSON_OBJECT)));
+        return callStripe(() -> {
+            try {
+                return toCardPayment(stripe.get()
+                        .uri("/v1/payment_intents/{id}", id)
+                        .retrieve()
+                        .body(JSON_OBJECT));
+            } catch (HttpClientErrorException.NotFound e) {
+                log.warn("Stripe does not know the payment {}, so it counts as canceled", id);
+                return new CardPayment(id, null, CardStatus.CANCELED);
+            }
+        });
     }
 
     @Override

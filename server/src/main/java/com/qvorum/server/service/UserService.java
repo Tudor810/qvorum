@@ -149,7 +149,7 @@ public class UserService {
             return;
         }
         Apartment apartment = apartmentRepository
-                .findByIdAndAssociationId(apartmentId, user.getAssociation().getId())
+                .findAndLockByIdAndAssociationId(apartmentId, user.getAssociation().getId())
                 .orElseThrow(() -> new ApiException(
                         HttpStatus.BAD_REQUEST, "Choose an apartment of this association."));
         boolean hasAnotherAccount = userRepository.findByApartmentId(apartmentId)

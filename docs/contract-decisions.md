@@ -73,5 +73,9 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D67 | `DELETE /users/{id}` | The user's sessions end; their notifications and read confirmations are deleted. Readings, bills, payments, issues and votes stay, because they belong to the apartment. | – |
 | D68 | `GET /users` | The president comes first, then the residents in the order of their apartments. | – |
 | D69 | `/users/{id}` | An unknown account, one from another association and an administrator's own account get the same answer. | `404 "Account not found."` |
+| D70 | `POST /auth/login` | The email is found ignoring upper and lower case, as in D7. | – |
+| D71 | `POST /payments/online` | Stripe does not accept less than 2.00 RON, so smaller bills are refused. | `409 "Bills under 2.00 RON cannot be paid online."` |
+| D72 | `/payments/...` | Every 5 minutes the server asks Stripe about card payments still `PENDING`, so a charged card pays the bill even if the page was closed. A payment Stripe does not know becomes `FAILED`. | – |
+| D73 | `POST /meters/{id}/readings` | In a month shorter than the first day of the reading period, the period opens on the month's last day. | – |
 
 Only D53 needs a change in the web app as it is today.

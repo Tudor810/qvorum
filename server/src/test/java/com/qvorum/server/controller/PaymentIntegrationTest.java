@@ -23,6 +23,7 @@ import com.qvorum.server.model.Role;
 import com.qvorum.server.model.User;
 import com.qvorum.server.repository.AssociationRepository;
 import com.qvorum.server.repository.UserRepository;
+import com.qvorum.server.service.PaymentSettlement;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -70,6 +71,9 @@ class PaymentIntegrationTest {
     @Autowired
     JdbcTemplate jdbc;
 
+    @Autowired
+    PaymentSettlement paymentSettlement;
+
     @MockitoBean
     PaymentGateway gateway;
 
@@ -94,6 +98,7 @@ class PaymentIntegrationTest {
         septemberItem = createItem("2026-09-01", "PUBLISHED", 20000);
         octoberItem = createItem("2026-10-01", "PUBLISHED", 32985);
         draftItem = createItem("2026-11-01", "DRAFT", 50000);
+        jdbc.update("DELETE FROM payments WHERE status = 'PENDING'");
         cardId = "pi_" + UUID.randomUUID();
         when(gateway.start(anyLong())).thenReturn(card(CardStatus.WAITING));
         cardIs(CardStatus.WAITING);
@@ -285,6 +290,53 @@ class PaymentIntegrationTest {
     }
 
     @Test
+    void paidCardIsSettledEvenIfTheResidentNeverComesBack() throws Exception {
+        int paymentId = startAndGetId();
+        cardIs(CardStatus.SUCCEEDED);
+        jdbc.update("UPDATE users SET apartment_id = NULL WHERE apartment_id = ?", apartmentId);
+
+        paymentSettlement.settleFinishedPayments();
+
+        assertThat(paymentStatusOf(paymentId)).isEqualTo("SUCCEEDED");
+        assertThat(statusOf(octoberItem)).isEqualTo("PAID");
+        assertThat(statusOf(septemberItem)).isEqualTo("PAID");
+    }
+
+    @Test
+    void settlementLeavesWaitingAndDeclinedCardsToTheResident() throws Exception {
+        int paymentId = startAndGetId();
+
+        paymentSettlement.settleFinishedPayments();
+        cardIs(CardStatus.DECLINED);
+        paymentSettlement.settleFinishedPayments();
+
+        assertThat(paymentStatusOf(paymentId)).isEqualTo("PENDING");
+        verify(gateway, never()).cancel(any());
+    }
+
+    @Test
+    void settlementSurvivesAnUnavailableGateway() throws Exception {
+        int paymentId = startAndGetId();
+        when(gateway.find(cardId)).thenThrow(new ApiException(HttpStatus.BAD_GATEWAY, "Not available."));
+
+        paymentSettlement.settleFinishedPayments();
+
+        assertThat(paymentStatusOf(paymentId)).isEqualTo("PENDING");
+    }
+
+    @Test
+    void billsUnderTheMinimumCannotBePaidOnline() throws Exception {
+        jdbc.update("UPDATE bill_items SET total = 199 WHERE id = ?", octoberItem);
+        start(resident, octoberItem)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Bills under 2.00 RON cannot be paid online."));
+        verify(gateway, never()).start(anyLong());
+
+        jdbc.update("UPDATE bill_items SET total = 200 WHERE id = ?", octoberItem);
+        start(resident, octoberItem).andExpect(status().isCreated());
+    }
+
+    @Test
     void onlyResidentsPay() throws Exception {
         start(administrator, octoberItem).andExpect(status().isForbidden());
         confirm(administrator, 1).andExpect(status().isForbidden());
@@ -319,6 +371,10 @@ class PaymentIntegrationTest {
 
     private String statusOf(Long itemId) {
         return jdbc.queryForObject("SELECT status FROM bill_items WHERE id = ?", String.class, itemId);
+    }
+
+    private String paymentStatusOf(int paymentId) {
+        return jdbc.queryForObject("SELECT status FROM payments WHERE id = ?", String.class, paymentId);
     }
 
     private Long createItem(String month, String billStatus, long total) {

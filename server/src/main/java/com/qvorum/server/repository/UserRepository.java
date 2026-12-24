@@ -18,6 +18,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmail(String email);
 
+    Optional<User> findFirstByEmailIgnoreCase(String email);
+
     Optional<User> findByApartmentId(Long apartmentId);
 
     List<User> findByApartmentIdIn(Collection<Long> apartmentIds);

@@ -48,23 +48,26 @@ public class AccountService {
 
     @Transactional(readOnly = true)
     public UserDto getProfile(AuthenticatedUser currentUser) {
-        return UserDto.from(findUser(currentUser));
+        return userRepository.findById(currentUser.userId())
+                .map(UserDto::from)
+                .orElseThrow(AccountService::accountNoLongerExists);
     }
 
     @Transactional
     public UserDto updateProfile(AuthenticatedUser currentUser, UpdateProfileRequest request) {
-        User user = findUser(currentUser);
+        User user = findAndLockUser(currentUser);
         user.updateDetails(request.firstName().trim(), request.lastName().trim(), request.phone());
         return UserDto.from(user);
     }
 
-    @Transactional
     public void changePassword(AuthenticatedUser currentUser, ChangePasswordRequest request) {
         PasswordRules.check(request.newPassword());
-        User user = findUser(currentUser);
-        checkCurrentPassword(user, request.currentPassword());
-        setNewPassword(user, request.currentPassword(), request.newPassword());
-        clientRegistry.disconnectOtherSessions(user.getId(), currentUser.clientId());
+        transactionTemplate.executeWithoutResult(transaction -> {
+            User user = findAndLockUser(currentUser);
+            checkCurrentPassword(user, request.currentPassword());
+            setNewPassword(user, request.currentPassword(), request.newPassword());
+        });
+        clientRegistry.disconnectOtherSessions(currentUser.userId(), currentUser.clientId());
     }
 
     public void changeCredentials(AuthenticatedUser currentUser, ChangeCredentialsRequest request) {
@@ -79,7 +82,7 @@ public class AccountService {
     }
 
     private void saveAndConfirmCredentials(AuthenticatedUser currentUser, ChangeCredentialsRequest request) {
-        User user = findUser(currentUser);
+        User user = findAndLockUser(currentUser);
         String previousEmail = user.getEmail();
         checkCurrentPassword(user, request.currentPassword());
 
@@ -132,15 +135,19 @@ public class AccountService {
         }
     }
 
-    private User findUser(AuthenticatedUser currentUser) {
-        return userRepository.findById(currentUser.userId())
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "The account no longer exists."));
+    private User findAndLockUser(AuthenticatedUser currentUser) {
+        return userRepository.findAndLockById(currentUser.userId())
+                .orElseThrow(AccountService::accountNoLongerExists);
     }
 
     private void checkCurrentPassword(User user, String currentPassword) {
         if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Current password is wrong.");
         }
+    }
+
+    private static ApiException accountNoLongerExists() {
+        return new ApiException(HttpStatus.NOT_FOUND, "The account no longer exists.");
     }
 
     private static ApiException emailAlreadyUsed() {

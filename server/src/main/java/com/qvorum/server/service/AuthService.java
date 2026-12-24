@@ -39,9 +39,9 @@ public class AuthService {
     public LoginResponse login(LoginRequest request, String address) {
         // The same message for an unknown email and a wrong password, so the response does not
         // reveal which emails have accounts.
-        User user = userRepository.findByEmail(request.email())
+        User user = userRepository.findFirstByEmailIgnoreCase(request.email())
                 .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
-                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid email or password."));
+                .orElseThrow(AuthService::invalidCredentials);
 
         if (user.isAwaitingEmailConfirmation()) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Confirm your email address first.");
@@ -51,7 +51,22 @@ public class AuthService {
 
     LoginResponse startSession(User user, String address) {
         ClientRegistry.ClientInfo client = clientRegistry.connect(user.getId(), user.getEmail(), address);
+        if (changedMeanwhile(user)) {
+            clientRegistry.disconnect(client.id());
+            throw invalidCredentials();
+        }
         return new LoginResponse(jwtService.generateToken(user, client.id()), UserDto.from(user));
+    }
+
+    private boolean changedMeanwhile(User user) {
+        return userRepository.findById(user.getId())
+                .filter(current -> current.getPasswordHash().equals(user.getPasswordHash()))
+                .filter(current -> current.getEmail().equals(user.getEmail()))
+                .isEmpty();
+    }
+
+    private static ApiException invalidCredentials() {
+        return new ApiException(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
     }
 
     /** Ends the client session, so the token stops working even before it expires. */
