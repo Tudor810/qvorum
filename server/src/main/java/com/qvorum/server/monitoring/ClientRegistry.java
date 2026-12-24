@@ -75,6 +75,10 @@ public class ClientRegistry {
         }
     }
 
+    public void disconnectAllSessions(Long userId) {
+        disconnectOtherSessions(userId, null);
+    }
+
     /** The system administrator closes a session from the console (UC24). */
     public Optional<ClientInfo> forceDisconnect(String clientId) {
         if (isConnected(clientId)) {

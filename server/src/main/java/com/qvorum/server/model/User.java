@@ -101,6 +101,24 @@ public class User {
         this.mustChangePassword = false;
     }
 
+    public void joinAssociation(Association newAssociation) {
+        this.association = newAssociation;
+    }
+
+    public void moveToApartment(Apartment newApartment) {
+        this.apartment = newApartment;
+        if (newApartment == null) {
+            roles.remove(Role.RESIDENT);
+        } else {
+            roles.add(Role.RESIDENT);
+        }
+    }
+
+    public void useTemporaryPassword(String temporaryPasswordHash) {
+        this.passwordHash = temporaryPasswordHash;
+        this.mustChangePassword = true;
+    }
+
     public void requireEmailConfirmation(String tokenHash) {
         this.verificationTokenHash = tokenHash;
     }

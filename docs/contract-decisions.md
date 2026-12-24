@@ -64,5 +64,14 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D58 | `/auth/register`, `/associations` | At least one staircase; names have at most 20 characters and differ, ignoring upper and lower case. | `400 "Each staircase needs a different name."` |
 | D59 | `PUT /associations/{id}` | Staircases missing from the list are removed, unless they have apartments. An `id` must belong to the association and appear once. | `409 "Staircase A still has apartments."` · `400 "This staircase does not belong to the association."` |
 | D60 | `PUT /associations/{id}` | An association of another administrator and an unknown one get the same answer. | `403 "You are not allowed to do this."` |
+| D61 | `POST /users`, `PUT /users/{id}` | A president with an apartment also has the role `RESIDENT`, on the same account; without one, only `PRESIDENT`. Editing the apartment adds or removes `RESIDENT`. | – |
+| D62 | `POST /users`, `PUT /users/{id}` | A resident needs an apartment, and it must belong to the selected association. | `400 "Choose an apartment."` · `400 "Choose an apartment of this association."` |
+| D63 | `POST /users` | Only `RESIDENT` and `PRESIDENT` can be created. The role cannot change later: delete the account and create a new one. | `400 "Choose the role resident or president."` |
+| D64 | `POST /users`, `PUT /users/{id}` | The phone is required, because login changes are also announced by SMS. A user can still remove it from their profile (D9). | `400` with `fields` |
+| D65 | `PUT /users/{id}/credentials` | A new email is announced at both the old and the new address. A temporary password goes only to the account's current (new) address, never by SMS. | – |
+| D66 | `PUT /users/{id}/credentials` | At least one change is required, and the new email must differ from the current one, ignoring upper and lower case. | `400 "Enter a new email or reset the password."` · `400 "The account already has this email."` |
+| D67 | `DELETE /users/{id}` | The user's sessions end; their notifications and read confirmations are deleted. Readings, bills, payments, issues and votes stay, because they belong to the apartment. | – |
+| D68 | `GET /users` | The president comes first, then the residents in the order of their apartments. | – |
+| D69 | `/users/{id}` | An unknown account, one from another association and an administrator's own account get the same answer. | `404 "Account not found."` |
 
 Only D53 needs a change in the web app as it is today.

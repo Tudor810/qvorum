@@ -31,7 +31,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class ApartmentService {
 
-    private static final Comparator<Apartment> BY_STAIRCASE_AND_NUMBER = Comparator
+    static final Comparator<Apartment> BY_STAIRCASE_AND_NUMBER = Comparator
             .comparing((Apartment apartment) -> NaturalOrder.key(apartment.getStaircase().getName()))
             .thenComparing(apartment -> NaturalOrder.key(apartment.getNumber()));
 
