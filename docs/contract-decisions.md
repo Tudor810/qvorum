@@ -21,5 +21,10 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D15 | `DELETE /announcements/{id}` | Notifications already sent stay in the list; opening one gives the usual `404`. | – |
 | D16 | `POST /announcements`, `PUT /announcements/{id}` | The title has at most 150 characters. | `400` with `fields` |
 | D17 | `PUT /announcements/{id}` | A change deletes the read confirmations, so residents confirm the new version. Saving without a change keeps them. | – |
+| D18 | `GET /apartments/{id}/occupancy` | Returns the last declaration sent, even if it starts in a later month. Without any declaration: | `404 "The number of occupants was not declared yet."` |
+| D19 | `PUT /apartments/{id}/occupancy` | Every declaration is kept, so older months are still split with the old number. A month is billed when its bill, or a later one, is published; a draft does not count. | – |
+| D20 | `PUT /apartments/{id}/occupancy` | `validFrom` must be the first day of a month. | `400 "Choose the first day of a month."` |
+| D21 | `/apartments/{id}/...` | Residents get `403` for any apartment that is not theirs, even if it does not exist; administrators get `404` for one outside the selected association. | `403 "You can only access your own apartment."` · `404 "Apartment not found."` |
+| D22 | all | A decimal sent where a whole number is expected is refused, not rounded. | `400 "Invalid data."` |
 
 The web app needs no change for any of them.

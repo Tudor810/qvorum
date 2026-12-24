@@ -1,0 +1,48 @@
+package com.qvorum.server.service;
+
+import com.qvorum.server.exception.ApiException;
+import com.qvorum.server.model.Apartment;
+import com.qvorum.server.model.Role;
+import com.qvorum.server.model.User;
+import com.qvorum.server.repository.ApartmentRepository;
+import com.qvorum.server.repository.UserRepository;
+import com.qvorum.server.security.AuthenticatedUser;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+
+@Service
+public class ApartmentAccess {
+
+    private final CurrentAssociation currentAssociation;
+    private final ApartmentRepository apartmentRepository;
+    private final UserRepository userRepository;
+
+    public ApartmentAccess(
+            CurrentAssociation currentAssociation,
+            ApartmentRepository apartmentRepository,
+            UserRepository userRepository) {
+        this.currentAssociation = currentAssociation;
+        this.apartmentRepository = apartmentRepository;
+        this.userRepository = userRepository;
+    }
+
+    public Apartment find(AuthenticatedUser currentUser, Long apartmentId) {
+        return currentUser.hasRole(Role.ADMINISTRATOR)
+                ? findManaged(currentUser, apartmentId)
+                : findOwn(currentUser, apartmentId);
+    }
+
+    private Apartment findManaged(AuthenticatedUser administrator, Long apartmentId) {
+        return apartmentRepository
+                .findByIdAndAssociationId(apartmentId, currentAssociation.getId(administrator))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Apartment not found."));
+    }
+
+    private Apartment findOwn(AuthenticatedUser currentUser, Long apartmentId) {
+        return userRepository.findById(currentUser.userId())
+                .map(User::getApartment)
+                .filter(apartment -> apartment.getId().equals(apartmentId))
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.FORBIDDEN, "You can only access your own apartment."));
+    }
+}
