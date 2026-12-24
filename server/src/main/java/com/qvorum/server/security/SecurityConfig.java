@@ -26,7 +26,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  * The API is stateless: no sessions or cookies, every request carries its JWT instead.
  *
  * Access rules:
- * - POST /auth/login is open to everyone;
+ * - POST /auth/login, /auth/register and /auth/verify-email are open to everyone;
  * - every other endpoint needs a valid token (401 otherwise);
  * - endpoints for one role are marked in the controller with @PreAuthorize, for example
  *   {@code @PreAuthorize("hasRole('ADMINISTRATOR')")} (403 when the role is missing).
@@ -55,7 +55,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register", "/auth/verify-email")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/photos/**").permitAll()
                         // Spring forwards errors to /error; without this, every error would become a 401.
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
@@ -70,7 +72,8 @@ public class SecurityConfig {
                                 writeError(response, HttpServletResponse.SC_FORBIDDEN,
                                         "You are not allowed to do this.")))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(loggingFilter, JwtAuthenticationFilter.class);
+                .addFilterAfter(loggingFilter, JwtAuthenticationFilter.class)
+                .addFilterAfter(new TemporaryPasswordFilter(), RequestLoggingFilter.class);
         return http.build();
     }
 
@@ -79,7 +82,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    private static void writeError(HttpServletResponse response, int status, String message) throws IOException {
+    static void writeError(HttpServletResponse response, int status, String message) throws IOException {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");

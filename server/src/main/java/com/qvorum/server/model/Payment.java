@@ -1,0 +1,78 @@
+package com.qvorum.server.model;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+
+@Entity
+@Table(name = "payments")
+public class Payment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "bill_item_id")
+    private BillItem billItem;
+
+    private long amount;
+
+    @Enumerated(EnumType.STRING)
+    private PaymentMethod method;
+
+    @Enumerated(EnumType.STRING)
+    private PaymentStatus status;
+
+    private String stripePaymentId;
+
+    private String receiptNumber;
+
+    private LocalDateTime paidAt;
+
+    protected Payment() {
+    }
+
+    public static Payment byCard(BillItem billItem, String stripePaymentId) {
+        Payment payment = new Payment();
+        payment.billItem = billItem;
+        payment.amount = billItem.getTotal();
+        payment.method = PaymentMethod.CARD;
+        payment.status = PaymentStatus.PENDING;
+        payment.stripePaymentId = stripePaymentId;
+        return payment;
+    }
+
+    public boolean isWaitingForCard() {
+        return method == PaymentMethod.CARD && status == PaymentStatus.PENDING;
+    }
+
+    public void succeed() {
+        this.status = PaymentStatus.SUCCEEDED;
+        this.receiptNumber = "QV-" + id;
+        this.paidAt = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
+    }
+
+    public void fail() {
+        this.status = PaymentStatus.FAILED;
+    }
+
+    public Long getId() { return id; }
+    public BillItem getBillItem() { return billItem; }
+    public long getAmount() { return amount; }
+    public PaymentMethod getMethod() { return method; }
+    public PaymentStatus getStatus() { return status; }
+    public String getStripePaymentId() { return stripePaymentId; }
+    public String getReceiptNumber() { return receiptNumber; }
+    public LocalDateTime getPaidAt() { return paidAt; }
+}

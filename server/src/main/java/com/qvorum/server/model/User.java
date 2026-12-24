@@ -86,6 +86,52 @@ public class User {
         return roles.contains(role);
     }
 
+    public void updateDetails(String newFirstName, String newLastName, String newPhone) {
+        this.firstName = newFirstName;
+        this.lastName = newLastName;
+        this.phone = newPhone;
+    }
+
+    public void changeEmail(String newEmail) {
+        this.email = newEmail;
+    }
+
+    public void changePassword(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+        this.mustChangePassword = false;
+    }
+
+    public void joinAssociation(Association newAssociation) {
+        this.association = newAssociation;
+    }
+
+    public void moveToApartment(Apartment newApartment) {
+        this.apartment = newApartment;
+        if (newApartment == null) {
+            roles.remove(Role.RESIDENT);
+        } else {
+            roles.add(Role.RESIDENT);
+        }
+    }
+
+    public void useTemporaryPassword(String temporaryPasswordHash) {
+        this.passwordHash = temporaryPasswordHash;
+        this.mustChangePassword = true;
+    }
+
+    public void requireEmailConfirmation(String tokenHash) {
+        this.verificationTokenHash = tokenHash;
+    }
+
+    public void confirmEmail() {
+        this.emailVerified = true;
+        this.verificationTokenHash = null;
+    }
+
+    public boolean isAwaitingEmailConfirmation() {
+        return verificationTokenHash != null;
+    }
+
     public Long getId() { return id; }
     public Association getAssociation() { return association; }
     public Apartment getApartment() { return apartment; }

@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /**
@@ -40,9 +41,11 @@ public class ClientRegistry {
     private final Map<String, LocalDateTime> closedByAdministrator = new ConcurrentHashMap<>();
 
     private final RequestLogService requestLogService;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ClientRegistry(RequestLogService requestLogService) {
+    public ClientRegistry(RequestLogService requestLogService, ApplicationEventPublisher eventPublisher) {
         this.requestLogService = requestLogService;
+        this.eventPublisher = eventPublisher;
     }
 
     /** Registers a new client session after a successful login and returns it. */
@@ -59,19 +62,31 @@ public class ClientRegistry {
         ClientInfo removed = clients.remove(clientId);
         if (removed != null) {
             requestLogService.recordEvent(removed.id(), removed.userId(), RequestEventType.DISCONNECT);
+            eventPublisher.publishEvent(new ClientDisconnected(clientId, wasClosedByAdministrator(clientId)));
         }
         return Optional.ofNullable(removed);
     }
 
+    public void disconnectOtherSessions(Long userId, String currentClientId) {
+        for (ClientInfo client : list()) {
+            if (client.userId().equals(userId) && !client.id().equals(currentClientId)) {
+                disconnect(client.id());
+            }
+        }
+    }
+
+    public void disconnectAllSessions(Long userId) {
+        disconnectOtherSessions(userId, null);
+    }
+
     /** The system administrator closes a session from the console (UC24). */
     public Optional<ClientInfo> forceDisconnect(String clientId) {
-        Optional<ClientInfo> removed = disconnect(clientId);
-        removed.ifPresent(c -> {
+        if (isConnected(clientId)) {
             LocalDateTime now = LocalDateTime.now();
             closedByAdministrator.values().removeIf(closedAt -> closedAt.isBefore(now.minus(CLOSED_MEMORY)));
-            closedByAdministrator.put(c.id(), now);
-        });
-        return removed;
+            closedByAdministrator.put(clientId, now);
+        }
+        return disconnect(clientId);
     }
 
     /** True if this session ended because the system administrator disconnected it. */

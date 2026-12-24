@@ -8,6 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -28,6 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class FileStorageService {
 
+    private static final Logger log = LoggerFactory.getLogger(FileStorageService.class);
     private static final Pattern FOLDER_NAME = Pattern.compile("[a-z0-9-]+");
 
     private final Path root;
@@ -69,6 +72,14 @@ public class FileStorageService {
             throw new ApiException(HttpStatus.NOT_FOUND, "The file does not exist.");
         }
         return file;
+    }
+
+    public void delete(String relativePath) {
+        try {
+            Files.deleteIfExists(load(relativePath));
+        } catch (ApiException | IOException e) {
+            log.warn("Could not delete the photo {}", relativePath, e);
+        }
     }
 
     /** Recognizes JPEG (starts with FF D8 FF) and PNG (starts with 89 'P' 'N' 'G'). */

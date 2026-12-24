@@ -69,6 +69,21 @@ public class Association {
         this.createdAt = LocalDateTime.now();
     }
 
+    public void edit(String newName, String newAddress, String newFiscalCode, String newIban,
+            int newDueDay, int newReadingStartDay, int newReadingEndDay, BigDecimal newPenaltyRate,
+            int newGraceDays, long newApprovalThreshold) {
+        this.name = newName;
+        this.address = newAddress;
+        this.fiscalCode = newFiscalCode;
+        this.iban = newIban;
+        this.dueDay = newDueDay;
+        this.readingStartDay = newReadingStartDay;
+        this.readingEndDay = newReadingEndDay;
+        this.penaltyRate = newPenaltyRate;
+        this.graceDays = newGraceDays;
+        this.approvalThreshold = newApprovalThreshold;
+    }
+
     public Long getId() { return id; }
     public User getAdministrator() { return administrator; }
     public String getName() { return name; }

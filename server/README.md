@@ -268,7 +268,13 @@ The database is **PostgreSQL**. Its tables are created by **Flyway** from the SQ
 - `V2__seed_test_users.sql` inserts test accounts;
 - `V3__rename_schema_to_english.sql` renames the tables, columns and roles to English (`users`, `user_roles`, `RESIDENT` / `ADMINISTRATOR` / `PRESIDENT`);
 - `V4__create_full_schema.sql` creates every other table of the ERD (`docs/Qvorum_ERD.drawio`) and adds the missing columns to `users`;
-- `V5__seed_demo_association.sql` adds a demo association run by `admin@qvorum.test`, with staircases, apartments and meters; the resident lives in apartment 1, the president in apartment 2.
+- `V5__seed_demo_association.sql` adds a demo association run by `admin@qvorum.test`, with staircases, apartments and meters; the resident lives in apartment 1, the president in apartment 2;
+- `V6__seed_new_resident.sql` adds a resident in apartment 3 who still has a temporary password, to try the first login;
+- `V7__open_demo_reading_period.sql` lets the demo association send meter readings on any day of the month;
+- `V8__seed_demo_votes.sql` adds two open votes and a finished one to the demo association. The open ones end 30 days after the migration runs;
+- `V9__seed_demo_bills.sql` adds the bills of the last four months to the demo association. The oldest is paid; the others are unpaid and carried over as arrears;
+- `V10__keep_history_of_removed_meters.sql` adds `meters.removed_at`, set when a meter with readings is removed;
+- `V11__ignore_case_in_unique_values.sql` makes emails, apartment numbers and meter serial numbers unique ignoring upper and lower case, and fiscal codes unique with or without `RO`. If a database already has such duplicates, the server does not start until they are corrected.
 
 Every table exists from V4 on, but an entity class is written only when a feature first uses that table (Hibernate validates only the tables that have an entity).
 
@@ -288,6 +294,7 @@ Why Flyway instead of letting Hibernate create tables: the schema is written exp
 | `resident@qvorum.test` | RESIDENT |
 | `admin@qvorum.test` | ADMINISTRATOR |
 | `president@qvorum.test` | PRESIDENT, RESIDENT |
+| `newresident@qvorum.test` | RESIDENT, must change the temporary password first |
 
 ---
 
@@ -301,6 +308,7 @@ Why Flyway instead of letting Hibernate create tables: the schema is written exp
   - **VS Code** with *Extension Pack for Java* and *Spring Boot Extension Pack*. Open the `server/` folder or the whole repository; the *Spring Boot Dashboard* in the sidebar starts the app.
 - **PostgreSQL**, in one of two ways:
   - **Docker** (easiest): install Docker Desktop, then from `server/` run `docker compose up -d`. This starts a database already configured with the values from `.env.example`, and Mailpit, a fake email server (inbox at http://localhost:8025).
+    With Docker Desktop open, the server also runs this command itself when it starts, and ignores the `DB_*` values. Set `DOCKER_COMPOSE=false` in `.env` to use your own database.
   - **Local install:** install PostgreSQL from postgresql.org, then in *psql* or *pgAdmin* run:
     ```sql
     CREATE USER qvorum WITH PASSWORD 'qvorum';
@@ -368,7 +376,28 @@ Keep URLs as plural nouns (`/announcements`, `/invoices`, `/issues/{id}`) and us
 
 Already in place (phase 0):
 
-- **Authentication on every request:** `JwtAuthenticationFilter` reads `Authorization: Bearer <token>`; every endpoint except `POST /auth/login` needs a valid token (401 otherwise). Restrict an endpoint to a role with `@PreAuthorize("hasRole('ADMINISTRATOR')")` (403 otherwise). A controller gets the current user with a parameter `@AuthenticationPrincipal AuthenticatedUser currentUser`. Endpoints: `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`.
+- **Authentication on every request:** `JwtAuthenticationFilter` reads `Authorization: Bearer <token>`; every endpoint except `POST /auth/login`, `POST /auth/register`, `POST /auth/verify-email` and the signed photo links needs a valid token (401 otherwise). Restrict an endpoint to a role with `@PreAuthorize("hasRole('ADMINISTRATOR')")` (403 otherwise). A controller gets the current user with a parameter `@AuthenticationPrincipal AuthenticatedUser currentUser`. Endpoints: `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`.
+- **Registration (UC11):** `RegistrationService` saves the administrator and the first association, then emails a link, all in one transaction: if the email fails, nothing is saved. The database keeps only a hash of the token in the link, and while that hash is present the account cannot log in. The link leads to the web app at `WEB_URL` (`server/.env`, by default `http://localhost:5173`). `PendingRegistrations` deletes an unconfirmed registration when someone else needs its email or fiscal code.
+- **Associations (UC11):** `AssociationService` lists, adds and edits the administrator's associations; `AssociationStaircases` makes the staircases match the list in the request.
+- **User accounts (UC13):** `UserService` creates, edits and deletes the accounts of residents and the president. `TemporaryPassword` generates the first password and `AccountMessages` sends it; if the email fails, the change is undone. Creating an account locks the association's row, so two requests at once cannot make two presidents. A login change or a deletion ends the user's sessions after it is saved.
+- **Saving twice at once:** `RetryingTransaction.execute(...)` runs a change again, up to 8 times, when the database refuses it because another request saved the same unique value first or because two requests waited for each other. The next run finds that value and gives the usual 409. Services that change a user or an apartment load it with a `findAndLock...` query, so a change made meanwhile is not overwritten.
+- **Temporary password:** `PUT /me/password` changes it (`MeController`, `AccountService`) and ends the user's other sessions. Until then, `TemporaryPasswordFilter` answers 403 to every request except the password change, `GET /auth/me`, login and logout.
+- **Profile:** `GET /me` and `PUT /me` show and edit the user's own details. `PUT /me/credentials` changes the email and/or the password. The confirmation is sent inside the database transaction, so if it fails, the change is undone and the client gets a 502; the other sessions end only after the change is saved. The email goes to the previous address, so the owner finds out about a change they did not make. The SMS is skipped when the user has no phone. SMTP calls stop after 5 seconds without an answer.
+- **Notifications (UC4):** a feature calls `NotificationService.send(userId, type, title, message, referenceId)`. The notification is saved, and only after the transaction succeeds does `LiveNotificationSender` push it to the user's open apps. `/ws` takes the token from the address, because browsers cannot add headers to a WebSocket; clients can only listen (`ListenOnlyInterceptor`). `LiveConnections` closes the connections of a session that ends. Times are stored in UTC. Heartbeats every 10 seconds detect a lost connection.
+- **Current association:** `CurrentAssociation.getId(currentUser)` gives the association a request is about: for administrators the one in `X-Association-Id`, after checking that they manage it; for everyone else their own, ignoring the header. Every service that reads or changes an association's data starts with it.
+- **Announcements (UC14):** `AnnouncementService` publishes, edits and deletes announcements and notifies the residents when one is published or changed. A change also deletes the read confirmations.
+- **Notice board (UC3):** residents filter announcements by type and confirm reading them. The database keeps one confirmation per resident, so a repeated one is ignored and the first date stays.
+- **Apartment access:** `ApartmentAccess.find(currentUser, apartmentId)` returns the apartment only if the caller may see it: residents their own, administrators those of the selected association. Every service with an apartment id in its address starts with it.
+- **Apartments and meters (UC12):** `ApartmentService` lists, adds, edits and deletes apartments; `ApartmentMeters` makes the installed meters match the list in the request. A removed meter that has readings is only marked with `removed_at`, so queries for installed meters must ask for `RemovedAtIsNull`.
+- **Occupants (UC6):** `OccupancyService` keeps every declaration, because an older month is billed with the number valid then.
+- **Meter readings (UC5):** `MeterService.submitReading` checks the reading period and the previous reading, then saves this month's reading or replaces it. The meter's row is locked meanwhile, so two readings sent at once cannot both be the first of the month. The old photo is deleted only after the new reading is saved.
+- **Photo links:** `PhotoLinks.create(path)` makes the `photoUrl` the apps receive. The link is signed with `jwt.secret` and expires after an hour; `PhotoController` refuses it if any part was changed.
+- **Issue reports (UC10):** `IssueService.report` saves the report with its first history entry and notifies the administrator, all in one transaction. The list shows only the resident's own apartment; the details are also open to the administrator and the president of the building.
+- **Votes (UC9):** `VoteService.cast` saves the apartment's ballot with `ON CONFLICT DO NOTHING`: the database accepts only the first one, so two phones voting at the same moment cannot both count.
+- **Bills and receipts (UC7):** `BillService` only reads: published bills, payments, receipts and the CSV export. Amounts are `long` in bani; only the CSV shows RON. `ApartmentAccess.findForBilling` also lets the president see the whole building.
+- **Online payments (UC8):** `PaymentService` works with the `PaymentGateway` interface; `StripePaymentGateway` implements it with three calls to Stripe. The card details go from the page straight to Stripe. After the card step the server asks Stripe for the result and never trusts the page. The apartment's row is locked meanwhile, so two tabs cannot start two payments. `PaymentSettlement` checks the payments still waiting every 5 minutes (`qvorum.payments.check-interval`), in case the page was closed after the card was charged.
+  - Keys: `STRIPE_SECRET_KEY=sk_test_...` in `server/.env` and `VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...` in `web/.env`, both from the same Stripe account in test mode. Never commit them and never use `sk_live_` keys.
+  - Test cards: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined; any future date and any 3-digit code.
 - **Client sessions:** each login creates a client session in `ClientRegistry`, and its id is stored in the token. Logout, or `disconnect <id>` in the console, ends the session and the token stops working at once. Sessions live in memory, so restarting the server logs everyone out.
 - **Request history:** `RequestLoggingFilter` writes every request (method, path, status, duration, client, user) and every connect/disconnect to `request_logs`.
 - **Email and SMS:** `EmailService` (SMTP; in development Mailpit from `docker-compose.yml` catches every email, see http://localhost:8025) and `SmsService` (writes to the log for now), both in `integration/`.
@@ -379,6 +408,5 @@ Next steps:
 
 - **Server state (UC23):** console commands to stop and resume accepting client requests (e.g. answer 503 while stopped).
 - **Request history export (UC25):** a console command that prints the history for a period and saves it to CSV.
-- **Notifications (UC4):** stored in `notifications`; the apps poll for them, or a WebSocket pushes them.
-- **Domain features:** apartments, announcements, invoices and maintenance lists, payments (Stripe test mode), meter readings, issue reports, votes, deadline calendar, statistics, following the ERD.
+- **Domain features:** invoices and maintenance lists, cash payments, issue management, creating votes, deadline calendar, statistics, following the ERD.
 - **Tests:** service tests with fake repositories for each new feature.

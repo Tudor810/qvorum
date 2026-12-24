@@ -51,6 +51,14 @@ public class Apartment {
         this.share = share;
     }
 
+    public void edit(Staircase newStaircase, String newNumber, int newFloor, BigDecimal newArea, BigDecimal newShare) {
+        this.staircase = newStaircase;
+        this.number = newNumber;
+        this.floor = newFloor;
+        this.area = newArea;
+        this.share = newShare;
+    }
+
     public Long getId() { return id; }
     public Association getAssociation() { return association; }
     public Staircase getStaircase() { return staircase; }

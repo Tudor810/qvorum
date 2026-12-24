@@ -31,6 +31,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String PREFIX = "Bearer ";
+    private static final String LIVE_UPDATES_PATH = "/ws";
 
     /** Request attribute set when the token's session was closed by the system administrator. */
     public static final String CLOSED_BY_ADMINISTRATOR = "qvorum.closedByAdministrator";
@@ -48,11 +49,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        String header = request.getHeader("Authorization");
-        if (header != null && header.startsWith(PREFIX)) {
-            authenticate(header.substring(PREFIX.length()), request);
+        String token = findToken(request);
+        if (token != null) {
+            authenticate(token, request);
         }
         chain.doFilter(request, response);
+    }
+
+    private static String findToken(HttpServletRequest request) {
+        if (LIVE_UPDATES_PATH.equals(request.getRequestURI())) {
+            return request.getParameter("token");
+        }
+        String header = request.getHeader("Authorization");
+        return header != null && header.startsWith(PREFIX) ? header.substring(PREFIX.length()) : null;
     }
 
     private void authenticate(String token, HttpServletRequest request) {
@@ -75,7 +84,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         AuthenticatedUser principal = new AuthenticatedUser(
-                user.getId(), content.clientId(), user.getEmail(), Set.copyOf(user.getRoles()));
+                user.getId(), content.clientId(), user.getEmail(), Set.copyOf(user.getRoles()),
+                user.isMustChangePassword());
         // Spring Security checks roles as "authorities" named ROLE_<name>; hasRole("ADMINISTRATOR")
         // looks for ROLE_ADMINISTRATOR.
         List<SimpleGrantedAuthority> authorities = user.getRoles().stream()
