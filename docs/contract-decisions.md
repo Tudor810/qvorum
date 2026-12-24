@@ -17,5 +17,8 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D11 | `PUT /notifications/{id}/read` | An unknown notification and another user's get the same answer. | `404 "Notification not found."` |
 | D12 | WebSocket `/ws` | The connection closes when its session ends (logout, or a password or email change from another session). | close code `1008` |
 | D13 | WebSocket `/ws` | Clients can only subscribe to `/user/queue/notifications`; sending messages or any other subscription is refused. | STOMP `ERROR` |
+| D14 | `POST /announcements`, `PUT /announcements/{id}` | Residents get `NEW_ANNOUNCEMENT` when an announcement is published and also when it is changed; then the title starts with `Updated: `. Saving without a change sends nothing. The message has at most 200 characters of the content. | – |
+| D15 | `DELETE /announcements/{id}` | Notifications already sent stay in the list; opening one gives the usual `404`. | – |
+| D16 | `POST /announcements`, `PUT /announcements/{id}` | The title has at most 150 characters. | `400` with `fields` |
 
 The web app needs no change for any of them.
