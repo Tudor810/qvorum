@@ -10,7 +10,7 @@ import { CLOSED_PERIOD_VALUE } from './meters'
 
 const api = createApiClient({ baseUrl: 'http://api.test', getToken: () => 'jwt-1' })
 const photo = () => new File([new Uint8Array(500)], 'meter.jpg', { type: 'image/jpeg' })
-const COLD_WATER = 101 // apartment 1, first meter; last reading 227.9 (November 2026)
+const COLD_WATER = 201 // apartment id 2 (number 1), first meter; last reading 227.9 (November 2026)
 
 beforeEach(() => {
   server.use(http.get('*/auth/me', () => HttpResponse.json(resident)))
@@ -32,7 +32,7 @@ describe('meter reading mocks', () => {
     expect(reading.month).toBe(new Date().toISOString().slice(0, 7))
     expect(reading.consumption).toBeCloseTo(5.6)
     expect(reading.photoUrl).toMatch(/^data:image\/jpeg;base64,/)
-    const meters = await getApartmentMeters(api, 1)
+    const meters = await getApartmentMeters(api, 2)
     expect(meters[0].lastReading?.id).toBe(reading.id)
   })
 

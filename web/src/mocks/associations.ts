@@ -5,7 +5,7 @@
 //   - registering an email of a test account (admin@qvorum.test), or a fiscal code already used (RO12345678), gives 409;
 //   - an email ending in @fail.test gives 502;
 //   - /verify-email?token=wrong gives 400, and so does a link opened twice;
-//   - removing a staircase of a seeded association gives 409 (it has apartments).
+//   - removing a staircase that has apartments (every one in the seed) gives 409.
 import {
   compactCode,
   isEmail,
@@ -21,6 +21,7 @@ import {
   type User,
 } from '@qvorum/shared'
 import { http, HttpResponse } from 'msw/http'
+import { apartmentsOf } from './apartments'
 import { mockAccountOf, mockAccounts, mockSessionToken, saveMockAccount } from './accounts'
 import { apiError, apiUrl, latency, loggedInUser, mockDb, SEED_EMAILS } from './utils'
 
@@ -57,9 +58,6 @@ const SEED: Association[] = [
     staircases: [{ id: 3, name: '1' }],
   },
 ]
-/** Staircases that have apartments, so they cannot be removed. */
-const USED_STAIRCASES = new Set([1, 2, 3])
-
 let nextId = 100
 
 /** The administrator's associations. Changes are kept until the page reloads. */
@@ -109,6 +107,15 @@ async function administratorOf(request: Request): Promise<User | Response> {
   const user = await loggedInUser(request)
   if (user instanceof Response) return user
   return user.roles.includes(ROLES.ADMINISTRATOR) ? user : apiError(403, 'You are not allowed to do this.')
+}
+
+/** The association in X-Association-Id (contract §1.4), or the error to answer with. */
+export async function selectedAssociationOf(request: Request): Promise<Association | Response> {
+  const user = await administratorOf(request)
+  if (user instanceof Response) return user
+  const id = request.headers.get('X-Association-Id')
+  if (!id) return apiError(400, 'Select an association.')
+  return associationsOf(user).find((a) => a.id === Number(id)) ?? apiError(403, 'You do not manage this association.')
 }
 
 export const associationHandlers = [
@@ -216,7 +223,7 @@ export const associationHandlers = [
     if (fields) return apiError(400, 'Invalid data.', fields)
     if (fiscalCodeUsed(input.fiscalCode, current.id)) return apiError(409, 'This fiscal code is already registered.')
     const removed = current.staircases.find((s) => !input.staircases.some((i) => i.id === s.id))
-    if (removed && USED_STAIRCASES.has(removed.id)) {
+    if (removed && apartmentsOf(current.id).some((a) => a.staircaseId === removed.id)) {
       return apiError(409, `Staircase ${removed.name} still has apartments.`)
     }
 

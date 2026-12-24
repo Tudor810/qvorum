@@ -277,6 +277,12 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
+/* The "are you sure?" question of a delete button: wraps, also inside a table, where text does not. */
+.confirm {
+  max-width: 260px;
+  white-space: normal;
+}
+
 /* A list without bullets or indentation, e.g. a list of cards. */
 .list-plain {
   list-style: none;

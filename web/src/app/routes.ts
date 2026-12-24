@@ -3,6 +3,7 @@ import { AdminLayout } from './AdminLayout'
 import { AppLayout } from './AppLayout'
 import { AuthLayout } from './AuthLayout'
 import { ResidentLayout } from './ResidentLayout'
+import { ApartmentFormPage, ApartmentsPage } from '../features/apartments'
 import {
   AssociationFormPage,
   AssociationsPage,
@@ -63,6 +64,9 @@ export const routes: RouteObject[] = [
               { path: '/admin/associations', Component: AssociationsPage },
               { path: '/admin/associations/new', Component: AssociationFormPage },
               { path: '/admin/associations/:id/edit', Component: AssociationFormPage },
+              { path: '/admin/apartments', Component: ApartmentsPage },
+              { path: '/admin/apartments/new', Component: ApartmentFormPage },
+              { path: '/admin/apartments/:id/edit', Component: ApartmentFormPage },
               { path: '/admin/profile', Component: ProfilePage },
             ],
           },

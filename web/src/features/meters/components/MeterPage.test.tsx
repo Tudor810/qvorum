@@ -23,7 +23,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-async function openMeter(id = 101) {
+async function openMeter(id = 201) {
   renderRoutes(routes, `/meters/${id}`)
   const form = within(await screen.findByRole('form', { name: t.formTitle }))
   const history = within(screen.getByRole('region', { name: t.history }))
@@ -67,11 +67,11 @@ describe('MeterPage', () => {
   it('sends the reading, shows the consumption and adds it to the history', async () => {
     let sent: string | null = null
     server.use(
-      http.post('*/meters/101/readings', ({ request }) => {
+      http.post('*/meters/201/readings', ({ request }) => {
         sent = request.headers.get('content-type')
         const reading: MeterReading = {
           id: 9001,
-          meterId: 101,
+          meterId: 201,
           month: thisMonth,
           value: 233.5,
           consumption: 5.6,
@@ -95,7 +95,7 @@ describe('MeterPage', () => {
 
   it('shows "The reading period is closed." (409)', async () => {
     server.use(
-      http.post('*/meters/101/readings', () =>
+      http.post('*/meters/201/readings', () =>
         HttpResponse.json({ message: 'The reading period is closed.' }, { status: 409 }),
       ),
     )
@@ -106,7 +106,7 @@ describe('MeterPage', () => {
 
   it('shows a lower reading error next to the value (400)', async () => {
     server.use(
-      http.post('*/meters/101/readings', () =>
+      http.post('*/meters/201/readings', () =>
         HttpResponse.json(
           { message: 'The reading cannot be lower than the previous one.', fields: { value: 'The reading cannot be lower than the previous one.' } },
           { status: 400 },

@@ -2,7 +2,7 @@
 import { strings } from '@qvorum/shared'
 import { Link } from 'react-router'
 import { FormField } from '../../../components/FormField'
-import { useFocusFirstError } from '../hooks/useFocusFirstError'
+import { useFocusFirstError } from '../../../hooks/useFocusFirstError'
 import { useRegister } from '../hooks/useRegister'
 import type { AdministratorValues } from '../types'
 import { AssociationFields } from './AssociationFields'

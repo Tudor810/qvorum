@@ -3,7 +3,7 @@ import { strings, type Association } from '@qvorum/shared'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAssociationForm } from '../hooks/useAssociationForm'
 import { useAssociations } from '../hooks/useAssociations'
-import { useFocusFirstError } from '../hooks/useFocusFirstError'
+import { useFocusFirstError } from '../../../hooks/useFocusFirstError'
 import { AssociationFields } from './AssociationFields'
 
 const t = strings.associations

@@ -9,7 +9,7 @@ export const resident: User = {
   phone: null,
   roles: ['RESIDENT'],
   associationId: 1,
-  apartmentId: 1,
+  apartmentId: 2, // apartment number 1, as in the server's seed
   mustChangePassword: false,
 }
 

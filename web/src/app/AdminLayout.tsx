@@ -7,6 +7,7 @@ import { useAuth } from '../features/auth'
 // end: highlighted only on exactly this address, because every other one also starts with /admin.
 const NAV = [
   { to: '/admin', label: strings.adminNav.overview, end: true },
+  { to: '/admin/apartments', label: strings.adminNav.apartments },
   { to: '/admin/associations', label: strings.adminNav.associations },
   { to: '/admin/profile', label: strings.adminNav.profile },
 ]

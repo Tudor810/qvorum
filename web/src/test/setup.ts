@@ -30,5 +30,6 @@ afterEach(() => {
   mockDb.notifications.clear()
   mockDb.closedVotes.clear()
   mockDb.associations.clear()
+  mockDb.apartments.clear()
 })
 afterAll(() => server.close())

@@ -21,20 +21,31 @@ function displayPhoto(value: number): string {
   return `data:image/svg+xml;base64,${btoa(svg)}`
 }
 
-const SEED: { type: MeterType; serial: string; values: [number, number, number] }[] = [
-  { type: 'COLD_WATER', serial: 'CW-48213', values: [215.12, 221.48, 227.9] },
-  { type: 'HOT_WATER', serial: 'HW-48214', values: [98.4, 101.75, 105.02] },
-  { type: 'GAS', serial: 'G-90731', values: [1530.2, 1561.9, 1610.35] },
+const SEED: { type: MeterType; suffix: string; values: [number, number, number] }[] = [
+  { type: 'COLD_WATER', suffix: 'CW', values: [215.12, 221.48, 227.9] },
+  { type: 'HOT_WATER', suffix: 'HW', values: [98.4, 101.75, 105.02] },
+  { type: 'GAS', suffix: 'GAS', values: [1530.2, 1561.9, 1610.35] },
 ]
 const SEED_MONTHS = ['2026-09', '2026-10', '2026-11']
 const FIRST_VALUE_BEFORE_SEED: Record<MeterType, number> = { COLD_WATER: 209.0, HOT_WATER: 95.2, GAS: 1502.0 }
 
 let nextReadingId = 5000
 
+/** Apartment id → number in the server's database after V5: they are not the same. */
+const SEED_NUMBERS: Record<number, string> = { 1: '2', 2: '1', 3: '4', 4: '3' }
+
+/** Serial numbers as in the server's seed: M3-1-CW for apartment 1. Ids 21 and up are in the mock-only block T5. */
+const serialPrefix = (apartmentId: number) =>
+  apartmentId > 20 ? `T5-${apartmentId - 20}` : `M3-${SEED_NUMBERS[apartmentId] ?? apartmentId}`
+
 function apartmentData(apartmentId: number) {
   let data = mockDb.meters.get(apartmentId)
   if (!data) {
-    const meters = SEED.map((m, i) => ({ id: apartmentId * 100 + i + 1, type: m.type, serialNumber: m.serial }))
+    const meters = SEED.map((m, i) => ({
+      id: apartmentId * 100 + i + 1,
+      type: m.type,
+      serialNumber: `${serialPrefix(apartmentId)}-${m.suffix}`,
+    }))
     const readings: MeterReading[] = []
     SEED.forEach((m, i) => {
       let previous = FIRST_VALUE_BEFORE_SEED[m.type]
@@ -63,6 +74,17 @@ function readingsOf(apartmentId: number, meterId: number): MeterReading[] {
     .sort((a, b) => b.month.localeCompare(a.month))
 }
 
+/** The apartment's meters, each with its last reading. */
+export function metersOf(apartmentId: number): Meter[] {
+  return apartmentData(apartmentId).meters.map((m) => ({ ...m, lastReading: readingsOf(apartmentId, m.id)[0] ?? null }))
+}
+
+/** Replaces the apartment's meters (UC12). The readings of the removed ones go with them. */
+export function saveMeters(apartmentId: number, meters: Omit<Meter, 'lastReading'>[]) {
+  const readings = mockDb.meters.get(apartmentId)?.readings ?? []
+  mockDb.meters.set(apartmentId, { meters, readings: readings.filter((r) => meters.some((m) => m.id === r.meterId)) })
+}
+
 function currentMonth(): string {
   return new Date().toISOString().slice(0, 7)
 }
@@ -81,9 +103,7 @@ export const meterHandlers = [
     if (user.apartmentId === null || Number(params.id) !== user.apartmentId) {
       return apiError(403, 'You can only see the meters of your apartment.')
     }
-    const { meters } = apartmentData(user.apartmentId)
-    const result: Meter[] = meters.map((m) => ({ ...m, lastReading: readingsOf(user.apartmentId!, m.id)[0] ?? null }))
-    return HttpResponse.json(result)
+    return HttpResponse.json(metersOf(user.apartmentId))
   }),
 
   http.get(apiUrl('/meters/:id/readings'), async ({ request, params }) => {

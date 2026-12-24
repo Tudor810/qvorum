@@ -10,7 +10,7 @@ import { apiError, apiUrl, latency, loggedInUser, mockDb } from './utils'
 /** The last month with a published bill (the November bill is out in December). */
 export const BILLED_THROUGH = '2026-11'
 
-function declarationOf(apartmentId: number): OccupancyDeclaration {
+export function declarationOf(apartmentId: number): OccupancyDeclaration {
   return (
     mockDb.occupancy.get(apartmentId) ?? {
       apartmentId,

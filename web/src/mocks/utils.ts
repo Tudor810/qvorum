@@ -1,6 +1,7 @@
 // Helpers for the mock handlers.
 import type {
   ApiErrorBody,
+  Apartment,
   AppNotification,
   Association,
   BillItem,
@@ -73,6 +74,8 @@ export const mockDb = {
   notifications: new Map<number, AppNotification[]>(),
   /** Each administrator's associations (UC11), created from the seed on first use. */
   associations: new Map<number, Association[]>(),
+  /** Each association's apartments (UC12), created from the seed on first use; their meters are in `meters`. */
+  apartments: new Map<number, Omit<Apartment, 'meters'>[]>(),
   /** What the simulated card form answered, per client secret (UC8). */
   cardOutcomes: new Map<string, 'APPROVED' | 'DECLINED'>(),
 }

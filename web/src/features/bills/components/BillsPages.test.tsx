@@ -46,13 +46,13 @@ describe('BillsPage', () => {
   })
 
   it('says when no bill was published yet', async () => {
-    server.use(http.get('*/apartments/1/bills', () => HttpResponse.json([])))
+    server.use(http.get('*/apartments/2/bills', () => HttpResponse.json([])))
     renderRoutes(routes, '/bills')
     expect(await screen.findByText(t.empty)).toBeInTheDocument()
   })
 
   it('shows the server error', async () => {
-    server.use(http.get('*/apartments/1/bills', () => HttpResponse.json({ message: 'No access.' }, { status: 403 })))
+    server.use(http.get('*/apartments/2/bills', () => HttpResponse.json({ message: 'No access.' }, { status: 403 })))
     renderRoutes(routes, '/bills')
     expect(await screen.findByRole('alert')).toHaveTextContent('No access.')
   })
@@ -99,7 +99,7 @@ describe('PaymentsPage', () => {
     expect(rows).toHaveLength(3) // header + 2 payments
     expect(rows[1]).toHaveTextContent(p.methods.CASH)
     expect(rows[1]).toHaveTextContent('18 September 2026')
-    expect(within(rows[1]).getByRole('link')).toHaveAttribute('href', '/bills/payments/102')
+    expect(within(rows[1]).getByRole('link')).toHaveAttribute('href', '/bills/payments/202')
     expect(rows[2]).toHaveTextContent(p.statuses.FAILED)
     expect(within(rows[2]).queryByRole('link')).not.toBeInTheDocument()
   })
@@ -110,12 +110,12 @@ describe('PaymentsPage', () => {
     await waitFor(() => expect(saveCsv).toHaveBeenCalledOnce())
     const [text, fileName] = vi.mocked(saveCsv).mock.calls[0]
     expect(fileName).toBe(p.exportFile)
-    expect(text.split('\r\n')[1]).toBe('2026-08,307.70,CASH,SUCCEEDED,QV-102,2026-09-18T10:15:00Z')
+    expect(text.split('\r\n')[1]).toBe('2026-08,307.70,CASH,SUCCEEDED,QV-202,2026-09-18T10:15:00Z')
   })
 
   it('shows an error when the export fails, and keeps the list', async () => {
     server.use(
-      http.get('*/apartments/1/payments/export', () => HttpResponse.json({ message: 'Export failed.' }, { status: 500 })),
+      http.get('*/apartments/2/payments/export', () => HttpResponse.json({ message: 'Export failed.' }, { status: 500 })),
     )
     renderRoutes(routes, '/bills/payments')
     await userEvent.click(await screen.findByRole('button', { name: p.exportCsv }))
@@ -128,16 +128,16 @@ describe('PaymentsPage', () => {
 describe('ReceiptPage', () => {
   it('shows the receipt and prints it', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => {})
-    renderRoutes(routes, '/bills/payments/102')
+    renderRoutes(routes, '/bills/payments/202')
     const table = await screen.findByRole('table', { name: p.receipt })
-    expect(screen.getByRole('heading', { name: p.receiptTitle('QV-102') })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: p.receiptTitle('QV-202') })).toBeInTheDocument()
     expect(table).toHaveTextContent('Ana Popescu')
     expect(table).toHaveTextContent('307.70')
     await userEvent.click(screen.getByRole('button', { name: p.print }))
     expect(print).toHaveBeenCalledOnce()
   })
 
-  it.each(['101', '999', 'abc'])('shows the error when payment %s has no receipt (404)', async (id) => {
+  it.each(['201', '999', 'abc'])('shows the error when payment %s has no receipt (404)', async (id) => {
     renderRoutes(routes, `/bills/payments/${id}`)
     expect(await screen.findByRole('alert')).toHaveTextContent('Receipt not found.')
   })

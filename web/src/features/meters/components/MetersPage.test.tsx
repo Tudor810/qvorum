@@ -29,7 +29,7 @@ describe('MetersPage', () => {
     expect(items[2]).toHaveTextContent('1,610.35 m³')
     expect(within(items[1]).getByRole('link', { name: `${t.submitFor}: ${t.types.HOT_WATER}` })).toHaveAttribute(
       'href',
-      '/meters/102',
+      '/meters/202',
     )
   })
 
