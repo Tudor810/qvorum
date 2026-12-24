@@ -9,8 +9,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "announcement_reads")
@@ -31,12 +29,6 @@ public class AnnouncementRead {
     private LocalDateTime readAt;
 
     protected AnnouncementRead() {
-    }
-
-    public AnnouncementRead(Announcement announcement, User user) {
-        this.id = new Key(announcement.getId(), user.getId());
-        this.user = user;
-        this.readAt = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
     }
 
     public Key getId() { return id; }

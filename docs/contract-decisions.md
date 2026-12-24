@@ -20,5 +20,6 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D14 | `POST /announcements`, `PUT /announcements/{id}` | Residents get `NEW_ANNOUNCEMENT` when an announcement is published and also when it is changed; then the title starts with `Updated: `. Saving without a change sends nothing. The message has at most 200 characters of the content. | – |
 | D15 | `DELETE /announcements/{id}` | Notifications already sent stay in the list; opening one gives the usual `404`. | – |
 | D16 | `POST /announcements`, `PUT /announcements/{id}` | The title has at most 150 characters. | `400` with `fields` |
+| D17 | `PUT /announcements/{id}` | A change deletes the read confirmations, so residents confirm the new version. Saving without a change keeps them. | – |
 
 The web app needs no change for any of them.

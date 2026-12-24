@@ -60,6 +60,9 @@ public class Announcement {
         this.content = newContent;
         this.type = newType;
         this.eventDate = newEventDate;
+        if (changed) {
+            this.readCount = 0;
+        }
         return changed;
     }
 

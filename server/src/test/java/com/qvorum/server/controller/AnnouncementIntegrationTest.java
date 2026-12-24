@@ -16,6 +16,8 @@ import com.qvorum.server.model.User;
 import com.qvorum.server.repository.AssociationRepository;
 import com.qvorum.server.repository.UserRepository;
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -300,6 +302,79 @@ class AnnouncementIntegrationTest {
     }
 
     @Test
+    void listCanBeFilteredByType() throws Exception {
+        publishAndGetId();
+        publish("{\"title\":\"New door\",\"content\":\"Text\",\"type\":\"BUILDING_CHANGE\",\"eventDate\":null}")
+                .andExpect(status().isCreated());
+
+        send(get("/announcements?type=BUILDING_CHANGE"), residentToken, null, null)
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("New door"));
+        send(get("/announcements?type=ANNOUNCEMENT"), residentToken, null, null)
+                .andExpect(jsonPath("$.length()").value(0));
+        send(get("/announcements?type=BUILDING_CHANGE"), otherResident, null, null)
+                .andExpect(jsonPath("$.length()").value(0));
+        send(get("/announcements?type=PARTY"), residentToken, null, null).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void confirmingTwiceKeepsTheFirstDate() throws Exception {
+        int id = publishAndGetId();
+
+        confirm(id, residentToken).andExpect(status().isNoContent());
+        String firstDate = readDate(id);
+        confirm(id, residentToken).andExpect(status().isNoContent());
+
+        assertThat(readDate(id)).isEqualTo(firstDate).endsWith("Z");
+        assertThat(Duration.between(Instant.parse(firstDate), Instant.now()).abs())
+                .isLessThan(Duration.ofMinutes(1));
+        view(id, residentToken).andExpect(jsonPath("$.read").value(true));
+        send(get("/announcements/" + id), administrator, associationId, null)
+                .andExpect(jsonPath("$.read").value(false))
+                .andExpect(jsonPath("$.readCount").value(1));
+    }
+
+    @Test
+    void onlyResidentsOfTheBuildingCanConfirm() throws Exception {
+        int id = publishAndGetId();
+
+        send(post("/announcements/" + id + "/read"), administrator, associationId, null)
+                .andExpect(status().isForbidden());
+        confirm(id, president).andExpect(status().isForbidden());
+        confirm(id, otherResident)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Announcement not found."));
+        confirm(999999, residentToken).andExpect(status().isNotFound());
+        mvc.perform(post("/announcements/" + id + "/read")).andExpect(status().isUnauthorized());
+
+        send(get("/announcements/" + id), administrator, associationId, null)
+                .andExpect(jsonPath("$.readCount").value(0));
+    }
+
+    @Test
+    void changingAnAnnouncementAsksForANewConfirmation() throws Exception {
+        int id = publishAndGetId();
+        int untouched = publishAndGetId();
+        confirm(id, residentToken).andExpect(status().isNoContent());
+        confirm(untouched, residentToken).andExpect(status().isNoContent());
+
+        send(put("/announcements/" + id), administrator, associationId, WATER_OFF)
+                .andExpect(jsonPath("$.readCount").value(1));
+        view(id, residentToken).andExpect(jsonPath("$.read").value(true));
+
+        send(put("/announcements/" + id), administrator, associationId, WATER_OFF_TUESDAY)
+                .andExpect(jsonPath("$.content").value("No water on Tuesday."))
+                .andExpect(jsonPath("$.readCount").value(0));
+        view(id, residentToken)
+                .andExpect(jsonPath("$.content").value("No water on Tuesday."))
+                .andExpect(jsonPath("$.read").value(false));
+        view(untouched, residentToken).andExpect(jsonPath("$.read").value(true));
+
+        confirm(id, residentToken).andExpect(status().isNoContent());
+        view(id, residentToken).andExpect(jsonPath("$.read").value(true));
+    }
+
+    @Test
     void unknownAnnouncementGets404() throws Exception {
         view(999999, residentToken).andExpect(status().isNotFound());
         send(put("/announcements/999999"), administrator, associationId, WATER_OFF).andExpect(status().isNotFound());
@@ -325,6 +400,17 @@ class AnnouncementIntegrationTest {
         userRepository.save(user);
         jdbc.update("UPDATE users SET association_id = ? WHERE id = ?", userAssociationId, user.getId());
         return user;
+    }
+
+    private ResultActions confirm(int id, String token) throws Exception {
+        return send(post("/announcements/" + id + "/read"), token, null, null);
+    }
+
+    private String readDate(int id) throws Exception {
+        String body = send(get("/announcements/" + id + "/reads"), administrator, associationId, null)
+                .andExpect(jsonPath("$.reads.length()").value(1))
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(body, "$.reads[0].readAt");
     }
 
     private void confirmRead(int announcementId, User user) {

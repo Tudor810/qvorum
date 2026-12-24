@@ -3,6 +3,7 @@ package com.qvorum.server.controller;
 import com.qvorum.server.dto.AnnouncementDto;
 import com.qvorum.server.dto.AnnouncementReadsDto;
 import com.qvorum.server.dto.AnnouncementRequest;
+import com.qvorum.server.model.AnnouncementType;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.AnnouncementService;
 import jakarta.validation.Valid;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -31,13 +33,22 @@ public class AnnouncementController {
     }
 
     @GetMapping
-    public List<AnnouncementDto> list(@AuthenticationPrincipal AuthenticatedUser currentUser) {
-        return announcementService.list(currentUser);
+    public List<AnnouncementDto> list(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @RequestParam(required = false) AnnouncementType type) {
+        return announcementService.list(currentUser, type);
     }
 
     @GetMapping("/{id}")
     public AnnouncementDto get(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable Long id) {
         return announcementService.get(currentUser, id);
+    }
+
+    @PostMapping("/{id}/read")
+    @PreAuthorize("hasRole('RESIDENT')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void confirmRead(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable Long id) {
+        announcementService.confirmRead(currentUser, id);
     }
 
     @PostMapping

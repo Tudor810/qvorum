@@ -5,6 +5,7 @@ import com.qvorum.server.dto.AnnouncementReadsDto;
 import com.qvorum.server.dto.AnnouncementRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Announcement;
+import com.qvorum.server.model.AnnouncementType;
 import com.qvorum.server.model.NotificationType;
 import com.qvorum.server.model.Role;
 import com.qvorum.server.model.User;
@@ -12,6 +13,8 @@ import com.qvorum.server.repository.AnnouncementReadRepository;
 import com.qvorum.server.repository.AnnouncementRepository;
 import com.qvorum.server.repository.UserRepository;
 import com.qvorum.server.security.AuthenticatedUser;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
@@ -44,10 +47,13 @@ public class AnnouncementService {
     }
 
     @Transactional(readOnly = true)
-    public List<AnnouncementDto> list(AuthenticatedUser currentUser) {
+    public List<AnnouncementDto> list(AuthenticatedUser currentUser, AnnouncementType type) {
         Long associationId = currentAssociation.getId(currentUser);
+        List<Announcement> announcements = type == null
+                ? announcementRepository.findByAssociationIdOrderByPublishedAtDescIdDesc(associationId)
+                : announcementRepository.findByAssociationIdAndTypeOrderByPublishedAtDescIdDesc(associationId, type);
         Set<Long> readIds = readRepository.findAnnouncementIdsReadBy(currentUser.userId());
-        return announcementRepository.findByAssociationIdOrderByPublishedAtDescIdDesc(associationId).stream()
+        return announcements.stream()
                 .map(announcement -> AnnouncementDto.from(announcement, readIds.contains(announcement.getId())))
                 .toList();
     }
@@ -55,6 +61,13 @@ public class AnnouncementService {
     @Transactional(readOnly = true)
     public AnnouncementDto get(AuthenticatedUser currentUser, Long id) {
         return toDto(findAnnouncement(currentUser, id), currentUser);
+    }
+
+    @Transactional
+    public void confirmRead(AuthenticatedUser currentUser, Long id) {
+        Announcement announcement = findAnnouncement(currentUser, id);
+        readRepository.saveFirstRead(
+                announcement.getId(), currentUser.userId(), LocalDateTime.now(ZoneOffset.UTC));
     }
 
     @Transactional
@@ -72,6 +85,7 @@ public class AnnouncementService {
         boolean changed = announcement.edit(
                 request.title().trim(), request.content().trim(), request.type(), request.eventDate());
         if (changed) {
+            readRepository.deleteReadsOf(announcement.getId());
             notifyResidents(announcement, "Updated: " + announcement.getTitle());
         }
         return toDto(announcement, currentUser);
