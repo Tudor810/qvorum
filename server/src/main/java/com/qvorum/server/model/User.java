@@ -101,6 +101,19 @@ public class User {
         this.mustChangePassword = false;
     }
 
+    public void requireEmailConfirmation(String tokenHash) {
+        this.verificationTokenHash = tokenHash;
+    }
+
+    public void confirmEmail() {
+        this.emailVerified = true;
+        this.verificationTokenHash = null;
+    }
+
+    public boolean isAwaitingEmailConfirmation() {
+        return verificationTokenHash != null;
+    }
+
     public Long getId() { return id; }
     public Association getAssociation() { return association; }
     public Apartment getApartment() { return apartment; }

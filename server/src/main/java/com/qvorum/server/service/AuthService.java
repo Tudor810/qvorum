@@ -43,6 +43,13 @@ public class AuthService {
                 .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid email or password."));
 
+        if (user.isAwaitingEmailConfirmation()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Confirm your email address first.");
+        }
+        return startSession(user, address);
+    }
+
+    LoginResponse startSession(User user, String address) {
         ClientRegistry.ClientInfo client = clientRegistry.connect(user.getId(), user.getEmail(), address);
         return new LoginResponse(jwtService.generateToken(user, client.id()), UserDto.from(user));
     }

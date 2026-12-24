@@ -30,5 +30,7 @@ public interface ApartmentRepository extends JpaRepository<Apartment, Long> {
             + "WHERE i.apartment_id = :apartmentId AND i.photo_path IS NOT NULL", nativeQuery = true)
     List<String> findPhotoPathsOf(Long apartmentId);
 
+    boolean existsByStaircaseId(Long staircaseId);
+
     long countByAssociationId(Long associationId);
 }

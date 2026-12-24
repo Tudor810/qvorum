@@ -2,10 +2,12 @@ package com.qvorum.server.repository;
 
 import com.qvorum.server.model.Role;
 import com.qvorum.server.model.User;
+import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 
 /**
  * repository: database access through Spring Data JPA. One interface per entity;
@@ -21,7 +23,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByApartmentId(Long apartmentId);
 
-    boolean existsByEmailIgnoreCase(String email);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<User> findAndLockFirstByEmailIgnoreCase(String email);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<User> findAndLockById(Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<User> findAndLockByVerificationTokenHash(String verificationTokenHash);
 
     List<User> findByAssociationIdAndRolesContaining(Long associationId, Role role);
 }

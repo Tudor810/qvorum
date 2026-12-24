@@ -22,10 +22,7 @@ import com.qvorum.server.security.AuthenticatedUser;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,11 +31,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class ApartmentService {
 
-    private static final Pattern DIGITS = Pattern.compile("\\d+");
-    private static final int LONGEST_NUMBER = 20;
     private static final Comparator<Apartment> BY_STAIRCASE_AND_NUMBER = Comparator
-            .comparing((Apartment apartment) -> sortKey(apartment.getStaircase().getName()))
-            .thenComparing(apartment -> sortKey(apartment.getNumber()));
+            .comparing((Apartment apartment) -> NaturalOrder.key(apartment.getStaircase().getName()))
+            .thenComparing(apartment -> NaturalOrder.key(apartment.getNumber()));
 
     private final ApartmentRepository apartmentRepository;
     private final AssociationRepository associationRepository;
@@ -53,6 +48,7 @@ public class ApartmentService {
     private final FileStorageService fileStorage;
     private final PhotoLinks photoLinks;
     private final TransactionTemplate transactionTemplate;
+    private final RetryingTransaction retryingTransaction;
 
     public ApartmentService(
             ApartmentRepository apartmentRepository,
@@ -67,7 +63,8 @@ public class ApartmentService {
             CurrentAssociation currentAssociation,
             FileStorageService fileStorage,
             PhotoLinks photoLinks,
-            TransactionTemplate transactionTemplate) {
+            TransactionTemplate transactionTemplate,
+            RetryingTransaction retryingTransaction) {
         this.apartmentRepository = apartmentRepository;
         this.associationRepository = associationRepository;
         this.staircaseRepository = staircaseRepository;
@@ -81,6 +78,7 @@ public class ApartmentService {
         this.fileStorage = fileStorage;
         this.photoLinks = photoLinks;
         this.transactionTemplate = transactionTemplate;
+        this.retryingTransaction = retryingTransaction;
     }
 
     @Transactional(readOnly = true)
@@ -91,7 +89,7 @@ public class ApartmentService {
     }
 
     public ApartmentDto add(AuthenticatedUser currentUser, ApartmentRequest request) {
-        return saveOrRetryOnce(() -> {
+        return retryingTransaction.execute(() -> {
             Long associationId = currentAssociation.getId(currentUser);
             Staircase staircase = findStaircase(associationId, request);
             String number = request.number().trim();
@@ -105,7 +103,7 @@ public class ApartmentService {
     }
 
     public ApartmentDto edit(AuthenticatedUser currentUser, Long id, ApartmentRequest request) {
-        return saveOrRetryOnce(() -> {
+        return retryingTransaction.execute(() -> {
             Apartment apartment = findAndLock(currentUser, id);
             Long associationId = apartment.getAssociation().getId();
             Staircase staircase = findStaircase(associationId, request);
@@ -129,14 +127,6 @@ public class ApartmentService {
             return photoPaths;
         });
         photos.forEach(fileStorage::delete);
-    }
-
-    private ApartmentDto saveOrRetryOnce(Supplier<ApartmentDto> change) {
-        try {
-            return transactionTemplate.execute(transaction -> change.get());
-        } catch (DataIntegrityViolationException savedByAnotherRequest) {
-            return transactionTemplate.execute(transaction -> change.get());
-        }
     }
 
     private Apartment findAndLock(AuthenticatedUser currentUser, Long id) {
@@ -194,10 +184,5 @@ public class ApartmentService {
 
     private MeterReadingDto toDto(MeterReading reading) {
         return MeterReadingDto.from(reading, photoLinks.create(reading.getPhotoPath()));
-    }
-
-    private static String sortKey(String text) {
-        return DIGITS.matcher(text.toLowerCase()).replaceAll(
-                digits -> "0".repeat(LONGEST_NUMBER - digits.group().length()) + digits.group());
     }
 }

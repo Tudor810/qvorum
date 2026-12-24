@@ -11,7 +11,6 @@ import com.qvorum.server.model.User;
 import com.qvorum.server.monitoring.ClientRegistry;
 import com.qvorum.server.repository.UserRepository;
 import com.qvorum.server.security.AuthenticatedUser;
-import java.nio.charset.StandardCharsets;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,10 +21,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class AccountService {
 
-    private static final String STRONG_PASSWORD = "(?=.*[A-Za-z])(?=.*\\d).{8,}";
-    private static final int MAX_PASSWORD_BYTES = 72;
-
     private final UserRepository userRepository;
+    private final PendingRegistrations pendingRegistrations;
     private final PasswordEncoder passwordEncoder;
     private final ClientRegistry clientRegistry;
     private final EmailService emailService;
@@ -34,12 +31,14 @@ public class AccountService {
 
     public AccountService(
             UserRepository userRepository,
+            PendingRegistrations pendingRegistrations,
             PasswordEncoder passwordEncoder,
             ClientRegistry clientRegistry,
             EmailService emailService,
             SmsService smsService,
             TransactionTemplate transactionTemplate) {
         this.userRepository = userRepository;
+        this.pendingRegistrations = pendingRegistrations;
         this.passwordEncoder = passwordEncoder;
         this.clientRegistry = clientRegistry;
         this.emailService = emailService;
@@ -61,7 +60,7 @@ public class AccountService {
 
     @Transactional
     public void changePassword(AuthenticatedUser currentUser, ChangePasswordRequest request) {
-        checkPasswordRules(request.newPassword());
+        PasswordRules.check(request.newPassword());
         User user = findUser(currentUser);
         checkCurrentPassword(user, request.currentPassword());
         setNewPassword(user, request.currentPassword(), request.newPassword());
@@ -73,7 +72,7 @@ public class AccountService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a new email or a new password.");
         }
         if (request.newPassword() != null) {
-            checkPasswordRules(request.newPassword());
+            PasswordRules.check(request.newPassword());
         }
         transactionTemplate.executeWithoutResult(transaction -> saveAndConfirmCredentials(currentUser, request));
         clientRegistry.disconnectOtherSessions(currentUser.userId(), currentUser.clientId());
@@ -105,7 +104,7 @@ public class AccountService {
         if (newEmail.equalsIgnoreCase(user.getEmail())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "This is already your email.");
         }
-        if (userRepository.existsByEmailIgnoreCase(newEmail)) {
+        if (!pendingRegistrations.makeEmailAvailable(newEmail)) {
             throw emailAlreadyUsed();
         }
         user.changeEmail(newEmail);
@@ -141,16 +140,6 @@ public class AccountService {
     private void checkCurrentPassword(User user, String currentPassword) {
         if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Current password is wrong.");
-        }
-    }
-
-    private static void checkPasswordRules(String newPassword) {
-        if (!newPassword.matches(STRONG_PASSWORD)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST,
-                    "Use at least 8 characters, with a letter and a digit.");
-        }
-        if (newPassword.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Use at most 72 characters.");
         }
     }
 

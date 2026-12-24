@@ -55,5 +55,14 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D49 | `PUT /apartments/{id}` | The type of a meter with readings cannot change; its serial number can. | `409 "The type of a meter with readings cannot be changed."` |
 | D50 | `POST /apartments`, `PUT /apartments/{id}` | A meter `id` must belong to the edited apartment and appear once. A new apartment's meters have no `id`. | `400 "This meter does not belong to the apartment."` |
 | D51 | `DELETE /apartments/{id}` | Deletes the apartment's readings, declarations, issues, ballots and photos too. A draft bill also blocks the deletion. | – |
+| D52 | `POST /auth/register` | The email link is `<WEB_URL>/verify-email?token=...`; `WEB_URL` is a server setting, by default `http://localhost:5173`. The page sends the token to `POST /auth/verify-email`. The link works once, for 24 hours. | – |
+| D53 | `POST /auth/login` | With the right password but an unconfirmed email, the login is refused. **The login page must show this message**; now it shows a general one for `403`. | `403 "Confirm your email address first."` |
+| D54 | `POST /auth/register`, `POST /associations`, `PUT /associations/{id}`, `PUT /me/credentials` | An unconfirmed registration blocks nobody: when its email or fiscal code is needed, it is deleted together with its association. Registering again therefore sends a new link. | – |
+| D55 | `POST /auth/register` | If the email cannot be sent, nothing is saved. The password rules are those of `PUT /me/password`; the phone is required. | `502` · `400` |
+| D56 | `/auth/register`, `/associations` | The fiscal code has 2 to 10 digits, with or without `RO`; both forms count as the same code. The IBAN must be Romanian, with correct check digits. Spaces are removed and letters become uppercase. | `400` with `fields` |
+| D57 | `/auth/register`, `/associations` | The reading period stays inside one month. | `400 "The reading period cannot end before it starts."` |
+| D58 | `/auth/register`, `/associations` | At least one staircase; names have at most 20 characters and differ, ignoring upper and lower case. | `400 "Each staircase needs a different name."` |
+| D59 | `PUT /associations/{id}` | Staircases missing from the list are removed, unless they have apartments. An `id` must belong to the association and appear once. | `409 "Staircase A still has apartments."` · `400 "This staircase does not belong to the association."` |
+| D60 | `PUT /associations/{id}` | An association of another administrator and an unknown one get the same answer. | `403 "You are not allowed to do this."` |
 
-The web app needs no change for any of them.
+Only D53 needs a change in the web app as it is today.
