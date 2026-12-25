@@ -17,6 +17,7 @@ import com.qvorum.server.model.PaymentStatus;
 import com.qvorum.server.repository.ApartmentRepository;
 import com.qvorum.server.repository.BillItemRepository;
 import com.qvorum.server.repository.PaymentRepository;
+import com.qvorum.server.repository.UserRepository;
 import com.qvorum.server.security.AuthenticatedUser;
 import java.time.LocalDate;
 import java.util.List;
@@ -34,6 +35,7 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final BillItemRepository billItemRepository;
     private final ApartmentRepository apartmentRepository;
+    private final UserRepository userRepository;
     private final ApartmentAccess apartmentAccess;
     private final PaymentGateway paymentGateway;
     private final TransactionTemplate transactionTemplate;
@@ -42,12 +44,14 @@ public class PaymentService {
             PaymentRepository paymentRepository,
             BillItemRepository billItemRepository,
             ApartmentRepository apartmentRepository,
+            UserRepository userRepository,
             ApartmentAccess apartmentAccess,
             PaymentGateway paymentGateway,
             TransactionTemplate transactionTemplate) {
         this.paymentRepository = paymentRepository;
         this.billItemRepository = billItemRepository;
         this.apartmentRepository = apartmentRepository;
+        this.userRepository = userRepository;
         this.apartmentAccess = apartmentAccess;
         this.paymentGateway = paymentGateway;
         this.transactionTemplate = transactionTemplate;
@@ -93,6 +97,7 @@ public class PaymentService {
 
     private Optional<OnlinePaymentDto> continueOrCreate(AuthenticatedUser currentUser, Long billItemId) {
         Apartment apartment = lockOwnApartment(currentUser);
+        String payerName = userRepository.findById(currentUser.userId()).orElseThrow().getFullName();
         BillItem item = findPayableItem(apartment, billItemId);
         for (Payment earlier : paymentRepository.findByBillItemIdAndStatus(item.getId(), PaymentStatus.PENDING)) {
             CardPayment cardPayment = updateFromGateway(earlier);
@@ -100,11 +105,13 @@ public class PaymentService {
                 return Optional.empty();
             }
             if (earlier.getStatus() == PaymentStatus.PENDING) {
+                earlier.changePayer(payerName);
                 return Optional.of(toDto(earlier, cardPayment));
             }
         }
         CardPayment cardPayment = paymentGateway.start(item.getTotal());
-        return Optional.of(toDto(paymentRepository.save(Payment.byCard(item, cardPayment.id())), cardPayment));
+        Payment payment = paymentRepository.save(Payment.byCard(item, cardPayment.id(), payerName));
+        return Optional.of(toDto(payment, cardPayment));
     }
 
     private Apartment lockOwnApartment(AuthenticatedUser currentUser) {

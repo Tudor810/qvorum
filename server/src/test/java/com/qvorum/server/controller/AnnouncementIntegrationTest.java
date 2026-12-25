@@ -122,7 +122,7 @@ class AnnouncementIntegrationTest {
     void editedAnnouncementNotifiesTheResidentsAgain() throws Exception {
         int id = publishAndGetId();
 
-        send(put("/announcements/" + id), administrator, associationId, WATER_OFF_TUESDAY)
+        send(put("/announcements/" + id), administrator, associationId, askingAgain(WATER_OFF_TUESDAY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.content").value("No water on Tuesday."))
@@ -139,10 +139,11 @@ class AnnouncementIntegrationTest {
     }
 
     @Test
-    void savingWithoutChangesDoesNotNotify() throws Exception {
+    void correctionWithoutANewConfirmationDoesNotNotify() throws Exception {
         int id = publishAndGetId();
 
-        send(put("/announcements/" + id), administrator, associationId, WATER_OFF).andExpect(status().isOk());
+        send(put("/announcements/" + id), administrator, associationId, correcting(WATER_OFF_TUESDAY))
+                .andExpect(status().isOk());
 
         notificationsOf(residentToken).andExpect(jsonPath("$.length()").value(1));
     }
@@ -155,7 +156,7 @@ class AnnouncementIntegrationTest {
         int id = JsonPath.read(publish(body.formatted("short")).andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString(), "$.id");
 
-        send(put("/announcements/" + id), administrator, associationId, body.formatted(content))
+        send(put("/announcements/" + id), administrator, associationId, askingAgain(body.formatted(content)))
                 .andExpect(status().isOk());
 
         notificationsOf(residentToken)
@@ -242,9 +243,9 @@ class AnnouncementIntegrationTest {
         int id = publishAndGetId();
 
         send(post("/announcements"), otherAdministrator, associationId, WATER_OFF).andExpect(status().isForbidden());
-        send(put("/announcements/" + id), otherAdministrator, associationId, WATER_OFF_TUESDAY)
+        send(put("/announcements/" + id), otherAdministrator, associationId, askingAgain(WATER_OFF_TUESDAY))
                 .andExpect(status().isForbidden());
-        send(put("/announcements/" + id), otherAdministrator, otherAssociationId, WATER_OFF_TUESDAY)
+        send(put("/announcements/" + id), otherAdministrator, otherAssociationId, askingAgain(WATER_OFF_TUESDAY))
                 .andExpect(status().isNotFound());
         send(delete("/announcements/" + id), otherAdministrator, otherAssociationId, null)
                 .andExpect(status().isNotFound());
@@ -272,7 +273,7 @@ class AnnouncementIntegrationTest {
 
         for (String token : new String[] {residentToken, president}) {
             send(post("/announcements"), token, associationId, WATER_OFF).andExpect(status().isForbidden());
-            send(put("/announcements/" + id), token, associationId, WATER_OFF_TUESDAY)
+            send(put("/announcements/" + id), token, associationId, askingAgain(WATER_OFF_TUESDAY))
                     .andExpect(status().isForbidden());
             send(delete("/announcements/" + id), token, associationId, null).andExpect(status().isForbidden());
         }
@@ -358,11 +359,14 @@ class AnnouncementIntegrationTest {
         confirm(id, residentToken).andExpect(status().isNoContent());
         confirm(untouched, residentToken).andExpect(status().isNoContent());
 
-        send(put("/announcements/" + id), administrator, associationId, WATER_OFF)
+        send(put("/announcements/" + id), administrator, associationId, correcting(WATER_OFF_TUESDAY))
+                .andExpect(jsonPath("$.content").value("No water on Tuesday."))
                 .andExpect(jsonPath("$.readCount").value(1));
-        view(id, residentToken).andExpect(jsonPath("$.read").value(true));
+        view(id, residentToken)
+                .andExpect(jsonPath("$.content").value("No water on Tuesday."))
+                .andExpect(jsonPath("$.read").value(true));
 
-        send(put("/announcements/" + id), administrator, associationId, WATER_OFF_TUESDAY)
+        send(put("/announcements/" + id), administrator, associationId, askingAgain(WATER_OFF_TUESDAY))
                 .andExpect(jsonPath("$.content").value("No water on Tuesday."))
                 .andExpect(jsonPath("$.readCount").value(0));
         view(id, residentToken)
@@ -375,9 +379,21 @@ class AnnouncementIntegrationTest {
     }
 
     @Test
+    void editMustSayWhetherToAskAgain() throws Exception {
+        int id = publishAndGetId();
+
+        send(put("/announcements/" + id), administrator, associationId, WATER_OFF_TUESDAY)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.askToConfirmAgain")
+                        .value("Choose whether residents must confirm again."));
+        view(id, residentToken).andExpect(jsonPath("$.content").value("No water on Monday."));
+    }
+
+    @Test
     void unknownAnnouncementGets404() throws Exception {
         view(999999, residentToken).andExpect(status().isNotFound());
-        send(put("/announcements/999999"), administrator, associationId, WATER_OFF).andExpect(status().isNotFound());
+        send(put("/announcements/999999"), administrator, associationId, askingAgain(WATER_OFF))
+                .andExpect(status().isNotFound());
         send(get("/announcements/999999/reads"), administrator, associationId, null)
                 .andExpect(status().isNotFound());
     }
@@ -411,6 +427,14 @@ class AnnouncementIntegrationTest {
                 .andExpect(jsonPath("$.reads.length()").value(1))
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.reads[0].readAt");
+    }
+
+    private static String askingAgain(String body) {
+        return body.replaceFirst("\\{", "{\"askToConfirmAgain\":true,");
+    }
+
+    private static String correcting(String body) {
+        return body.replaceFirst("\\{", "{\"askToConfirmAgain\":false,");
     }
 
     private void confirmRead(int announcementId, User user) {

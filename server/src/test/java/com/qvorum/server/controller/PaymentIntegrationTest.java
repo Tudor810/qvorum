@@ -144,6 +144,31 @@ class PaymentIntegrationTest {
     }
 
     @Test
+    void receiptNamesWhoStartedThePaymentEvenAfterTheyMoved() throws Exception {
+        renameResident("First");
+        int paymentId = startAndGetId();
+        moveInNewResident();
+        cardIs(CardStatus.SUCCEEDED);
+
+        paymentSettlement.settleFinishedPayments();
+
+        assertThat(payerOf(paymentId)).isEqualTo("First User");
+    }
+
+    @Test
+    void newResidentWhoContinuesThePaymentBecomesThePayer() throws Exception {
+        renameResident("First");
+        int paymentId = startAndGetId();
+        String newResident = moveInNewResident();
+
+        start(newResident, octoberItem)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.paymentId").value(paymentId));
+
+        assertThat(payerOf(paymentId)).isEqualTo("Test User");
+    }
+
+    @Test
     void confirmingAgainChangesNothing() throws Exception {
         int paymentId = startAndGetId();
         cardIs(CardStatus.SUCCEEDED);
@@ -371,6 +396,19 @@ class PaymentIntegrationTest {
 
     private String statusOf(Long itemId) {
         return jdbc.queryForObject("SELECT status FROM bill_items WHERE id = ?", String.class, itemId);
+    }
+
+    private void renameResident(String firstName) {
+        jdbc.update("UPDATE users SET first_name = ? WHERE apartment_id = ?", firstName, apartmentId);
+    }
+
+    private String moveInNewResident() throws Exception {
+        jdbc.update("UPDATE users SET apartment_id = NULL WHERE apartment_id = ?", apartmentId);
+        return login(createUser(associationId, apartmentId, Role.RESIDENT));
+    }
+
+    private String payerOf(int paymentId) {
+        return jdbc.queryForObject("SELECT payer_name FROM payments WHERE id = ?", String.class, paymentId);
     }
 
     private String paymentStatusOf(int paymentId) {

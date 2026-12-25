@@ -8,6 +8,8 @@ import com.qvorum.server.service.BillService;
 import java.nio.charset.StandardCharsets;
 import java.time.YearMonth;
 import java.util.List;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,6 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class BillController {
 
     private static final MediaType CSV = new MediaType("text", "csv", StandardCharsets.UTF_8);
+
+    private static final String CSV_FILE =
+            ContentDisposition.attachment().filename("qvorum-payments.csv").build().toString();
 
     private final BillService billService;
 
@@ -51,6 +56,7 @@ public class BillController {
             @AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable Long apartmentId) {
         return ResponseEntity.ok()
                 .contentType(CSV)
+                .header(HttpHeaders.CONTENT_DISPOSITION, CSV_FILE)
                 .body(billService.exportPayments(currentUser, apartmentId));
     }
 

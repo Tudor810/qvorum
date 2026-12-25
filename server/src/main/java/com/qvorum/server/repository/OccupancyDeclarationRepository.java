@@ -14,8 +14,8 @@ public interface OccupancyDeclarationRepository extends JpaRepository<OccupancyD
 
     @Query("SELECT declaration FROM OccupancyDeclaration declaration WHERE declaration.id IN "
             + "(SELECT MAX(other.id) FROM OccupancyDeclaration other "
-            + "WHERE other.apartmentId IN :apartmentIds GROUP BY other.apartmentId)")
-    List<OccupancyDeclaration> findLastDeclarationsOf(Collection<Long> apartmentIds);
+            + "WHERE other.apartmentId IN :apartmentIds AND other.validFrom <= :month GROUP BY other.apartmentId)")
+    List<OccupancyDeclaration> findDeclarationsValidIn(LocalDate month, Collection<Long> apartmentIds);
 
     @Query(value = "SELECT EXISTS (SELECT 1 FROM maintenance_bills WHERE association_id = :associationId "
             + "AND status = 'PUBLISHED' AND month >= :month)", nativeQuery = true)

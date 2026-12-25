@@ -18,14 +18,14 @@ public record ReceiptDto(
         PaymentMethod method,
         Instant paidAt) {
 
-    public static ReceiptDto from(Payment payment, String payerName) {
+    public static ReceiptDto from(Payment payment) {
         Apartment apartment = payment.getBillItem().getApartment();
         return new ReceiptDto(
                 payment.getReceiptNumber(),
                 apartment.getAssociation().getName(),
                 apartment.getAssociation().getFiscalCode(),
                 apartment.getNumber(),
-                payerName,
+                payment.getPayerName(),
                 YearMonth.from(payment.getBillItem().getBill().getMonth()),
                 payment.getAmount(),
                 payment.getMethod(),

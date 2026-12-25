@@ -82,7 +82,7 @@ class ChangePasswordIntegrationTest {
         for (String tooLong : new String[] {"a1" + "x".repeat(71), "a1" + "\u0103".repeat(36)}) {
             changePassword(token, TEMPORARY_PASSWORD, tooLong)
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.message").value("Use at most 72 characters."));
+                    .andExpect(jsonPath("$.message").value("The password is too long."));
         }
         changePassword(token, TEMPORARY_PASSWORD, "a1" + "x".repeat(70)).andExpect(status().isNoContent());
     }

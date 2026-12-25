@@ -18,7 +18,7 @@ public final class PasswordRules {
                     "Use at least 8 characters, with a letter and a digit.");
         }
         if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Use at most 72 characters.");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "The password is too long.");
         }
     }
 }

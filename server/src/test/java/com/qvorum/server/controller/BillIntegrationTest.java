@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -162,7 +163,7 @@ class BillIntegrationTest {
                 .andExpect(jsonPath("$.associationName").value("Test association"))
                 .andExpect(jsonPath("$.fiscalCode").isNotEmpty())
                 .andExpect(jsonPath("$.apartmentNumber").value("1"))
-                .andExpect(jsonPath("$.payerName").value("Test User"))
+                .andExpect(jsonPath("$.payerName").value("Paying Tenant"))
                 .andExpect(jsonPath("$.month").value("2026-09"))
                 .andExpect(jsonPath("$.amount").value(20000))
                 .andExpect(jsonPath("$.method").value("CASH"))
@@ -180,12 +181,17 @@ class BillIntegrationTest {
     }
 
     @Test
-    void receiptOfAnApartmentWithoutAnAccountNamesTheApartment() throws Exception {
-        Long item = createItem(createBill("2026-08-01", "PUBLISHED"), emptyApartmentId, 0, 0, 100, "PAID");
-        Long payment = createPayment(item, "CASH", "SUCCEEDED", "R-" + UUID.randomUUID().toString().substring(0, 8));
+    void receiptKeepsThePayerWhenTheTenantChanges() throws Exception {
+        Long payment = createPayment("CASH", "SUCCEEDED", "R-" + UUID.randomUUID().toString().substring(0, 8));
+        jdbc.update("UPDATE users SET first_name = 'New', last_name = 'Tenant' WHERE apartment_id = ?", apartmentId);
 
-        view(receipt(payment), administrator, associationId)
-                .andExpect(jsonPath("$.payerName").value("Apartment 9"));
+        view(receipt(payment), resident, null).andExpect(jsonPath("$.payerName").value("Paying Tenant"));
+    }
+
+    @Test
+    void demoPaymentsGotThePayerShownBeforeTheMigration() {
+        assertThat(jdbc.queryForList("SELECT payer_name FROM payments WHERE receipt_number IN ('DEMO-1', 'DEMO-4') "
+                + "ORDER BY receipt_number", String.class)).containsExactly("Ana Popescu", "Apartment 4");
     }
 
     @Test
@@ -198,9 +204,10 @@ class BillIntegrationTest {
                         .header("Authorization", "Bearer " + resident))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("text/csv;charset=UTF-8"))
-                .andExpect(content().string("Month,Amount (RON),Method,Status,Receipt number,Paid at\r\n"
-                        + "2026-09,200.00,CASH,SUCCEEDED," + receiptNumber + ",2026-10-18T10:15:00Z\r\n"
-                        + "2026-09,200.00,CARD,FAILED,,\r\n"));
+                .andExpect(header().string("Content-Disposition", "attachment; filename=\"qvorum-payments.csv\""))
+                .andExpect(content().string("\uFEFFMonth;Amount (RON);Method;Status;Receipt number;Paid at\r\n"
+                        + "2026-09;200.00;CASH;SUCCEEDED;" + receiptNumber + ";2026-10-18T10:15:00Z\r\n"
+                        + "2026-09;200.00;CARD;FAILED;;\r\n"));
     }
 
     @Test
@@ -338,7 +345,7 @@ class BillIntegrationTest {
 
     private Long createPayment(Long itemId, String method, String status, String receiptNumber) {
         return jdbc.queryForObject("INSERT INTO payments (bill_item_id, amount, method, status, receipt_number, "
-                        + "paid_at) VALUES (?, 20000, ?, ?, ?, ?::timestamp) RETURNING id",
+                        + "paid_at, payer_name) VALUES (?, 20000, ?, ?, ?, ?::timestamp, 'Paying Tenant') RETURNING id",
                 Long.class, itemId, method, status, receiptNumber,
                 receiptNumber == null ? null : "2026-10-18 10:15:00");
     }

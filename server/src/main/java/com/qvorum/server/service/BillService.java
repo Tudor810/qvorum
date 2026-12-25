@@ -10,7 +10,6 @@ import com.qvorum.server.model.Payment;
 import com.qvorum.server.model.PaymentStatus;
 import com.qvorum.server.repository.BillItemRepository;
 import com.qvorum.server.repository.PaymentRepository;
-import com.qvorum.server.repository.UserRepository;
 import com.qvorum.server.security.AuthenticatedUser;
 import java.math.BigDecimal;
 import java.time.YearMonth;
@@ -23,22 +22,21 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class BillService {
 
-    private static final String CSV_HEADER = "Month,Amount (RON),Method,Status,Receipt number,Paid at";
+    private static final String CSV_HEADER = "Month;Amount (RON);Method;Status;Receipt number;Paid at";
+    private static final String BYTE_ORDER_MARK = "\uFEFF";
+    private static final String CSV_SEPARATOR = ";";
     private static final String CSV_LINE_END = "\r\n";
 
     private final BillItemRepository billItemRepository;
     private final PaymentRepository paymentRepository;
-    private final UserRepository userRepository;
     private final ApartmentAccess apartmentAccess;
 
     public BillService(
             BillItemRepository billItemRepository,
             PaymentRepository paymentRepository,
-            UserRepository userRepository,
             ApartmentAccess apartmentAccess) {
         this.billItemRepository = billItemRepository;
         this.paymentRepository = paymentRepository;
-        this.userRepository = userRepository;
         this.apartmentAccess = apartmentAccess;
     }
 
@@ -68,7 +66,7 @@ public class BillService {
     }
 
     public String exportPayments(AuthenticatedUser currentUser, Long apartmentId) {
-        StringBuilder csv = new StringBuilder(CSV_HEADER).append(CSV_LINE_END);
+        StringBuilder csv = new StringBuilder(BYTE_ORDER_MARK).append(CSV_HEADER).append(CSV_LINE_END);
         for (PaymentDto payment : listPayments(currentUser, apartmentId)) {
             csv.append(toCsvLine(payment)).append(CSV_LINE_END);
         }
@@ -78,19 +76,12 @@ public class BillService {
     public ReceiptDto getReceipt(AuthenticatedUser currentUser, Long paymentId) {
         Payment payment = paymentRepository.findByIdAndStatus(paymentId, PaymentStatus.SUCCEEDED)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Receipt not found."));
-        Apartment apartment = apartmentAccess.findForBilling(
-                currentUser, payment.getBillItem().getApartment().getId());
-        return ReceiptDto.from(payment, findPayerName(apartment));
-    }
-
-    private String findPayerName(Apartment apartment) {
-        return userRepository.findByApartmentId(apartment.getId())
-                .map(user -> user.getFirstName() + " " + user.getLastName())
-                .orElse("Apartment " + apartment.getNumber());
+        apartmentAccess.findForBilling(currentUser, payment.getBillItem().getApartment().getId());
+        return ReceiptDto.from(payment);
     }
 
     private static String toCsvLine(PaymentDto payment) {
-        return String.join(",",
+        return String.join(CSV_SEPARATOR,
                 payment.month().toString(),
                 BigDecimal.valueOf(payment.amount(), 2).toPlainString(),
                 payment.method().name(),

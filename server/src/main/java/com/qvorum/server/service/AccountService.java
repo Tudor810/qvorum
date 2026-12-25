@@ -92,7 +92,7 @@ public class AccountService {
         if (request.newEmail() != null) {
             setNewEmail(user, request.newEmail());
         }
-        sendConfirmation(previousEmail, user.getPhone(), request);
+        sendConfirmation(user, previousEmail, request);
     }
 
     private void setNewPassword(User user, String currentPassword, String newPassword) {
@@ -118,7 +118,7 @@ public class AccountService {
         }
     }
 
-    private void sendConfirmation(String email, String phone, ChangeCredentialsRequest request) {
+    private void sendConfirmation(User user, String previousEmail, ChangeCredentialsRequest request) {
         StringBuilder body = new StringBuilder("Hello,\n\n");
         if (request.newEmail() != null) {
             body.append("The email of your Qvorum account was changed to ").append(request.newEmail()).append(".\n");
@@ -128,9 +128,12 @@ public class AccountService {
         }
         body.append("\nIf you did not make this change, contact your administrator.\n");
 
-        emailService.send(email, "Your Qvorum login details were changed", body.toString());
-        if (phone != null) {
-            smsService.send(phone, "Your Qvorum login details were changed. "
+        emailService.send(user.getEmail(), "Your Qvorum login details were changed", body.toString());
+        if (request.newEmail() != null) {
+            emailService.send(previousEmail, "Your Qvorum login details were changed", body.toString());
+        }
+        if (user.getPhone() != null) {
+            smsService.send(user.getPhone(), "Your Qvorum login details were changed. "
                     + "If you did not make this change, contact your administrator.");
         }
     }

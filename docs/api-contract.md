@@ -62,6 +62,7 @@ Endpoints that are not tied to one association (`/auth/*`, `/me*`, `/association
 | Date and time | ISO 8601 in UTC | `"2026-10-26T14:30:00Z"` |
 | Enumerations | uppercase strings | `"IN_PROGRESS"` |
 | Missing value | `null` (never an empty string, never omitted) | `"eventDate": null` |
+| Whole numbers | a decimal is refused, not rounded: `400 "Invalid data."` | `3`, not `2.5` |
 | Lists | a plain JSON array, newest first unless stated | `[ {...}, {...} ]` |
 
 ### 1.6 Errors
@@ -101,7 +102,7 @@ After login the clients open one WebSocket connection, used for notifications (U
 | --- | --- |
 | Endpoint | `ws://<server>/ws?token=<JWT>` (STOMP) |
 | Subscription | `/user/queue/notifications`: each message is a `Notification` |
-| Close codes | `1001` the server was stopped (UC23) · `4001` disconnected by the system administrator (UC24); the next HTTP request then returns `401 "Your session was closed by the administrator."` |
+| Close codes | `1001` the server was stopped (UC23) · `1008` the session ended (logout, a password or email change, a deleted account) · `4001` disconnected by the system administrator (UC24); the next HTTP request then returns `401 "Your session was closed by the administrator."` |
 
 ---
 
@@ -349,12 +350,17 @@ Columns: **Roles** who may call it; **Assoc.** = needs the selected association 
 
 | Action | Method and path | Roles | Request | Success | Errors |
 | --- | --- | --- | --- | --- | --- |
-| Log in | `POST /auth/login` | *public* | `{ email, password }` | `200 AuthResponse` | `400` invalid fields · `401 "Invalid email or password."` |
+| Log in | `POST /auth/login` | *public* | `{ email, password }` | `200 AuthResponse` | `400` invalid fields · `401 "Invalid email or password."` · `403 "Confirm your email address first."` |
 | Change the temporary password (first login) | `PUT /me/password` | all | `{ currentPassword, newPassword }` | `204` | `400` weak password · `401 "Current password is wrong."` |
 | Current user (app restart) | `GET /auth/me` | all | – | `200 User` | `401` |
 | Log out | `POST /auth/logout` | all | – | `204` (the WebSocket closes) | – |
 
 When `user.mustChangePassword` is `true`, the clients show the change-password form before anything else; every other endpoint answers `403 "Change your temporary password first."` until it is changed. Passwords: at least 8 characters, with a letter and a digit.
+
+Rules:
+
+- all: With a temporary password, `GET /auth/me` and `POST /auth/logout` still work. The contract allows only the password change.
+- `POST /auth/login`: With the right password but an unconfirmed email, the login is refused. → `403 "Confirm your email address first."`
 
 ### UC2 – Manage own profile
 
@@ -363,6 +369,18 @@ When `user.mustChangePassword` is `true`, the clients show the change-password f
 | View profile | `GET /me` | all | – | `200 User` | – |
 | Edit details | `PUT /me` | all | `{ firstName, lastName, phone }` | `200 User` | `400` |
 | Change email or password | `PUT /me/credentials` | all | `{ currentPassword, newEmail \| null, newPassword \| null }` | `204`; an email **and** an SMS confirm the change; other sessions end | `401` wrong current password · `409 "This email is already used."` · `502` notification failed (the change is undone) |
+
+Rules:
+
+- `PUT /me/password`, `PUT /me/credentials`: A new password has at most 72 bytes (the BCrypt limit; letters such as `ă` take 2). → `400 "The password is too long."`
+- `PUT /me/password`, `PUT /me/credentials`: The new password must differ from the current one. → `400 "The new password must be different from the current one."`
+- `PUT /me/password`: The user's other sessions end, as for `PUT /me/credentials`.
+- `PUT /me/credentials`: At least one of `newEmail` and `newPassword` is required. → `400 "Enter a new email or a new password."`
+- `PUT /me/credentials`: The new email must differ from the current one, ignoring upper and lower case. → `400 "This is already your email."`
+- `PUT /me/credentials`: An email that differs from another account's only by upper or lower case counts as used. → `409 "This email is already used."`
+- `PUT /me/credentials`: A new email is confirmed at both the old and the new address.
+- `PUT /me`: The phone is required, because login changes are also announced by SMS. An account that has none gets only the email. → `400` with `fields.phone`
+- `PUT /me`: Names have at most 100 characters; a phone has 9 to 15 digits and at most 20 characters. → `400` with `fields`
 
 ### UC3 – View notice board and confirm reading
 
@@ -381,6 +399,12 @@ When `user.mustChangePassword` is `true`, the clients show the change-password f
 | Mark one as read | `PUT /notifications/{id}/read` | all | – | `204` | `404` |
 | Mark all as read | `PUT /notifications/read-all` | all | – | `204` | – |
 
+Rules:
+
+- `PUT /notifications/{id}/read`: An unknown notification and another user's get the same answer. → `404 "Notification not found."`
+- WebSocket `/ws`: The connection closes when its session ends (logout, or a password or email change from another session). → close code `1008`
+- WebSocket `/ws`: Clients can only subscribe to `/user/queue/notifications`; sending messages or any other subscription is refused. → STOMP `ERROR`
+
 ### UC5 – Submit meter readings
 
 | Action | Method and path | Roles | Request | Success | Errors |
@@ -388,6 +412,15 @@ When `user.mustChangePassword` is `true`, the clients show the change-password f
 | Meters of the apartment | `GET /apartments/{id}/meters` | RESIDENT (own) · ADMINISTRATOR · Assoc. | – | `200 Meter[]` | `403` another apartment · `404` |
 | Submit a reading | `POST /meters/{id}/readings` (multipart) | RESIDENT (own) | `value` (number), `photo` (file) | `201 MeterReading` | `400 "The reading cannot be lower than the previous one."` · `409 "The reading period is closed."` · `413` |
 | Reading history | `GET /meters/{id}/readings` | RESIDENT (own) · ADMINISTRATOR · Assoc. | – | `200 MeterReading[]` | `404` |
+| Open a photo | `GET /photos/{folder}/{file}?expires=&signature=` (the `photoUrl` of a reading or an issue) | *public*, with a valid signature | – | `200` image | `403 "This photo link is not valid."` · `404` |
+
+Rules:
+
+- `/apartments/{id}/...`: Residents get `403` for any apartment that is not theirs, even if it does not exist; administrators get `404` for one outside the selected association. → `403 "You can only access your own apartment."` · `404 "Apartment not found."`
+- `photoUrl`, new `GET /photos/{folder}/{file}?expires=&signature=`: `photoUrl` is a path on the server, signed and valid for one hour. It opens without the `Authorization` header, because `<img>` cannot send it. Whoever has the link can see the photo until it expires. → `403 "This photo link is not valid."`
+- `POST /meters/{id}/readings`: A second reading in the same month replaces the first one and its photo. → `201`
+- `POST /meters/{id}/readings`: The month and the reading period follow Romanian time. The value has at most 9 digits before the point and 3 after it. → `400` with `fields`
+- `/meters/{id}/readings`: A meter the caller may not see gets the same answer as one that does not exist. → `404 "Meter not found."`
 
 ### UC6 – Declare number of occupants
 
@@ -395,6 +428,12 @@ When `user.mustChangePassword` is `true`, the clients show the change-password f
 | --- | --- | --- | --- | --- | --- |
 | Current declaration | `GET /apartments/{id}/occupancy` | RESIDENT (own) · ADMINISTRATOR · Assoc. | – | `200 OccupancyDeclaration` | `403` · `404` |
 | Declare | `PUT /apartments/{id}/occupancy` | RESIDENT (own) | `{ occupants, validFrom }` (`validFrom` = first day of a month) | `200 OccupancyDeclaration` | `400 "The number of occupants cannot be negative."` · `409 "This month is already billed."` |
+
+Rules:
+
+- `GET /apartments/{id}/occupancy`: Returns the last declaration sent, even if it starts in a later month. Without any declaration: → `404 "The number of occupants was not declared yet."`
+- `PUT /apartments/{id}/occupancy`: Every declaration is kept, so older months are still split with the old number. A month is billed when its bill, or a later one, is published; a draft does not count.
+- `PUT /apartments/{id}/occupancy`: `validFrom` must be the first day of a month. → `400 "Choose the first day of a month."`
 
 ### UC7 – View maintenance bill, payment history and receipts
 
@@ -406,6 +445,12 @@ When `user.mustChangePassword` is `true`, the clients show the change-password f
 | Receipt | `GET /payments/{id}/receipt` | same | – | `200 Receipt` | `404` (payment not succeeded) |
 | Export history | `GET /apartments/{id}/payments/export` | same | – | `200 text/csv` | – |
 
+Rules:
+
+- `GET /payments/{id}/receipt`: The payer's name is saved with the payment, so a receipt does not change when the tenant changes.
+- `/apartments/{id}/bills`, `/apartments/{id}/payments`, `/payments/{id}/receipt`: A president sees every apartment of the building, also when they are a resident. Draft bills are hidden from everyone here.
+- `GET /apartments/{id}/payments/export`: `;` as separator, UTF-8 with BOM, file name `qvorum-payments.csv`. Columns: `Month;Amount (RON);Method;Status;Receipt number;Paid at`; amounts in RON with two decimals. Errors are still JSON.
+
 ### UC8 – Pay maintenance online («extend» UC7)
 
 | Action | Method and path | Roles | Request | Success | Errors |
@@ -413,6 +458,14 @@ When `user.mustChangePassword` is `true`, the clients show the change-password f
 | Start the payment | `POST /payments/online` | RESIDENT (own) | `{ billItemId }` (pays the whole amount) | `201 { paymentId, clientSecret, amount }` | `409 "This bill is already paid."` · `502` Stripe unavailable |
 | Confirm the card | *Stripe SDK in the app:* `confirmPayment(clientSecret)` | – | card details go **directly to Stripe**, never to the Qvorum server | `succeeded` / `requires_action` (3-D Secure) | card declined |
 | Confirm the payment | `POST /payments/{id}/confirm` | RESIDENT (own) | – | `200 Payment` (the server asks Stripe for the real status; on success the bill item becomes `PAID` and the receipt is issued) | `404` · `502` |
+
+Rules:
+
+- `POST /payments/online`: Only the newest unpaid bill can be paid, because it includes the older ones as arrears; paying it marks them as paid too. → `409 "This bill is included in a newer one."`
+- `POST /payments/online`: A payment already started for the bill is continued, not duplicated. If the card was charged meanwhile, the bill becomes paid. → `201` with the same payment · `409 "This bill is already paid."`
+- `POST /payments/online`: A bill of another apartment, a draft and an unknown one get the same answer. → `403 "You can only pay the bills of your apartment."`
+- `POST /payments/{id}/confirm`: Can be repeated safely. A declined card ends the payment as `FAILED`; trying again starts a new one. → `404 "Payment not found."`
+- `/payments/...`: Without `STRIPE_SECRET_KEY` the server still starts, and online payments are refused. The web app needs the publishable key of the same Stripe account. → `502 "Online payments are not available right now. Please try again later."`
 
 ### UC9 – Take part in votes
 
@@ -422,6 +475,13 @@ When `user.mustChangePassword` is `true`, the clients show the change-password f
 | Vote | `POST /votes/{id}/ballots` | RESIDENT | `{ optionId }` (one ballot per apartment) | `201 Vote` | `409 "Your apartment has already voted."` · `409 "The vote is closed."` · `400` unknown option |
 | Results | `GET /votes/{id}/results` | all · Assoc. | – | `200 VoteResults` | `404` |
 
+Rules:
+
+- `GET /votes`, `POST /votes/{id}/ballots`: After its deadline a vote accepts no more ballots, but stays `ACTIVE` until the administrator closes it. → `409 "The vote is closed."`
+- `POST /votes/{id}/ballots`: An option of another vote, or one that does not exist, is refused. → `400 "This option does not exist."`
+- `GET /votes/{id}/results`: Everyone in the building can read the results at any time; hiding them until the resident votes is done only by the web page. Percentages have one decimal, but the threshold is compared with the exact turnout.
+- `/votes/{id}/...`: An unknown vote and one from another building get the same answer. → `404 "Vote not found."`
+
 ### UC10 – Report an issue and track its status
 
 | Action | Method and path | Roles | Request | Success | Errors |
@@ -430,6 +490,12 @@ When `user.mustChangePassword` is `true`, the clients show the change-password f
 | My issues | `GET /issues` | RESIDENT (own apartment) | – | `200 IssueReport[]` | – |
 | Issue details | `GET /issues/{id}` | RESIDENT (own) · ADMINISTRATOR · PRESIDENT · Assoc. | – | `200 IssueReport` | `403` · `404` |
 | Status change | WebSocket notification `ISSUE_UPDATE` with `referenceId` = issue id | – | – | – | – |
+
+Rules:
+
+- `POST /issues`: The administrator is notified with type `ISSUE_UPDATE`, because there is no type for a new report.
+- `GET /issues/{id}`: Residents get `403` for a neighbour's issue; an unknown one and one from another building get `404`. → `404 "Issue not found."`
+- `POST /issues`, `GET /issues`: A resident account without an apartment is refused. → `403 "Your account is not linked to an apartment."`
 
 ### UC11 – Register administrator account and add associations
 
@@ -441,6 +507,17 @@ When `user.mustChangePassword` is `true`, the clients show the change-password f
 | Add another association | `POST /associations` | ADMINISTRATOR | same fields as `association` above | `201 Association` | `400` · `409` fiscal code |
 | Edit an association and its settings | `PUT /associations/{id}` | ADMINISTRATOR (own) | same fields, `staircases` as `{ id \| null, name }[]` | `200 Association` | `400 "The penalty cannot exceed 0.2% per day."` · `403` · `409` staircase still has apartments |
 
+Rules:
+
+- `POST /auth/register`: The email link is `<WEB_URL>/verify-email?token=...`; `WEB_URL` is a server setting, by default `http://localhost:5173`. The page sends the token to `POST /auth/verify-email`. The link works once, for 24 hours.
+- `POST /auth/register`, `POST /associations`, `PUT /associations/{id}`, `PUT /me/credentials`: An unconfirmed registration blocks nobody: when its email or fiscal code is needed, it is deleted together with its association. Registering again therefore sends a new link.
+- `POST /auth/register`: If the email cannot be sent, nothing is saved. The password rules are those of `PUT /me/password`; the phone is required. → `502` · `400`
+- `/auth/register`, `/associations`: The fiscal code has 2 to 10 digits, with or without `RO`; both forms count as the same code. The IBAN must be Romanian, with correct check digits. Spaces are removed and letters become uppercase. → `400` with `fields`
+- `/auth/register`, `/associations`: The reading period stays inside one month. → `400 "The reading period cannot end before it starts."`
+- `/auth/register`, `/associations`: At least one staircase; names have at most 20 characters and differ, ignoring upper and lower case. → `400 "Each staircase needs a different name."`
+- `PUT /associations/{id}`: Staircases missing from the list are removed, unless they have apartments. An `id` must belong to the association and appear once. → `409 "Staircase A still has apartments."` · `400 "This staircase does not belong to the association."`
+- `PUT /associations/{id}`: An association of another administrator and an unknown one get the same answer. → `403 "You are not allowed to do this."`
+
 ### UC12 – Manage apartments and meters
 
 | Action | Method and path | Roles | Request | Success | Errors |
@@ -448,7 +525,18 @@ When `user.mustChangePassword` is `true`, the clients show the change-password f
 | List apartments | `GET /apartments` | ADMINISTRATOR · PRESIDENT · Assoc. | – | `200 Apartment[]` | – |
 | Add an apartment | `POST /apartments` | ADMINISTRATOR · Assoc. | `{ staircaseId, number, floor, area, share, meters: { type, serialNumber }[] }` | `201 Apartment` | `400` · `409 "Apartment 12 already exists."` · `409` duplicate meter serial |
 | Edit an apartment | `PUT /apartments/{id}` | ADMINISTRATOR · Assoc. | same, meters as `{ id \| null, type, serialNumber }[]` (missing meters are removed) | `200 Apartment` | `400` · `404` · `409` |
-| Delete an apartment | `DELETE /apartments/{id}` | ADMINISTRATOR · Assoc. | – | `204` | `409 "The apartment has payments, bills or an account."` |
+| Delete an apartment | `DELETE /apartments/{id}` | ADMINISTRATOR · Assoc. | – | `204` | `409 "The apartment has payments, bills or an account."` · `409 "The apartment has votes."` |
+
+Rules:
+
+- `GET /apartments`: Ordered by staircase, then by number, so 2 comes before 10. `occupants` is the last declaration sent that applies in the current month; without any it is 0. The bill of a month (UC16) uses the same rule for that month.
+- `POST /apartments`, `PUT /apartments/{id}`: The number is unique in the association and the serial number in the whole application, both ignoring upper and lower case. → `409 "Meter M3-1-CW already exists."`
+- `POST /apartments`, `PUT /apartments/{id}`: The staircase must belong to the selected association. → `400 "Choose a staircase of this association."`
+- `POST /apartments`, `PUT /apartments/{id}`: The share is between 0 and 1, with at most 4 decimals. The sum over the building is not checked, because apartments are added one at a time. → `400` with `fields`
+- `PUT /apartments/{id}`: A removed meter that has readings disappears from every list and accepts no more readings, but its readings are kept for bills and statistics. Adding the same serial number and type to the same apartment brings it back; anywhere else the serial number counts as used.
+- `PUT /apartments/{id}`: The type of a meter with readings cannot change; its serial number can. → `409 "The type of a meter with readings cannot be changed."`
+- `POST /apartments`, `PUT /apartments/{id}`: A meter `id` must belong to the edited apartment and appear once. A new apartment's meters have no `id`. → `400 "This meter does not belong to the apartment."`
+- `DELETE /apartments/{id}`: Deletes the apartment's readings, declarations, issues and photos too. A draft bill also blocks the deletion, and so does a ballot, because deleting it could change a vote's result. → `409 "The apartment has votes."`
 
 ### UC13 – Manage user accounts
 
@@ -460,16 +548,35 @@ When `user.mustChangePassword` is `true`, the clients show the change-password f
 | Change email / reset password | `PUT /users/{id}/credentials` | ADMINISTRATOR · Assoc. | `{ newEmail \| null, resetPassword: boolean }` | `204`; email **and** SMS sent to the user; a reset sends a new temporary password; the user's sessions end | `409` email used · `502` notification failed (change undone) |
 | Delete an account | `DELETE /users/{id}` | ADMINISTRATOR · Assoc. | – | `204` | `404` |
 
+Rules:
+
+- `POST /users`, `PUT /users/{id}`: A president with an apartment also has the role `RESIDENT`, on the same account; without one, only `PRESIDENT`. Editing the apartment adds or removes `RESIDENT`.
+- `POST /users`, `PUT /users/{id}`: A resident needs an apartment, and it must belong to the selected association. → `400 "Choose an apartment."` · `400 "Choose an apartment of this association."`
+- `POST /users`: Only `RESIDENT` and `PRESIDENT` can be created. The role cannot change later: delete the account and create a new one. → `400 "Choose the role resident or president."`
+- `POST /users`, `PUT /users/{id}`: The phone is required, as in `PUT /me`. → `400` with `fields`
+- `PUT /users/{id}/credentials`: A new email is announced at both the old and the new address. A temporary password goes only to the account's current (new) address, never by SMS.
+- `PUT /users/{id}/credentials`: At least one change is required, and the new email must differ from the current one, ignoring upper and lower case. → `400 "Enter a new email or reset the password."` · `400 "The account already has this email."`
+- `DELETE /users/{id}`: The user's sessions end; their notifications and read confirmations are deleted. Readings, bills, payments, issues and votes stay, because they belong to the apartment.
+- `GET /users`: The president comes first, then the residents in the order of their apartments.
+- `/users/{id}`: An unknown account, one from another association and an administrator's own account get the same answer. → `404 "Account not found."`
+
 ### UC14 – Manage announcements
 
 | Action | Method and path | Roles | Request | Success | Errors |
 | --- | --- | --- | --- | --- | --- |
 | Publish | `POST /announcements` | ADMINISTRATOR · Assoc. | `{ title, content, type, eventDate \| null }` | `201 Announcement`; residents receive `NEW_ANNOUNCEMENT` | `400` |
-| Edit | `PUT /announcements/{id}` | ADMINISTRATOR · Assoc. | same | `200 Announcement` | `400` · `404` |
+| Edit | `PUT /announcements/{id}` | ADMINISTRATOR · Assoc. | same, and `askToConfirmAgain: boolean` | `200 Announcement` | `400` · `404` |
 | Delete | `DELETE /announcements/{id}` | ADMINISTRATOR · Assoc. | – | `204` | `404` |
 | Read confirmations | `GET /announcements/{id}/reads` | ADMINISTRATOR · PRESIDENT · Assoc. | – | `200 AnnouncementReads` | `404` |
 
 The list and details are the UC3 endpoints.
+
+Rules:
+
+- `POST /announcements`, `PUT /announcements/{id}`: Residents get `NEW_ANNOUNCEMENT` when an announcement is published, and again after an edit with `askToConfirmAgain: true`; then the title starts with `Updated: `. The message has at most 200 characters of the content.
+- `DELETE /announcements/{id}`: Notifications already sent stay in the list; opening one gives the usual `404`.
+- `POST /announcements`, `PUT /announcements/{id}`: The title has at most 150 characters. → `400` with `fields`
+- `PUT /announcements/{id}`: `askToConfirmAgain` is required. `true` deletes the read confirmations and notifies the residents again; `false` (a typo) keeps the confirmations and sends nothing. → `400` with `fields.askToConfirmAgain`
 
 ### UC15 – Create votes and view results
 
@@ -570,10 +677,10 @@ These are commands typed in the server's terminal, not HTTP endpoints. Their onl
 | Area | Count |
 | --- | --- |
 | Authentication and profile (UC1, UC2, UC11) | 12 |
-| Apartments, meters, occupancy, accounts (UC5, UC6, UC12, UC13) | 14 |
+| Apartments, meters, occupancy, accounts (UC5, UC6, UC12, UC13) | 15 |
 | Announcements and notifications (UC3, UC4, UC14) | 10 |
 | Votes and approvals (UC9, UC15, UC22) | 7 |
 | Bills, invoices and payments (UC7, UC8, UC16, UC19) | 17 |
 | Issues and service companies (UC10, UC17) | 9 |
 | Calendar, statistics, exports (UC18, UC20, UC21) | 10 |
-| **Total** | **79 HTTP endpoints**, 1 WebSocket, 6 console commands |
+| **Total** | **80 HTTP endpoints**, 1 WebSocket, 6 console commands |

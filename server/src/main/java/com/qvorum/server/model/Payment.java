@@ -40,17 +40,24 @@ public class Payment {
 
     private LocalDateTime paidAt;
 
+    private String payerName;
+
     protected Payment() {
     }
 
-    public static Payment byCard(BillItem billItem, String stripePaymentId) {
+    public static Payment byCard(BillItem billItem, String stripePaymentId, String payerName) {
         Payment payment = new Payment();
         payment.billItem = billItem;
         payment.amount = billItem.getTotal();
         payment.method = PaymentMethod.CARD;
         payment.status = PaymentStatus.PENDING;
         payment.stripePaymentId = stripePaymentId;
+        payment.payerName = payerName;
         return payment;
+    }
+
+    public void changePayer(String newPayerName) {
+        this.payerName = newPayerName;
     }
 
     public boolean isWaitingForCard() {
@@ -75,4 +82,5 @@ public class Payment {
     public String getStripePaymentId() { return stripePaymentId; }
     public String getReceiptNumber() { return receiptNumber; }
     public LocalDateTime getPaidAt() { return paidAt; }
+    public String getPayerName() { return payerName; }
 }

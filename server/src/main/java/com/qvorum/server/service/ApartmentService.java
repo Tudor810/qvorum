@@ -12,6 +12,7 @@ import com.qvorum.server.model.OccupancyDeclaration;
 import com.qvorum.server.model.Staircase;
 import com.qvorum.server.repository.ApartmentRepository;
 import com.qvorum.server.repository.AssociationRepository;
+import com.qvorum.server.repository.BallotRepository;
 import com.qvorum.server.repository.BillItemRepository;
 import com.qvorum.server.repository.MeterReadingRepository;
 import com.qvorum.server.repository.MeterRepository;
@@ -19,6 +20,7 @@ import com.qvorum.server.repository.OccupancyDeclarationRepository;
 import com.qvorum.server.repository.StaircaseRepository;
 import com.qvorum.server.repository.UserRepository;
 import com.qvorum.server.security.AuthenticatedUser;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +45,7 @@ public class ApartmentService {
     private final OccupancyDeclarationRepository declarationRepository;
     private final UserRepository userRepository;
     private final BillItemRepository billItemRepository;
+    private final BallotRepository ballotRepository;
     private final ApartmentMeters apartmentMeters;
     private final CurrentAssociation currentAssociation;
     private final FileStorageService fileStorage;
@@ -59,6 +62,7 @@ public class ApartmentService {
             OccupancyDeclarationRepository declarationRepository,
             UserRepository userRepository,
             BillItemRepository billItemRepository,
+            BallotRepository ballotRepository,
             ApartmentMeters apartmentMeters,
             CurrentAssociation currentAssociation,
             FileStorageService fileStorage,
@@ -73,6 +77,7 @@ public class ApartmentService {
         this.declarationRepository = declarationRepository;
         this.userRepository = userRepository;
         this.billItemRepository = billItemRepository;
+        this.ballotRepository = ballotRepository;
         this.apartmentMeters = apartmentMeters;
         this.currentAssociation = currentAssociation;
         this.fileStorage = fileStorage;
@@ -122,6 +127,9 @@ public class ApartmentService {
                 throw new ApiException(
                         HttpStatus.CONFLICT, "The apartment has payments, bills or an account.");
             }
+            if (ballotRepository.existsByApartmentId(id)) {
+                throw new ApiException(HttpStatus.CONFLICT, "The apartment has votes.");
+            }
             List<String> photoPaths = apartmentRepository.findPhotoPathsOf(id);
             apartmentRepository.delete(apartment);
             return photoPaths;
@@ -155,7 +163,9 @@ public class ApartmentService {
     private List<ApartmentDto> toDtos(List<Apartment> apartments) {
         List<Long> apartmentIds = apartments.stream().map(Apartment::getId).toList();
         Map<Long, List<MeterDto>> meters = findMeters(apartmentIds);
-        Map<Long, Integer> occupants = declarationRepository.findLastDeclarationsOf(apartmentIds).stream()
+        LocalDate thisMonth = LocalDate.now(MeterService.BUILDING_TIME).withDayOfMonth(1);
+        Map<Long, Integer> occupants = declarationRepository
+                .findDeclarationsValidIn(thisMonth, apartmentIds).stream()
                 .collect(Collectors.toMap(
                         OccupancyDeclaration::getApartmentId, OccupancyDeclaration::getOccupants));
         Map<Long, String> residentNames = userRepository.findByApartmentIdIn(apartmentIds).stream()

@@ -27,7 +27,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class MeterService {
 
-    private static final ZoneId BUILDING_TIME = ZoneId.of("Europe/Bucharest");
+    static final ZoneId BUILDING_TIME = ZoneId.of("Europe/Bucharest");
     private static final String PHOTO_FOLDER = "meter-readings";
 
     private final MeterRepository meterRepository;

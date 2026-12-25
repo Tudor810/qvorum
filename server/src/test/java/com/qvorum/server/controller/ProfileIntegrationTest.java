@@ -21,6 +21,7 @@ import com.qvorum.server.integration.SmsService;
 import com.qvorum.server.model.Role;
 import com.qvorum.server.model.User;
 import com.qvorum.server.repository.UserRepository;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -121,17 +122,25 @@ class ProfileIntegrationTest {
     }
 
     @Test
-    void phoneCanBeRemoved() throws Exception {
+    void phoneCannotBeRemoved() throws Exception {
         updateDetails(VALID_DETAILS).andExpect(status().isOk());
 
-        updateDetails("{\"firstName\":\"Ana\",\"lastName\":\"Pop\",\"phone\":null}").andExpect(status().isOk());
+        updateDetails("{\"firstName\":\"Ana\",\"lastName\":\"Pop\",\"phone\":null}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.phone").value("Enter your phone number."));
 
-        getProfile(token).andExpect(jsonPath("$.phone").isEmpty());
+        getProfile(token).andExpect(jsonPath("$.phone").value(PHONE));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"admin@qvorum.test", "resident@qvorum.test", "president@qvorum.test"})
+    void testAccountsHaveAPhone(String testEmail) throws Exception {
+        getProfile(loginAndGetToken(testEmail, "Test1234!")).andExpect(jsonPath("$.phone").isNotEmpty());
     }
 
     @Test
     void editingDetailsCannotChangeOtherFieldsOrOtherUsers() throws Exception {
-        updateDetails("{\"id\":1,\"firstName\":\"Ana\",\"lastName\":\"Pop\",\"phone\":null,"
+        updateDetails("{\"id\":1,\"firstName\":\"Ana\",\"lastName\":\"Pop\",\"phone\":\"" + PHONE + "\","
                 + "\"email\":\"" + newEmail + "\",\"roles\":[\"ADMINISTRATOR\"]}").andExpect(status().isOk());
 
         getProfile(token)
@@ -167,14 +176,16 @@ class ProfileIntegrationTest {
     }
 
     @Test
-    void emailAndPasswordChangeTogetherAndTheOldEmailIsNotified() throws Exception {
+    void emailAndPasswordChangeTogetherAndBothEmailsAreNotified() throws Exception {
         updateDetails(VALID_DETAILS).andExpect(status().isOk());
         String otherSession = loginAndGetToken(email, PASSWORD);
 
         changeCredentials(PASSWORD, newEmail, NEW_PASSWORD).andExpect(status().isNoContent());
 
-        verify(emailService).send(eq(email), anyString(), argThat(body ->
-                body.contains(newEmail) && !body.contains(PASSWORD) && !body.contains(NEW_PASSWORD)));
+        for (String address : List.of(email, newEmail)) {
+            verify(emailService).send(eq(address), anyString(), argThat(body ->
+                    body.contains(newEmail) && !body.contains(PASSWORD) && !body.contains(NEW_PASSWORD)));
+        }
         verify(smsService).send(eq(PHONE), argThat(text -> !text.contains(NEW_PASSWORD)));
         login(email, PASSWORD).andExpect(status().isUnauthorized());
         login(newEmail, NEW_PASSWORD).andExpect(status().isOk());

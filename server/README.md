@@ -274,7 +274,10 @@ The database is **PostgreSQL**. Its tables are created by **Flyway** from the SQ
 - `V8__seed_demo_votes.sql` adds two open votes and a finished one to the demo association. The open ones end 30 days after the migration runs;
 - `V9__seed_demo_bills.sql` adds the bills of the last four months to the demo association. The oldest is paid; the others are unpaid and carried over as arrears;
 - `V10__keep_history_of_removed_meters.sql` adds `meters.removed_at`, set when a meter with readings is removed;
-- `V11__ignore_case_in_unique_values.sql` makes emails, apartment numbers and meter serial numbers unique ignoring upper and lower case, and fiscal codes unique with or without `RO`. If a database already has such duplicates, the server does not start until they are corrected.
+- `V11__ignore_case_in_unique_values.sql` makes emails, apartment numbers and meter serial numbers unique ignoring upper and lower case, and fiscal codes unique with or without `RO`. If a database already has such duplicates, the server does not start until they are corrected;
+- `V12__save_payer_name_on_payments.sql` adds `payments.payer_name`; earlier payments get the name their receipt showed until then;
+- `V13__add_phones_to_test_users.sql` gives the test accounts a phone;
+- `V14__keep_results_of_closed_votes.sql` adds `votes.eligible_apartments`, the number of apartments when a vote closes, and allows one approval request per vote.
 
 Every table exists from V4 on, but an entity class is written only when a feature first uses that table (Hibernate validates only the tables that have an entity).
 
@@ -385,7 +388,7 @@ Already in place (phase 0):
 - **Profile:** `GET /me` and `PUT /me` show and edit the user's own details. `PUT /me/credentials` changes the email and/or the password. The confirmation is sent inside the database transaction, so if it fails, the change is undone and the client gets a 502; the other sessions end only after the change is saved. The email goes to the previous address, so the owner finds out about a change they did not make. The SMS is skipped when the user has no phone. SMTP calls stop after 5 seconds without an answer.
 - **Notifications (UC4):** a feature calls `NotificationService.send(userId, type, title, message, referenceId)`. The notification is saved, and only after the transaction succeeds does `LiveNotificationSender` push it to the user's open apps. `/ws` takes the token from the address, because browsers cannot add headers to a WebSocket; clients can only listen (`ListenOnlyInterceptor`). `LiveConnections` closes the connections of a session that ends. Times are stored in UTC. Heartbeats every 10 seconds detect a lost connection.
 - **Current association:** `CurrentAssociation.getId(currentUser)` gives the association a request is about: for administrators the one in `X-Association-Id`, after checking that they manage it; for everyone else their own, ignoring the header. Every service that reads or changes an association's data starts with it.
-- **Announcements (UC14):** `AnnouncementService` publishes, edits and deletes announcements and notifies the residents when one is published or changed. A change also deletes the read confirmations.
+- **Announcements (UC14):** `AnnouncementService` publishes, edits and deletes announcements and notifies the residents when one is published. An edit notifies them again and deletes the read confirmations only with `askToConfirmAgain: true`.
 - **Notice board (UC3):** residents filter announcements by type and confirm reading them. The database keeps one confirmation per resident, so a repeated one is ignored and the first date stays.
 - **Apartment access:** `ApartmentAccess.find(currentUser, apartmentId)` returns the apartment only if the caller may see it: residents their own, administrators those of the selected association. Every service with an apartment id in its address starts with it.
 - **Apartments and meters (UC12):** `ApartmentService` lists, adds, edits and deletes apartments; `ApartmentMeters` makes the installed meters match the list in the request. A removed meter that has readings is only marked with `removed_at`, so queries for installed meters must ask for `RemovedAtIsNull`.
@@ -394,6 +397,7 @@ Already in place (phase 0):
 - **Photo links:** `PhotoLinks.create(path)` makes the `photoUrl` the apps receive. The link is signed with `jwt.secret` and expires after an hour; `PhotoController` refuses it if any part was changed.
 - **Issue reports (UC10):** `IssueService.report` saves the report with its first history entry and notifies the administrator, all in one transaction. The list shows only the resident's own apartment; the details are also open to the administrator and the president of the building.
 - **Votes (UC9):** `VoteService.cast` saves the apartment's ballot with `ON CONFLICT DO NOTHING`: the database accepts only the first one, so two phones voting at the same moment cannot both count.
+- **Managing votes (UC15):** `VoteService.create` saves the vote and notifies the residents; `close` fixes the number of eligible apartments and creates the `ApprovalRequest` the president decides on in UC22. Closing locks the vote's row and voting shares that lock, so a ballot is either counted before the closing or refused.
 - **Bills and receipts (UC7):** `BillService` only reads: published bills, payments, receipts and the CSV export. Amounts are `long` in bani; only the CSV shows RON. `ApartmentAccess.findForBilling` also lets the president see the whole building.
 - **Online payments (UC8):** `PaymentService` works with the `PaymentGateway` interface; `StripePaymentGateway` implements it with three calls to Stripe. The card details go from the page straight to Stripe. After the card step the server asks Stripe for the result and never trusts the page. The apartment's row is locked meanwhile, so two tabs cannot start two payments. `PaymentSettlement` checks the payments still waiting every 5 minutes (`qvorum.payments.check-interval`), in case the page was closed after the card was charged.
   - Keys: `STRIPE_SECRET_KEY=sk_test_...` in `server/.env` and `VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...` in `web/.env`, both from the same Stripe account in test mode. Never commit them and never use `sk_live_` keys.
@@ -408,5 +412,5 @@ Next steps:
 
 - **Server state (UC23):** console commands to stop and resume accepting client requests (e.g. answer 503 while stopped).
 - **Request history export (UC25):** a console command that prints the history for a period and saves it to CSV.
-- **Domain features:** invoices and maintenance lists, cash payments, issue management, creating votes, deadline calendar, statistics, following the ERD.
+- **Domain features:** invoices and maintenance lists, cash payments, issue management, approvals, deadline calendar, statistics, following the ERD.
 - **Tests:** service tests with fake repositories for each new feature.

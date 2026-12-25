@@ -22,6 +22,7 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -130,6 +131,21 @@ class ApartmentIntegrationTest {
                 .andExpect(jsonPath("$[1].meters.length()").value(0))
                 .andExpect(jsonPath("$[1].occupants").value(0))
                 .andExpect(jsonPath("$[1].residentName").isEmpty());
+    }
+
+    @Test
+    void occupantsAreTheLastDeclarationSentThatAppliesThisMonth() throws Exception {
+        LocalDate thisMonth = LocalDate.now(ZoneId.of("Europe/Bucharest")).withDayOfMonth(1);
+        Long id = addAndGetId("1");
+        declareOccupants(id, 5, thisMonth.plusMonths(1));
+        list().andExpect(jsonPath("$[0].occupants").value(0));
+
+        declareOccupants(id, 2, thisMonth);
+        list().andExpect(jsonPath("$[0].occupants").value(2));
+
+        declareOccupants(id, 4, thisMonth.minusMonths(1));
+        declareOccupants(id, 6, thisMonth.plusMonths(2));
+        list().andExpect(jsonPath("$[0].occupants").value(4));
     }
 
     @Test
@@ -363,6 +379,20 @@ class ApartmentIntegrationTest {
     }
 
     @Test
+    void apartmentThatVotedIsNotDeleted() throws Exception {
+        Long id = addAndGetId("1");
+        Long voteId = jdbc.queryForObject("INSERT INTO votes (association_id, title, deadline, validation_threshold, "
+                + "status) VALUES (?, 'Test', NOW(), 50, 'APPROVED') RETURNING id", Long.class, associationId);
+        Long optionId = jdbc.queryForObject(
+                "INSERT INTO vote_options (vote_id, text) VALUES (?, 'Yes') RETURNING id", Long.class, voteId);
+        jdbc.update("INSERT INTO ballots (vote_id, option_id, apartment_id) VALUES (?, ?, ?)", voteId, optionId, id);
+
+        remove(id).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("The apartment has votes."));
+        list().andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
     void apartmentWithABillIsNotDeletedAndKeepsItsPhotos() throws Exception {
         Long id = addAndGetId("1", meter(null, "GAS", serial));
         String photo = createPhoto("meter-readings");
@@ -509,8 +539,12 @@ class ApartmentIntegrationTest {
     }
 
     private void declareOccupants(Long apartmentId, int occupants) {
+        declareOccupants(apartmentId, occupants, MONTH);
+    }
+
+    private void declareOccupants(Long apartmentId, int occupants, LocalDate validFrom) {
         jdbc.update("INSERT INTO occupancy_declarations (apartment_id, occupants, valid_from) VALUES (?, ?, ?)",
-                apartmentId, occupants, MONTH);
+                apartmentId, occupants, validFrom);
     }
 
     private static Path uploaded(String photoPath) {

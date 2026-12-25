@@ -3,6 +3,7 @@ package com.qvorum.server.service;
 import com.qvorum.server.dto.AnnouncementDto;
 import com.qvorum.server.dto.AnnouncementReadsDto;
 import com.qvorum.server.dto.AnnouncementRequest;
+import com.qvorum.server.dto.EditAnnouncementRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Announcement;
 import com.qvorum.server.model.AnnouncementType;
@@ -77,12 +78,13 @@ public class AnnouncementService {
     }
 
     @Transactional
-    public AnnouncementDto edit(AuthenticatedUser currentUser, Long id, AnnouncementRequest request) {
+    public AnnouncementDto edit(AuthenticatedUser currentUser, Long id, EditAnnouncementRequest request) {
         Announcement announcement = findAnnouncement(currentUser, id);
-        boolean changed = announcement.edit(
+        announcement.edit(
                 request.title().trim(), request.content().trim(), request.type(), request.eventDate());
-        if (changed) {
+        if (request.askToConfirmAgain()) {
             readRepository.deleteReadsOf(announcement.getId());
+            announcement.forgetReads();
             notifyResidents(announcement, "Updated: " + announcement.getTitle());
         }
         return toDto(announcement, currentUser);
