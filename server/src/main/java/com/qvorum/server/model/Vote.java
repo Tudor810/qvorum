@@ -1,5 +1,6 @@
 package com.qvorum.server.model;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -12,8 +13,10 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Entity
 @Table(name = "votes")
@@ -38,12 +41,31 @@ public class Vote {
 
     private LocalDateTime createdAt;
 
-    @OneToMany
+    private Integer eligibleApartments;
+
+    @OneToMany(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "vote_id", nullable = false)
     @OrderBy("id")
     private List<VoteOption> options = new ArrayList<>();
 
     protected Vote() {
+    }
+
+    public Vote(Long associationId, String title, String description, List<String> optionTexts,
+            LocalDateTime deadline, int validationThreshold) {
+        this.associationId = associationId;
+        this.title = title;
+        this.description = description;
+        this.deadline = deadline;
+        this.validationThreshold = validationThreshold;
+        this.status = VoteStatus.ACTIVE;
+        this.createdAt = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
+        optionTexts.forEach(text -> options.add(new VoteOption(text)));
+    }
+
+    public void close(int apartmentsNow) {
+        this.status = VoteStatus.CLOSED;
+        this.eligibleApartments = apartmentsNow;
     }
 
     public boolean isOpen() {
@@ -62,5 +84,6 @@ public class Vote {
     public int getValidationThreshold() { return validationThreshold; }
     public VoteStatus getStatus() { return status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public Optional<Integer> getEligibleApartments() { return Optional.ofNullable(eligibleApartments); }
     public List<VoteOption> getOptions() { return options; }
 }

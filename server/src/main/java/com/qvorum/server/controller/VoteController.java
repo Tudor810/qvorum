@@ -2,6 +2,7 @@ package com.qvorum.server.controller;
 
 import com.qvorum.server.dto.BallotRequest;
 import com.qvorum.server.dto.VoteDto;
+import com.qvorum.server.dto.VoteRequest;
 import com.qvorum.server.dto.VoteResultsDto;
 import com.qvorum.server.model.VoteStatus;
 import com.qvorum.server.security.AuthenticatedUser;
@@ -35,6 +36,21 @@ public class VoteController {
             @AuthenticationPrincipal AuthenticatedUser currentUser,
             @RequestParam(required = false) VoteStatus status) {
         return voteService.list(currentUser, status);
+    }
+
+    @PostMapping
+    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public VoteDto create(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @Valid @RequestBody VoteRequest request) {
+        return voteService.create(currentUser, request);
+    }
+
+    @PostMapping("/{id}/close")
+    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    public VoteDto close(@AuthenticationPrincipal AuthenticatedUser currentUser, @PathVariable Long id) {
+        return voteService.close(currentUser, id);
     }
 
     @PostMapping("/{id}/ballots")
