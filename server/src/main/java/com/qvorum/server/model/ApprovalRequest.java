@@ -24,6 +24,8 @@ public class ApprovalRequest {
     @Enumerated(EnumType.STRING)
     private ApprovalType type;
 
+    private Long invoiceId;
+
     private Long voteId;
 
     @Enumerated(EnumType.STRING)
@@ -38,13 +40,22 @@ public class ApprovalRequest {
     protected ApprovalRequest() {
     }
 
+    private ApprovalRequest(Long associationId, ApprovalType type) {
+        this.associationId = associationId;
+        this.type = type;
+        this.status = ApprovalStatus.PENDING;
+        this.createdAt = now();
+    }
+
     public static ApprovalRequest forVoteResult(Vote vote) {
-        ApprovalRequest request = new ApprovalRequest();
-        request.associationId = vote.getAssociationId();
-        request.type = ApprovalType.VOTE_RESULT;
+        ApprovalRequest request = new ApprovalRequest(vote.getAssociationId(), ApprovalType.VOTE_RESULT);
         request.voteId = vote.getId();
-        request.status = ApprovalStatus.PENDING;
-        request.createdAt = now();
+        return request;
+    }
+
+    public static ApprovalRequest forExpense(Invoice invoice) {
+        ApprovalRequest request = new ApprovalRequest(invoice.getAssociationId(), ApprovalType.EXPENSE);
+        request.invoiceId = invoice.getId();
         return request;
     }
 
@@ -61,6 +72,7 @@ public class ApprovalRequest {
     public Long getId() { return id; }
     public Long getAssociationId() { return associationId; }
     public ApprovalType getType() { return type; }
+    public Long getInvoiceId() { return invoiceId; }
     public Long getVoteId() { return voteId; }
     public ApprovalStatus getStatus() { return status; }
     public String getReason() { return reason; }

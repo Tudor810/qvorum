@@ -9,18 +9,19 @@ import java.time.ZoneOffset;
 public record ApprovalRequestDto(
         Long id,
         ApprovalType type,
-        Void invoice,
+        InvoiceDto invoice,
         VoteResultsDto voteResults,
         ApprovalStatus status,
         String reason,
         Instant createdAt,
         Instant decidedAt) {
 
-    public static ApprovalRequestDto from(ApprovalRequest request, VoteResultsDto voteResults) {
+    public static ApprovalRequestDto from(
+            ApprovalRequest request, InvoiceDto invoice, VoteResultsDto voteResults) {
         return new ApprovalRequestDto(
                 request.getId(),
                 request.getType(),
-                null,
+                invoice,
                 voteResults,
                 request.getStatus(),
                 request.getReason(),

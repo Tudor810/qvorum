@@ -15,4 +15,7 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<ApprovalRequest> findAndLockByIdAndAssociationId(Long id, Long associationId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<ApprovalRequest> findAndLockByInvoiceId(Long invoiceId);
 }

@@ -2,13 +2,17 @@ package com.qvorum.server.service;
 
 import com.qvorum.server.dto.ApprovalRequestDto;
 import com.qvorum.server.dto.DecisionRequest;
+import com.qvorum.server.dto.InvoiceDto;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.ApprovalRequest;
 import com.qvorum.server.model.ApprovalStatus;
+import com.qvorum.server.model.ApprovalType;
+import com.qvorum.server.model.Invoice;
 import com.qvorum.server.model.NotificationType;
 import com.qvorum.server.model.Vote;
 import com.qvorum.server.repository.ApprovalRequestRepository;
 import com.qvorum.server.repository.AssociationRepository;
+import com.qvorum.server.repository.InvoiceRepository;
 import com.qvorum.server.repository.VoteRepository;
 import com.qvorum.server.security.AuthenticatedUser;
 import java.util.List;
@@ -21,6 +25,7 @@ public class ApprovalService {
 
     private final ApprovalRequestRepository approvalRequestRepository;
     private final VoteRepository voteRepository;
+    private final InvoiceRepository invoiceRepository;
     private final AssociationRepository associationRepository;
     private final VoteService voteService;
     private final CurrentAssociation currentAssociation;
@@ -29,12 +34,14 @@ public class ApprovalService {
     public ApprovalService(
             ApprovalRequestRepository approvalRequestRepository,
             VoteRepository voteRepository,
+            InvoiceRepository invoiceRepository,
             AssociationRepository associationRepository,
             VoteService voteService,
             CurrentAssociation currentAssociation,
             NotificationService notificationService) {
         this.approvalRequestRepository = approvalRequestRepository;
         this.voteRepository = voteRepository;
+        this.invoiceRepository = invoiceRepository;
         this.associationRepository = associationRepository;
         this.voteService = voteService;
         this.currentAssociation = currentAssociation;
@@ -47,7 +54,7 @@ public class ApprovalService {
                 .findByAssociationIdAndStatusOrderByCreatedAtDescIdDesc(
                         currentAssociation.getId(currentUser), status)
                 .stream()
-                .map(request -> toDto(request, findVote(request)))
+                .map(this::toDto)
                 .toList();
     }
 
@@ -62,13 +69,34 @@ public class ApprovalService {
         }
         request.decide(decision.decision(), decision.reason());
 
-        Vote vote = findVote(request);
         boolean approved = decision.decision() == ApprovalStatus.APPROVED;
-        String title = (approved ? "Approved: " : "Rejected: ") + vote.getTitle();
-        String message = describe(approved, decision.reason());
+        if (request.getType() == ApprovalType.EXPENSE) {
+            decideExpense(request, approved);
+        } else {
+            decideVoteResult(request, approved);
+        }
+        return toDto(request);
+    }
+
+    private void decideExpense(ApprovalRequest request, boolean approved) {
+        Invoice invoice = findInvoice(request);
+        invoice.decide(approved);
+        notifyAdministrator(
+                request,
+                titleOf(approved, invoice.getSupplier() + ", invoice " + invoice.getNumber()),
+                describe(approved, "this invoice", request.getReason()));
+    }
+
+    private void decideVoteResult(ApprovalRequest request, boolean approved) {
+        Vote vote = findVote(request);
+        String title = titleOf(approved, vote.getTitle());
+        String message = describe(approved, "the result of this vote", request.getReason());
         voteService.publishDecision(vote, approved, title, message);
         notifyAdministrator(request, title, message);
-        return toDto(request, vote);
+    }
+
+    private static String titleOf(boolean approved, String subject) {
+        return (approved ? "Approved: " : "Rejected: ") + subject;
     }
 
     private static void checkDecision(DecisionRequest decision) {
@@ -80,10 +108,8 @@ public class ApprovalService {
         }
     }
 
-    private static String describe(boolean approved, String reason) {
-        String decision = approved
-                ? "The president approved the result of this vote."
-                : "The president rejected the result of this vote.";
+    private static String describe(boolean approved, String subject, String reason) {
+        String decision = "The president " + (approved ? "approved " : "rejected ") + subject + ".";
         return reason == null ? decision : decision + " Reason: " + reason;
     }
 
@@ -98,7 +124,13 @@ public class ApprovalService {
         return voteRepository.findById(request.getVoteId()).orElseThrow();
     }
 
-    private ApprovalRequestDto toDto(ApprovalRequest request, Vote vote) {
-        return ApprovalRequestDto.from(request, voteService.countResults(vote));
+    private Invoice findInvoice(ApprovalRequest request) {
+        return invoiceRepository.findById(request.getInvoiceId()).orElseThrow();
+    }
+
+    private ApprovalRequestDto toDto(ApprovalRequest request) {
+        return request.getType() == ApprovalType.EXPENSE
+                ? ApprovalRequestDto.from(request, InvoiceDto.from(findInvoice(request)), null)
+                : ApprovalRequestDto.from(request, null, voteService.countResults(findVote(request)));
     }
 }

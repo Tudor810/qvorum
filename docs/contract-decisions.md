@@ -17,6 +17,13 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D78 | `PUT /approvals/{id}` | For a vote, residents get `NEW_VOTE` with the vote's id, so the notification opens the vote. The administrator gets `APPROVAL_RESULT` with the request's id. Both titles start with `Approved: ` or `Rejected: ` and both messages contain the reason, shortened to 200 characters. | – |
 | D79 | `PUT /approvals/{id}` | The reason has at most 500 characters and is optional when approving. A vote below its threshold can be approved. | `400` with `fields` |
 | D80 | `PUT /approvals/{id}` | An unknown request and one from another building get the same answer. | `404 "Request not found."` |
-| D81 | `GET /approvals` | Until UC16 only `VOTE_RESULT` requests exist. `voteResults` has no title; the page can take it from `GET /votes`. | – |
+| D81 | `GET /approvals` | `voteResults` has no title; the page can take it from `GET /votes`. | – |
+| D82 | `POST /invoices`, `PUT /invoices/{id}` | With `splitMethod: "CONSUMPTION"` the category must be `Cold water`, `Hot water` or `Gas`, ignoring upper and lower case, because it tells the server which meters to use. For the other split methods it is free text. | `400 "For a split by consumption, choose Cold water, Hot water or Gas."` |
+| D83 | `POST /invoices`, `PUT /invoices/{id}` | Only an amount strictly above the threshold needs approval. The supplier has at most 150 characters, the number 50 and the category 30. | `400` with `fields` |
+| D84 | `PUT /invoices/{id}` | Any change to an invoice above the threshold needs a new approval; the earlier request is deleted. Saving without a change keeps the decision. A rejected invoice can be corrected or deleted and is not part of the bill. | – |
+| D85 | `/invoices` | Adding, changing or deleting an invoice deletes the draft bill of its month, so the bill has to be generated again. | – |
+| D86 | `/invoices` | A month counts as published also when a later one is published, as for the occupants. | `409 "The bill for this month is already published."` |
+| D87 | `PUT /approvals/{id}` | For an expense only the administrator is notified; the title is `Approved: <supplier>, invoice <number>` or the same with `Rejected`. | – |
+| D88 | `/invoices/{id}` | An unknown invoice and one from another association get the same answer. | `404 "Invoice not found."` |
 
 Only D76 needs a change in the web app: for a vote closed early, the page says "Ended on" with the future deadline.
