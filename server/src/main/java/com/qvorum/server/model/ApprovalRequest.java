@@ -29,7 +29,11 @@ public class ApprovalRequest {
     @Enumerated(EnumType.STRING)
     private ApprovalStatus status;
 
+    private String reason;
+
     private LocalDateTime createdAt;
+
+    private LocalDateTime decidedAt;
 
     protected ApprovalRequest() {
     }
@@ -40,8 +44,18 @@ public class ApprovalRequest {
         request.type = ApprovalType.VOTE_RESULT;
         request.voteId = vote.getId();
         request.status = ApprovalStatus.PENDING;
-        request.createdAt = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
+        request.createdAt = now();
         return request;
+    }
+
+    public void decide(ApprovalStatus decision, String decisionReason) {
+        this.status = decision;
+        this.reason = decisionReason;
+        this.decidedAt = now();
+    }
+
+    private static LocalDateTime now() {
+        return LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
     }
 
     public Long getId() { return id; }
@@ -49,5 +63,7 @@ public class ApprovalRequest {
     public ApprovalType getType() { return type; }
     public Long getVoteId() { return voteId; }
     public ApprovalStatus getStatus() { return status; }
+    public String getReason() { return reason; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getDecidedAt() { return decidedAt; }
 }

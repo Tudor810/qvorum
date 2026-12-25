@@ -14,5 +14,9 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D75 | `POST /votes` | Options differ ignoring upper and lower case. The title and each option have at most 150 characters, the description is required, and the threshold is a whole number from 1 to 100. | `400 "Each option must be different."` · `400` with `fields` |
 | D76 | `POST /votes/{id}/close` | A vote can be closed before its deadline, for example when everyone has voted. A result below the threshold also goes to the president. The president gets no notification, because there is no type for it. | – |
 | D77 | `GET /votes/{id}/results` | `eligible` is fixed when the vote closes, so the result does not change when apartments are added or deleted later. | – |
+| D78 | `PUT /approvals/{id}` | For a vote, residents get `NEW_VOTE` with the vote's id, so the notification opens the vote. The administrator gets `APPROVAL_RESULT` with the request's id. Both titles start with `Approved: ` or `Rejected: ` and both messages contain the reason, shortened to 200 characters. | – |
+| D79 | `PUT /approvals/{id}` | The reason has at most 500 characters and is optional when approving. A vote below its threshold can be approved. | `400` with `fields` |
+| D80 | `PUT /approvals/{id}` | An unknown request and one from another building get the same answer. | `404 "Request not found."` |
+| D81 | `GET /approvals` | Until UC16 only `VOTE_RESULT` requests exist. `voteResults` has no title; the page can take it from `GET /votes`. | – |
 
 Only D76 needs a change in the web app: for a vote closed early, the page says "Ended on" with the future deadline.

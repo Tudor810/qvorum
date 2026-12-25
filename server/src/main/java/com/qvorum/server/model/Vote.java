@@ -68,6 +68,10 @@ public class Vote {
         this.eligibleApartments = apartmentsNow;
     }
 
+    public void decide(boolean approved) {
+        this.status = approved ? VoteStatus.APPROVED : VoteStatus.REJECTED;
+    }
+
     public boolean isOpen() {
         return status == VoteStatus.ACTIVE && LocalDateTime.now(ZoneOffset.UTC).isBefore(deadline);
     }

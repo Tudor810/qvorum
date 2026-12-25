@@ -85,7 +85,7 @@ public class VoteService {
                 currentAssociation.getId(currentUser), request.title().trim(), request.description().trim(),
                 options, LocalDateTime.ofInstant(request.deadline(), ZoneOffset.UTC),
                 request.validationThreshold()));
-        notifyResidents(vote);
+        notifyResidents(vote, vote.getTitle(), vote.getDescription());
         return VoteDto.from(vote, null);
     }
 
@@ -112,12 +112,11 @@ public class VoteService {
         }
     }
 
-    private void notifyResidents(Vote vote) {
+    private void notifyResidents(Vote vote, String title, String message) {
         for (User resident : userRepository.findByAssociationIdAndRolesContaining(
                 vote.getAssociationId(), Role.RESIDENT)) {
             notificationService.send(
-                    resident.getId(), NotificationType.NEW_VOTE, vote.getTitle(), vote.getDescription(),
-                    vote.getId());
+                    resident.getId(), NotificationType.NEW_VOTE, title, message, vote.getId());
         }
     }
 
@@ -143,7 +142,15 @@ public class VoteService {
 
     @Transactional(readOnly = true)
     public VoteResultsDto getResults(AuthenticatedUser currentUser, Long voteId) {
-        Vote vote = findVote(currentUser, voteId);
+        return countResults(findVote(currentUser, voteId));
+    }
+
+    void publishDecision(Vote vote, boolean approved, String title, String message) {
+        vote.decide(approved);
+        notifyResidents(vote, title, message);
+    }
+
+    VoteResultsDto countResults(Vote vote) {
         List<Ballot> ballots = ballotRepository.findByVoteId(vote.getId());
         long eligible = vote.getEligibleApartments().map(Integer::longValue)
                 .orElseGet(() -> apartmentRepository.countByAssociationId(vote.getAssociationId()));
