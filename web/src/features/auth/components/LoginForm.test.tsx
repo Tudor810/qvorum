@@ -57,6 +57,16 @@ describe('LoginForm', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin'))
   })
 
+  it('tells a new administrator to confirm the email first (403)', async () => {
+    const message = 'Confirm your email address first.'
+    server.use(http.post('*/auth/login', () => HttpResponse.json({ message }, { status: 403 })))
+    renderRoutes(routes, '/login')
+
+    await logIn('new@example.test', 'Better123')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+  })
+
   it('explains a wrong email or password', async () => {
     server.use(http.post('*/auth/login', () => HttpResponse.json({ message: 'Bad credentials' }, { status: 401 })))
     renderRoutes(routes, '/login')

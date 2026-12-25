@@ -1,4 +1,4 @@
-import { strings, ApiError, NetworkError, type User } from '@qvorum/shared'
+import { strings, ApiError, errorMessage, NetworkError, type User } from '@qvorum/shared'
 import { useState } from 'react'
 import type { LoginCredentials } from '../types'
 import { useAuth } from './useAuth'
@@ -22,6 +22,8 @@ function messageFor(err: unknown): string {
     switch (err.status) {
       case 401:
         return strings.auth.invalidCredentials
+      case 403:
+        return errorMessage(err) // the email is not confirmed yet (UC11)
       case 400:
       case 422:
         return strings.auth.invalidInput

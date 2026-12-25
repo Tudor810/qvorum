@@ -1,5 +1,5 @@
 // Model: the live connection (STOMP over WebSocket, contract §1.7).
-import { DISCONNECTED_BY_ADMIN, liveUpdatesUrl, NOTIFICATIONS_QUEUE, type AppNotification } from '@qvorum/shared'
+import { DISCONNECTED_BY_ADMIN, liveUpdatesUrl, NOTIFICATIONS_QUEUE, SESSION_ENDED, type AppNotification } from '@qvorum/shared'
 import { Client, ReconnectionTimeMode } from '@stomp/stompjs'
 import { tokenStore } from '../../../lib/api'
 
@@ -7,12 +7,12 @@ interface LiveHandlers {
   /** After every successful connection, also after a lost one: the list may have missed something. */
   onConnected: () => void
   onNotification: (notification: AppNotification) => void
-  /** The system administrator closed the session (UC24): there is no point in reconnecting. */
-  onDisconnectedByAdmin: () => void
+  /** The session ended, or the system administrator closed it (UC24): there is no point in reconnecting. */
+  onSessionEnded: () => void
 }
 
 /** Connects and stays connected, retrying after 5 s, 10 s... up to a minute. Returns how to disconnect. */
-export function connectLive({ onConnected, onNotification, onDisconnectedByAdmin }: LiveHandlers): () => void {
+export function connectLive({ onConnected, onNotification, onSessionEnded }: LiveHandlers): () => void {
   const client = new Client({
     reconnectDelay: 5_000,
     maxReconnectDelay: 60_000,
@@ -26,9 +26,9 @@ export function connectLive({ onConnected, onNotification, onDisconnectedByAdmin
       onConnected()
     },
     onWebSocketClose: (event: CloseEvent) => {
-      if (event.code !== DISCONNECTED_BY_ADMIN) return
+      if (event.code !== DISCONNECTED_BY_ADMIN && event.code !== SESSION_ENDED) return
       void client.deactivate()
-      onDisconnectedByAdmin()
+      onSessionEnded()
     },
   })
   client.activate()

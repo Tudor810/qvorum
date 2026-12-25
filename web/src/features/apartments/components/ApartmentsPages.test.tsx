@@ -60,7 +60,7 @@ describe('apartments (UC12)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Apartment 1 already exists.')
     await type(t.number, '5')
     await click(t.add)
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('M3-2-CW is already used'))
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Meter M3-2-CW already exists.'))
     await type(t.meterSerial(1), 'M3-5-CW')
     await click(t.add)
 

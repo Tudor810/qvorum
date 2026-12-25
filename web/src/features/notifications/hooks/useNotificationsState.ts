@@ -35,7 +35,7 @@ export function useNotificationsState(): NotificationsContextValue {
         setNotifications((current) => mergeNotifications(current ?? [], [notification]))
         setLive(notification)
       },
-      onDisconnectedByAdmin: () => void checkSession(),
+      onSessionEnded: () => void checkSession(),
     })
     return () => {
       cancelled = true

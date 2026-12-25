@@ -1,4 +1,4 @@
-// Mocks for UC6 – Declare number of occupants (the server does not implement them yet).
+// Mocks for UC6 – Declare number of occupants (only for the tests: the server has them).
 // Every apartment starts with 3 occupants since September 2026. Months up to BILLED_THROUGH are billed.
 // To try the error paths:
 //   - "Applies from" November 2026 or earlier gives 409 "This month is already billed.";

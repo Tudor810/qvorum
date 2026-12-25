@@ -66,10 +66,12 @@ export function useAuthState(): AuthContextValue {
     // This request can itself answer 401 and lead back here: one check at a time.
     if (checking.current || !tokenStore.get()) return
     checking.current = true
+    const token = tokenStore.get()
     try {
       await currentUserRequest()
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
+      // A new login may have started meanwhile: the answer is about the old session only.
+      if (err instanceof ApiError && err.status === 401 && tokenStore.get() === token) {
         tokenStore.set(null)
         setUser(null)
         setStatus('anonymous')

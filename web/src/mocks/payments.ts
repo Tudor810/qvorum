@@ -1,4 +1,4 @@
-// Mocks for UC8 – Pay maintenance online (the server does not implement it yet).
+// Mocks for UC8 – Pay maintenance online (only for the tests: the server has them).
 // The client secrets start with "mock_", which makes the page show the payment simulator instead of
 // Stripe's card form. The simulator tells POST /mock-stripe/confirm (not in the contract; it stands in
 // for Stripe) what "the bank" answered, and POST /payments/{id}/confirm reads it.

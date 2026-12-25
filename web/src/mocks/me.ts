@@ -1,4 +1,4 @@
-// Mocks for the /me endpoints that the server does not implement yet (UC1 change password, UC2 profile).
+// Mocks for the /me endpoints (UC1 change password, UC2 profile), only for the tests: the server has them.
 // Rules follow docs/api-contract.md. To try the error paths:
 //   - current password: the seed password (Test1234!) is right, anything else gives 401;
 //   - new email: an address of another test account gives 409, one ending in @fail.test gives 502.

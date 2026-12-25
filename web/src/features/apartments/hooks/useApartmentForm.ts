@@ -46,7 +46,7 @@ export function useApartmentForm(apartment: Apartment | undefined, staircases: S
     error,
     loading,
     refusals,
-    /** Meters that were saved before and are gone from the form: their readings go too. */
+    /** Meters that were saved before and are gone from the form: they accept no more readings. */
     metersRemoved: !!apartment?.meters.some((m) => !values.meters.some((v) => v.id === m.id)),
     change: (name: keyof ApartmentTexts, value: string) => setValues((v) => ({ ...v, [name]: value })),
     changeStaircase: (staircaseId: number) => setValues((v) => ({ ...v, staircaseId })),

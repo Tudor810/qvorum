@@ -1,4 +1,4 @@
-// Mocks for UC5 – Submit meter readings (the server does not implement them yet).
+// Mocks for UC5 – Submit meter readings (only for the tests: the server has them).
 // Every apartment has three meters with readings for September–November 2026; this month is open.
 // A second reading in the same month replaces the first one.
 // To try the error paths:
@@ -79,7 +79,7 @@ export function metersOf(apartmentId: number): Meter[] {
   return apartmentData(apartmentId).meters.map((m) => ({ ...m, lastReading: readingsOf(apartmentId, m.id)[0] ?? null }))
 }
 
-/** Replaces the apartment's meters (UC12). The readings of the removed ones go with them. */
+/** Replaces the apartment's meters (UC12). The removed ones and their readings are no longer shown. */
 export function saveMeters(apartmentId: number, meters: Omit<Meter, 'lastReading'>[]) {
   const readings = mockDb.meters.get(apartmentId)?.readings ?? []
   mockDb.meters.set(apartmentId, { meters, readings: readings.filter((r) => meters.some((m) => m.id === r.meterId)) })

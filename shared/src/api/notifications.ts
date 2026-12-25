@@ -8,6 +8,9 @@ export const NOTIFICATIONS_QUEUE = '/user/queue/notifications'
 /** WebSocket close code: the system administrator disconnected this client (UC24). */
 export const DISCONNECTED_BY_ADMIN = 4001
 
+/** WebSocket close code: the session ended (logout, or the password or email was changed from another session). */
+export const SESSION_ENDED = 1008
+
 /** "http://host:8080" + token → "ws://host:8080/ws?token=..." (https becomes wss) */
 export function liveUpdatesUrl(baseUrl: string, token: string): string {
   return `${baseUrl.replace(/\/+$/, '').replace(/^http/, 'ws')}/ws?token=${encodeURIComponent(token)}`

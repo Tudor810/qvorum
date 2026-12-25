@@ -1,4 +1,4 @@
-// Mocks for UC10 – Report an issue and track its status (the server does not implement them yet).
+// Mocks for UC10 – Report an issue and track its status (only for the tests: the server has them).
 // Every resident starts with the three sample issues below; new reports are added on top.
 // In the browser, a new report moves to IN_PROGRESS after a few seconds, as if the administrator had handled
 // it, and the resident gets a live ISSUE_UPDATE notification (UC4).

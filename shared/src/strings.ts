@@ -494,7 +494,7 @@ export const strings = {
     addMeter: 'Add a meter',
     removeMeter: (n: number) => `Remove meter ${n}`,
     remove: 'Remove',
-    metersRemoved: 'Saving also deletes the readings of the meters you removed.',
+    metersRemoved: 'No more readings can be sent for the meters you removed. Their old readings are kept for bills.',
     // Errors
     numberRequired: 'Enter the apartment number.',
     floorInvalid: 'Enter a whole number, e.g. 2.',

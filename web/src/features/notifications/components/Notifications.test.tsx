@@ -1,6 +1,6 @@
 // UC4 inside the resident layout: list, badge and live banner. The app's own mocks answer, and the live
 // messages go through the real STOMP client (src/mocks/notifications.ts). Only GET /auth/me is faked.
-import { DISCONNECTED_BY_ADMIN, strings } from '@qvorum/shared'
+import { DISCONNECTED_BY_ADMIN, SESSION_ENDED, strings } from '@qvorum/shared'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
@@ -93,11 +93,14 @@ describe('live notifications', () => {
     expect(await screen.findByLabelText(t.unreadCount(3))).toBeInTheDocument()
   })
 
-  it('goes to the login page when the administrator of the system closes the session', async () => {
+  it.each([
+    ['the administrator of the system closes the session', DISCONNECTED_BY_ADMIN],
+    ['the session ends elsewhere, e.g. the password was changed', SESSION_ENDED],
+  ])('goes to the login page when %s', async (_, code) => {
     renderRoutes(routes, '/home')
     await connected()
     server.use(http.get('*/auth/me', () => HttpResponse.json({ message: 'Closed.' }, { status: 401 })))
-    disconnect(resident.id, DISCONNECTED_BY_ADMIN)
+    disconnect(resident.id, code)
     expect(await screen.findByRole('button', { name: strings.auth.logIn })).toBeInTheDocument()
     expect(tokenStore.get()).toBeNull()
   })

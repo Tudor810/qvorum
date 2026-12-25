@@ -1,4 +1,4 @@
-// Mocks for UC3 – View notice board and confirm reading (the server does not implement them yet).
+// Mocks for UC3 – View notice board and confirm reading (only for the tests: the server has them).
 // To try the error path: open /notice-board/999 (any id that is not below gives 404).
 import { ANNOUNCEMENT_TYPES, type Announcement, type AnnouncementType } from '@qvorum/shared'
 import { http, HttpResponse } from 'msw/http'

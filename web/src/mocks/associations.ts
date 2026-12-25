@@ -1,4 +1,4 @@
-// Mocks for UC11 – Register administrator account and add associations (the server does not implement them yet).
+// Mocks for UC11 – Register administrator account and add associations (only for the tests: the server has them).
 // admin@qvorum.test manages the association from the server's seed (V5) and a second one, to try the selector.
 // Registering sends no email: the answer contains the activation link. Registered accounts log in with any password.
 // To try the error paths:

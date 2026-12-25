@@ -9,8 +9,8 @@ import { applyTheme } from './lib/theme'
 
 if (import.meta.env.DEV && import.meta.env.VITE_API_MOCKS === 'true') {
   const { network } = await import('virtual:msw')
-  const { handlers } = await import('./mocks/handlers')
-  network.configure({ handlers, onUnhandledFrame: 'bypass' })   // unmatched → real server
+  const { browserHandlers } = await import('./mocks/handlers')
+  network.configure({ handlers: browserHandlers, onUnhandledFrame: 'bypass' })   // unmatched → real server
   await network.enable()
 }
 

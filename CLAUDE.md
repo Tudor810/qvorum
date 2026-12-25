@@ -98,7 +98,8 @@ Steps:
 
 - **Every endpoint a feature uses that the server does not implement yet gets a mock**, with realistic
   data and the contract's errors. Endpoints the server has are not mocked. Check `server/.../controller`
-  to see what exists; remove a mock when the server implements its endpoint.
+  to see what exists. When the server implements an endpoint, take its area out of `browserHandlers`
+  (`mocks/handlers.ts`): the browser then uses the server, and the mock stays only for the tests.
 - MSW 3: import from `msw/http` (`http`, `HttpResponse`). In the browser the mocks run when
   `VITE_API_MOCKS=true` (`main.tsx`); requests without a mock go to the real server.
 - One file per area in `web/src/mocks/` (e.g. `me.ts`), collected in `handlers.ts`. Helpers in

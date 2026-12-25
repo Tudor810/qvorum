@@ -1,4 +1,4 @@
-// Mocks for UC7 – View maintenance bill, payment history and receipts (the server does not implement them yet).
+// Mocks for UC7 – View maintenance bill, payment history and receipts (only for the tests: the server has them).
 // The association is the one in the server's seed (V5): due day 20, 30 grace days, 0.2% penalty per day.
 // Every apartment has published bills for August (a failed card payment, then paid in cash) and for
 // September–November 2026 (unpaid). Each unpaid bill is carried into the next one as arrears.

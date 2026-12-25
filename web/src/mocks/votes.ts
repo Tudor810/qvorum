@@ -1,4 +1,4 @@
-// Mocks for UC9 – Take part in votes (the server does not implement them yet).
+// Mocks for UC9 – Take part in votes (only for the tests: the server has them).
 // The building has 24 apartments. Votes 6 and 5 are open, the user's apartment already voted in 4 (still
 // open), 3 waits for the president, 2 was approved and 1 rejected (turnout too low).
 // To try the error paths:

@@ -1,4 +1,4 @@
-// Mocks for UC4 – View notifications (the server does not implement them yet): the list, "mark as read" and
+// Mocks for UC4 – View notifications (only for the tests: the server has them): the list, "mark as read" and
 // the live connection. The WebSocket mock speaks enough STOMP for the real client library to work with it.
 // To see a live notification: report an issue (UC10) and wait about 10 seconds.
 // To try the error path: PUT /notifications/999/read gives 404.

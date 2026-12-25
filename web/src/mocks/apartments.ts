@@ -1,4 +1,4 @@
-// Mocks for UC12 – Manage apartments and meters (the server does not implement them yet).
+// Mocks for UC12 – Manage apartments and meters (only for the tests: the server has them).
 // Association 1 has the apartments of the server's seed (V5), with the same ids and numbers: 1-4. Association 2 (mocks only) has two.
 // To try the error paths:
 //   - a number that exists in the association (e.g. 1), or the serial of another meter (e.g. M3-2-CW), gives 409;
@@ -72,7 +72,7 @@ function problem(association: Association, input: ApartmentInput, id: number | n
   const others = [1, 2, ...mockDb.apartments.keys()].flatMap(apartmentsOf).filter((a) => a.id !== id)
   const used = others.flatMap((a) => metersOf(a.id)).map((m) => m.serialNumber)
   const taken = input.meters.find((m) => used.some((s) => same(s, m.serialNumber)))
-  return taken ? apiError(409, `The meter serial number ${taken.serialNumber} is already used.`) : null
+  return taken ? apiError(409, `Meter ${taken.serialNumber.trim()} already exists.`) : null
 }
 
 function save(association: Association, input: ApartmentInput, current: StoredApartment | null): Apartment {
