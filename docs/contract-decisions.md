@@ -14,7 +14,7 @@ The server already applies these rules, but [api-contract.md](api-contract.md) d
 | 6 | Bill | It can be generated for the current month or an earlier one. Rejected invoices are left out. If an invoice cannot be split because the total is 0, the administrator picks another method. | D89, D90, D92 |
 | 7 | Bill | Publishing answers `409` if something changed since the preview; the bill must then be generated again. | D95 |
 | 8 | Bill | The administrator and the president also see a draft; residents do not. | D99 |
-| 9 | Arrears | Only published, unpaid bills whose due date has passed. | D100, D101 |
+| 9 | Arrears | Only published bills whose due date is before `date` and that were still unpaid at the end of that day, so a past date also shows the bills paid since then. | D100, D101 |
 | 10 | Cash payment | It pays the newest unpaid bill, with the total printed on it; the older bills become paid too. | D103, D104 |
 | 11 | Statistics | `from` and `to` are required and cover at most 60 months; `meterType` is required for consumption. Money counts in the month it was billed for, not when it was paid. | D108, D109, D111 |
 | 12 | Issues | The company can be replaced until the issue is resolved. An issue can go to `IN_PROGRESS` without a company. | D113, D114 |

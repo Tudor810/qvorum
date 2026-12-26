@@ -132,7 +132,7 @@ public class ExportService {
         Period.check(from, to);
         List<Payment> payments = paymentRepository
                 .findByBillItemApartmentAssociationIdAndStatusAndPaidAtGreaterThanEqualAndPaidAtLessThanOrderByPaidAtAscIdAsc(
-                        associationId, PaymentStatus.SUCCEEDED, startOf(from), startOf(to.plusDays(1)));
+                        associationId, PaymentStatus.SUCCEEDED, Period.startOf(from), Period.startOf(to.plusDays(1)));
         CsvFile file = new CsvFile("qvorum-payments-" + from + "-" + to + ".csv",
                 "Paid on", "Receipt number", "Apartment", "Paid by", "Bill", "Method", "Amount (RON)");
         for (Payment payment : payments) {
@@ -146,10 +146,6 @@ public class ExportService {
                     CsvFile.lei(payment.getAmount()));
         }
         return file;
-    }
-
-    private static LocalDateTime startOf(LocalDate day) {
-        return LocalDateTime.ofInstant(day.atStartOfDay(MeterService.BUILDING_TIME).toInstant(), ZoneOffset.UTC);
     }
 
     private static LocalDate dayOf(LocalDateTime time) {

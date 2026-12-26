@@ -2,6 +2,7 @@ package com.qvorum.server.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
@@ -9,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -141,6 +143,55 @@ class ArrearsIntegrationTest {
                 .andExpect(jsonPath("$[0].penalties").value(0));
         arrears("?date=" + today.minusDays(40)).andExpect(jsonPath("$.length()").value(0));
         arrears("?date=tomorrow").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void pastDateShowsWhatWasUnpaidThen() throws Exception {
+        LocalDate paymentDay = today.minusDays(3);
+        pay(newItem, startOf(paymentDay)).andExpect(status().isCreated());
+
+        String dayBefore = "?date=" + paymentDay.minusDays(1);
+        arrears(dayBefore)
+                .andExpect(jsonPath("$[*].apartmentNumber", contains("1")))
+                .andExpect(jsonPath("$[0].amountDue").value(30000))
+                .andExpect(jsonPath("$[0].daysLate").value(36))
+                .andExpect(jsonPath("$[0].penalties").value(240));
+        details(apartment1, dayBefore)
+                .andExpect(jsonPath("$[*].id", contains(lateItem.intValue(), oldItem.intValue())));
+        send(get("/exports/arrears" + dayBefore), administrator, associationId, null)
+                .andExpect(content().string(containsString("1;Test User;300,00;36;2,40;302,40")));
+        for (LocalDate date : List.of(paymentDay, today, today.plusDays(35))) {
+            arrears("?date=" + date).andExpect(jsonPath("$.length()").value(0));
+            details(apartment1, "?date=" + date).andExpect(jsonPath("$.length()").value(0));
+        }
+    }
+
+    @Test
+    void laterPaymentDoesNotReopenAnEarlierPaidMonth() throws Exception {
+        Long paidItem = createItem(lateBill, apartment2, 0, 0, 10000, "PAID");
+        Long laterItem = createItem(newBill, apartment2, 0, 0, 5000, "PAID");
+        createCashPayment(paidItem, today.minusDays(4));
+        createCashPayment(laterItem, today.minusDays(1));
+
+        arrears("?date=" + today.minusDays(2)).andExpect(jsonPath("$[*].apartmentNumber", contains("1")));
+    }
+
+    @Test
+    void monthWithNothingToPayIsNeverInArrears() throws Exception {
+        createItem(lateBill, apartment2, 0, 0, 0, "PAID");
+        Long laterItem = createItem(newBill, apartment2, 0, 0, 5000, "PAID");
+        jdbc.update("DELETE FROM bill_items WHERE bill_id = ? AND apartment_id = ?", oldBill, apartment2);
+        createCashPayment(laterItem, today.minusDays(1));
+
+        arrears("?date=" + today.minusDays(2)).andExpect(jsonPath("$[*].apartmentNumber", contains("1")));
+    }
+
+    @Test
+    void failedPaymentDoesNotEndTheArrears() throws Exception {
+        Long card = createPendingPayment(newItem, "pi_failed");
+        jdbc.update("UPDATE payments SET status = 'FAILED' WHERE id = ?", card);
+
+        arrears("?date=" + today.minusDays(1)).andExpect(jsonPath("$[0].amountDue").value(30000));
     }
 
     @Test
@@ -388,6 +439,17 @@ class ArrearsIntegrationTest {
                 + "category, amount, split_method, status) VALUES (?, 'S', '1', '2026-02-01', '2026-01-01', "
                 + "'Cleaning', ?, 'SHARE', 'VALID') RETURNING id) INSERT INTO bill_lines (bill_item_id, invoice_id, "
                 + "amount) SELECT ?, id, ? FROM invoice", associationId, amount, itemId, amount);
+    }
+
+    private static Instant startOf(LocalDate day) {
+        return day.atStartOfDay(ZoneId.of("Europe/Bucharest")).toInstant();
+    }
+
+    private void createCashPayment(Long itemId, LocalDate paymentDay) {
+        jdbc.update("INSERT INTO payments (bill_item_id, amount, method, status, receipt_number, paid_at, payer_name) "
+                        + "SELECT id, total, 'CASH', 'SUCCEEDED', 'T-' || id, ?::timestamptz AT TIME ZONE 'UTC', "
+                        + "'Test User' FROM bill_items WHERE id = ?",
+                startOf(paymentDay).toString(), itemId);
     }
 
     private Long createPendingPayment(Long itemId, String cardId) {

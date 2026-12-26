@@ -2,6 +2,8 @@ package com.qvorum.server.service;
 
 import com.qvorum.server.exception.ApiException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import org.springframework.http.HttpStatus;
 
 public final class Period {
@@ -16,5 +18,9 @@ public final class Period {
         if (from == null || to == null || from.isAfter(to) || from.isBefore(EARLIEST) || to.isAfter(LATEST)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "The period is invalid.");
         }
+    }
+
+    static LocalDateTime startOf(LocalDate day) {
+        return LocalDateTime.ofInstant(day.atStartOfDay(MeterService.BUILDING_TIME).toInstant(), ZoneOffset.UTC);
     }
 }

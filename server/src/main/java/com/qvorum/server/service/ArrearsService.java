@@ -6,8 +6,6 @@ import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Apartment;
 import com.qvorum.server.model.Association;
 import com.qvorum.server.model.BillItem;
-import com.qvorum.server.model.BillItemStatus;
-import com.qvorum.server.model.BillStatus;
 import com.qvorum.server.model.User;
 import com.qvorum.server.repository.ApartmentRepository;
 import com.qvorum.server.repository.AssociationRepository;
@@ -97,9 +95,8 @@ public class ArrearsService {
     }
 
     private List<BillItem> findLateItems(Association association, LocalDate date) {
-        return billItemRepository
-                .findByBillAssociationIdAndBillStatusAndStatusAndBillDueDateBeforeOrderByBillMonthDesc(
-                        association.getId(), BillStatus.PUBLISHED, BillItemStatus.UNPAID, date);
+        return billItemRepository.findLateItemsAt(
+                association.getId(), date, Period.startOf(date.plusDays(1)));
     }
 
     private Association findAssociation(AuthenticatedUser currentUser) {
