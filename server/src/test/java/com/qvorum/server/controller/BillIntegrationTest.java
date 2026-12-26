@@ -206,8 +206,8 @@ class BillIntegrationTest {
                 .andExpect(content().contentType("text/csv;charset=UTF-8"))
                 .andExpect(header().string("Content-Disposition", "attachment; filename=\"qvorum-payments.csv\""))
                 .andExpect(content().string("\uFEFFMonth;Amount (RON);Method;Status;Receipt number;Paid at\r\n"
-                        + "2026-09;200.00;CASH;SUCCEEDED;" + receiptNumber + ";2026-10-18T10:15:00Z\r\n"
-                        + "2026-09;200.00;CARD;FAILED;;\r\n"));
+                        + "2026-09;200,00;CASH;SUCCEEDED;" + receiptNumber + ";2026-10-18T10:15:00Z\r\n"
+                        + "2026-09;200,00;CARD;FAILED;;\r\n"));
     }
 
     @Test

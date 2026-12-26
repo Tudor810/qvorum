@@ -11,7 +11,6 @@ import com.qvorum.server.model.PaymentStatus;
 import com.qvorum.server.repository.BillItemRepository;
 import com.qvorum.server.repository.PaymentRepository;
 import com.qvorum.server.security.AuthenticatedUser;
-import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -21,11 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class BillService {
-
-    private static final String CSV_HEADER = "Month;Amount (RON);Method;Status;Receipt number;Paid at";
-    private static final String BYTE_ORDER_MARK = "\uFEFF";
-    private static final String CSV_SEPARATOR = ";";
-    private static final String CSV_LINE_END = "\r\n";
 
     private final BillItemRepository billItemRepository;
     private final PaymentRepository paymentRepository;
@@ -65,12 +59,19 @@ public class BillService {
                 .toList();
     }
 
-    public String exportPayments(AuthenticatedUser currentUser, Long apartmentId) {
-        StringBuilder csv = new StringBuilder(BYTE_ORDER_MARK).append(CSV_HEADER).append(CSV_LINE_END);
+    public CsvFile exportPayments(AuthenticatedUser currentUser, Long apartmentId) {
+        CsvFile file = new CsvFile("qvorum-payments.csv",
+                "Month", "Amount (RON)", "Method", "Status", "Receipt number", "Paid at");
         for (PaymentDto payment : listPayments(currentUser, apartmentId)) {
-            csv.append(toCsvLine(payment)).append(CSV_LINE_END);
+            file.addRow(
+                    payment.month().toString(),
+                    CsvFile.lei(payment.amount()),
+                    payment.method().name(),
+                    payment.status().name(),
+                    payment.receiptNumber(),
+                    payment.paidAt() == null ? null : payment.paidAt().toString());
         }
-        return csv.toString();
+        return file;
     }
 
     public ReceiptDto getReceipt(AuthenticatedUser currentUser, Long paymentId) {
@@ -78,15 +79,5 @@ public class BillService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Receipt not found."));
         apartmentAccess.findForBilling(currentUser, payment.getBillItem().getApartment().getId());
         return ReceiptDto.from(payment);
-    }
-
-    private static String toCsvLine(PaymentDto payment) {
-        return String.join(CSV_SEPARATOR,
-                payment.month().toString(),
-                BigDecimal.valueOf(payment.amount(), 2).toPlainString(),
-                payment.method().name(),
-                payment.status().name(),
-                payment.receiptNumber() == null ? "" : payment.receiptNumber(),
-                payment.paidAt() == null ? "" : payment.paidAt().toString());
     }
 }

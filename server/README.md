@@ -404,6 +404,7 @@ Already in place (phase 0):
 - **Maintenance bill (UC16):** `BillCalculator` turns the invoices, readings, occupants, shares and unpaid months into one `BillItem` per apartment; it saves nothing. `AmountSplitter` and `Penalty` hold the formulas and have their own unit tests. `BillPublishingService` saves the draft and publishes it: it first ends the card payments still waiting, then locks the association and its apartments, repeats the calculation and publishes only if the result is the same as the preview. Readings and occupancy declarations share the association's lock, so none can slip in while a bill is published.
 - **Arrears and cash payments (UC19):** `ArrearsService` only reads: for each late month it applies `Penalty` to the month's own costs. `CashPaymentService` ends the waiting card payments of the apartment, then saves the cash payment with the apartment's row locked, so cash and card cannot both pay the same bill.
 - **Statistics (UC20):** `StatisticsService` returns the numbers for the charts. The database adds them up (`sumConsumption`, `sumByCategory`, `sumCollections`); the service checks the period, fills the months without data with 0 and calculates the percentages.
+- **Exports (UC21):** `ExportService` writes the three lists as `CsvFile`, the class every CSV goes through: it adds the separator, the BOM, the comma in amounts, the quotes and the protection against formulas. `CsvResponse` turns it into a download.
 - **Bills and receipts (UC7):** `BillService` only reads: published bills, payments, receipts and the CSV export. Amounts are `long` in bani; only the CSV shows RON. `ApartmentAccess.findForBilling` also lets the president see the whole building.
 - **Online payments (UC8):** `PaymentService` works with the `PaymentGateway` interface; `StripePaymentGateway` implements it with three calls to Stripe. The card details go from the page straight to Stripe. After the card step the server asks Stripe for the result and never trusts the page. The apartment's row is locked meanwhile, so two tabs cannot start two payments. `PaymentSettlement` checks the payments still waiting every 5 minutes (`qvorum.payments.check-interval`), in case the page was closed after the card was charged.
   - Keys: `STRIPE_SECRET_KEY=sk_test_...` in `server/.env` and `VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...` in `web/.env`, both from the same Stripe account in test mode. Never commit them and never use `sk_live_` keys.
@@ -418,5 +419,5 @@ Next steps:
 
 - **Server state (UC23):** console commands to stop and resume accepting client requests (e.g. answer 503 while stopped).
 - **Request history export (UC25):** a console command that prints the history for a period and saves it to CSV.
-- **Domain features:** deadline calendar, exports, following the ERD.
+- **Domain features:** deadline calendar, following the ERD.
 - **Tests:** service tests with fake repositories for each new feature.
