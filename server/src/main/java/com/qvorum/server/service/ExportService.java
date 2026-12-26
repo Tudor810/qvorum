@@ -34,9 +34,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class ExportService {
 
-    private static final LocalDate EARLIEST = LocalDate.of(2000, 1, 1);
-    private static final LocalDate LATEST = LocalDate.of(2100, 1, 1);
-
     private final MaintenanceBillRepository billRepository;
     private final BillItemRepository billItemRepository;
     private final PaymentRepository paymentRepository;
@@ -132,9 +129,7 @@ public class ExportService {
 
     public CsvFile exportPayments(AuthenticatedUser currentUser, LocalDate from, LocalDate to) {
         Long associationId = currentAssociation.getId(currentUser);
-        if (from == null || to == null || from.isAfter(to) || from.isBefore(EARLIEST) || to.isAfter(LATEST)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "The period is invalid.");
-        }
+        Period.check(from, to);
         List<Payment> payments = paymentRepository
                 .findByBillItemApartmentAssociationIdAndStatusAndPaidAtGreaterThanEqualAndPaidAtLessThanOrderByPaidAtAscIdAsc(
                         associationId, PaymentStatus.SUCCEEDED, startOf(from), startOf(to.plusDays(1)));

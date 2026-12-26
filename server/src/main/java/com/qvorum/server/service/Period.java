@@ -1,0 +1,20 @@
+package com.qvorum.server.service;
+
+import com.qvorum.server.exception.ApiException;
+import java.time.LocalDate;
+import org.springframework.http.HttpStatus;
+
+public final class Period {
+
+    static final LocalDate EARLIEST = LocalDate.of(2000, 1, 1);
+    static final LocalDate LATEST = LocalDate.of(2100, 1, 1);
+
+    private Period() {
+    }
+
+    public static void check(LocalDate from, LocalDate to) {
+        if (from == null || to == null || from.isAfter(to) || from.isBefore(EARLIEST) || to.isAfter(LATEST)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "The period is invalid.");
+        }
+    }
+}
