@@ -1,7 +1,7 @@
 package com.qvorum.server.controller;
 
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.ExportService;
+import com.qvorum.server.service.management.ExportService;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import org.springframework.format.annotation.DateTimeFormat;

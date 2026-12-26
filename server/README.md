@@ -119,7 +119,7 @@ server/
 com.qvorum.server
 ├─ QvorumServerApplication.java   entry point
 ├─ controller/    HTTP endpoints
-├─ service/       business logic
+├─ service/       business logic, grouped by area
 ├─ repository/    database access
 ├─ model/         database entities
 ├─ dto/           JSON objects exchanged with clients, grouped by area
@@ -183,7 +183,18 @@ This is where the application really lives: calculating the maintenance list fro
 - throw an `ApiException` when something is not allowed or not found;
 - return **DTOs**, never entities.
 
-*Example:* [`AuthService`](src/main/java/com/qvorum/server/service/AuthService.java) finds the user by email, checks the password hash and creates a token.
+The services are grouped by the same areas as the DTOs:
+
+| Package | Contains |
+| --- | --- |
+| `service.account` | login, registration, profile, user accounts, passwords |
+| `service.building` | associations, staircases, apartments, meters, occupants, and the checks of what the caller may access |
+| `service.billing` | invoices, maintenance bills, payments, penalties, arrears |
+| `service.community` | announcements, notifications, votes, issue reports, service companies |
+| `service.management` | approvals, deadlines, statistics, exports |
+| `service.support` | helpers used by all the others: CSV files, photos, periods, sorting, retried transactions |
+
+*Example:* [`AuthService`](src/main/java/com/qvorum/server/service/account/AuthService.java) finds the user by email, checks the password hash and creates a token.
 
 #### `repository/`: database access
 
@@ -377,7 +388,7 @@ Example: announcements (UC14, "Manage announcements").
 2. **Entity:** `model/Announcement.java` with `@Entity`, fields matching the columns, relationships (e.g. `@ManyToOne` to the author).
 3. **Repository:** `repository/AnnouncementRepository.java` extending `JpaRepository<Announcement, Long>`, plus query methods you need (`findAllByOrderByPublishedAtDesc()`).
 4. **DTOs:** `dto/community/AnnouncementDto.java` for responses and `dto/community/AnnouncementRequest.java` for input, with validation annotations. Add the matching TypeScript types to `shared/src/types`.
-5. **Service:** `service/AnnouncementService.java` with methods like `list()`, `create(request, author)`; check permissions and rules here and throw `ApiException` when something is not allowed.
+5. **Service:** `service/community/AnnouncementService.java` with methods like `list()`, `create(request, author)`; check permissions and rules here and throw `ApiException` when something is not allowed.
 6. **Controller:** `controller/AnnouncementController.java` with `@RequestMapping("/announcements")`, `@GetMapping`, `@PostMapping`, each calling one service method.
 7. **Client side:** add the endpoint functions in `shared/src/api/` so the web and mobile apps can call them.
 

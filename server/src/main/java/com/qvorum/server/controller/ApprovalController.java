@@ -4,7 +4,7 @@ import com.qvorum.server.dto.management.ApprovalRequestDto;
 import com.qvorum.server.dto.management.DecisionRequest;
 import com.qvorum.server.model.ApprovalStatus;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.ApprovalService;
+import com.qvorum.server.service.management.ApprovalService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;

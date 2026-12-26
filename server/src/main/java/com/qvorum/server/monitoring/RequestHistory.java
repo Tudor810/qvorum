@@ -4,7 +4,7 @@ import com.qvorum.server.model.RequestLog;
 import com.qvorum.server.model.User;
 import com.qvorum.server.repository.RequestLogRepository;
 import com.qvorum.server.repository.UserRepository;
-import com.qvorum.server.service.CsvFile;
+import com.qvorum.server.service.support.CsvFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

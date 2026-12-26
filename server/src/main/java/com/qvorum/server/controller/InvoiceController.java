@@ -3,7 +3,7 @@ package com.qvorum.server.controller;
 import com.qvorum.server.dto.billing.InvoiceDto;
 import com.qvorum.server.dto.billing.InvoiceRequest;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.InvoiceService;
+import com.qvorum.server.service.billing.InvoiceService;
 import jakarta.validation.Valid;
 import java.time.YearMonth;
 import java.util.List;

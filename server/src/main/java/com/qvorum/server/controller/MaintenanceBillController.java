@@ -3,7 +3,7 @@ package com.qvorum.server.controller;
 import com.qvorum.server.dto.billing.BillRequest;
 import com.qvorum.server.dto.billing.MaintenanceBillDto;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.BillPublishingService;
+import com.qvorum.server.service.billing.BillPublishingService;
 import jakarta.validation.Valid;
 import java.time.YearMonth;
 import org.springframework.http.HttpStatus;

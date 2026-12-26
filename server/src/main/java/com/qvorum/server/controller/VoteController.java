@@ -6,7 +6,7 @@ import com.qvorum.server.dto.community.VoteRequest;
 import com.qvorum.server.dto.community.VoteResultsDto;
 import com.qvorum.server.model.VoteStatus;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.VoteService;
+import com.qvorum.server.service.community.VoteService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;

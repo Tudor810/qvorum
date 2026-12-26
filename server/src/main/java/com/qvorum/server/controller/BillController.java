@@ -4,7 +4,7 @@ import com.qvorum.server.dto.billing.BillItemDto;
 import com.qvorum.server.dto.billing.PaymentDto;
 import com.qvorum.server.dto.billing.ReceiptDto;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.BillService;
+import com.qvorum.server.service.billing.BillService;
 import java.time.YearMonth;
 import java.util.List;
 import org.springframework.http.ResponseEntity;

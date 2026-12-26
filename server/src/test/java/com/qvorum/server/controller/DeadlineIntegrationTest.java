@@ -15,7 +15,7 @@ import com.qvorum.server.model.Role;
 import com.qvorum.server.model.User;
 import com.qvorum.server.repository.AssociationRepository;
 import com.qvorum.server.repository.UserRepository;
-import com.qvorum.server.service.DeadlineReminders;
+import com.qvorum.server.service.management.DeadlineReminders;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;

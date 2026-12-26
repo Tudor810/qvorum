@@ -3,7 +3,7 @@ package com.qvorum.server.controller;
 import com.qvorum.server.dto.building.OccupancyDto;
 import com.qvorum.server.dto.building.OccupancyRequest;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.OccupancyService;
+import com.qvorum.server.service.building.OccupancyService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

@@ -3,7 +3,7 @@ package com.qvorum.server.controller;
 import com.qvorum.server.dto.management.DeadlineDto;
 import com.qvorum.server.dto.management.DeadlineRequest;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.DeadlineService;
+import com.qvorum.server.service.management.DeadlineService;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;

@@ -1,6 +1,6 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.service.CsvFile;
+import com.qvorum.server.service.support.CsvFile;
 import java.nio.charset.StandardCharsets;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;

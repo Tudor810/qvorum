@@ -6,7 +6,7 @@ import com.qvorum.server.dto.community.AnnouncementRequest;
 import com.qvorum.server.dto.community.EditAnnouncementRequest;
 import com.qvorum.server.model.AnnouncementType;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.AnnouncementService;
+import com.qvorum.server.service.community.AnnouncementService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;

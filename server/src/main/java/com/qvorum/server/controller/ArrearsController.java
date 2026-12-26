@@ -3,7 +3,7 @@ package com.qvorum.server.controller;
 import com.qvorum.server.dto.billing.ArrearsRowDto;
 import com.qvorum.server.dto.billing.BillItemDto;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.ArrearsService;
+import com.qvorum.server.service.billing.ArrearsService;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;

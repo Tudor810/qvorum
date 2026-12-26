@@ -5,7 +5,7 @@ import com.qvorum.server.dto.management.ConsumptionDto;
 import com.qvorum.server.dto.management.ExpenseDto;
 import com.qvorum.server.model.MeterType;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.StatisticsService;
+import com.qvorum.server.service.management.StatisticsService;
 import java.time.YearMonth;
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;

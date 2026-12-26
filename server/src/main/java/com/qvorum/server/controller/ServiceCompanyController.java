@@ -3,7 +3,7 @@ package com.qvorum.server.controller;
 import com.qvorum.server.dto.community.ServiceCompanyDto;
 import com.qvorum.server.dto.community.ServiceCompanyRequest;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.ServiceCompanyService;
+import com.qvorum.server.service.community.ServiceCompanyService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;

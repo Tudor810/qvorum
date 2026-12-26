@@ -16,7 +16,7 @@ import com.qvorum.server.monitoring.ExpiredSessions;
 import com.qvorum.server.monitoring.ServerState;
 import com.qvorum.server.repository.UserRepository;
 import com.qvorum.server.security.JwtService;
-import com.qvorum.server.service.NotificationService;
+import com.qvorum.server.service.community.NotificationService;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
