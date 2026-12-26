@@ -30,6 +30,18 @@ public class ServiceCompany {
     protected ServiceCompany() {
     }
 
+    public ServiceCompany(Long associationId, String name, IssueCategory domain, String email, String phone) {
+        this.associationId = associationId;
+        edit(name, domain, email, phone);
+    }
+
+    public void edit(String newName, IssueCategory newDomain, String newEmail, String newPhone) {
+        this.name = newName;
+        this.domain = newDomain;
+        this.email = newEmail;
+        this.phone = newPhone;
+    }
+
     public Long getId() { return id; }
     public Long getAssociationId() { return associationId; }
     public String getName() { return name; }

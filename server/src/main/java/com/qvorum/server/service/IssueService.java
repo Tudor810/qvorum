@@ -6,6 +6,7 @@ import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Apartment;
 import com.qvorum.server.model.IssueCategory;
 import com.qvorum.server.model.IssueReport;
+import com.qvorum.server.model.IssueStatus;
 import com.qvorum.server.model.NotificationType;
 import com.qvorum.server.model.Role;
 import com.qvorum.server.repository.IssueReportRepository;
@@ -59,11 +60,26 @@ public class IssueService {
     }
 
     @Transactional(readOnly = true)
-    public List<IssueDto> listOwn(AuthenticatedUser currentUser) {
-        Apartment apartment = apartmentAccess.findOwn(currentUser);
-        return issueRepository.findByApartmentIdOrderByCreatedAtDescIdDesc(apartment.getId()).stream()
+    public List<IssueDto> list(
+            AuthenticatedUser currentUser, IssueStatus status, IssueCategory category, boolean mine) {
+        return findVisible(currentUser, mine).stream()
+                .filter(issue -> status == null || issue.getStatus() == status)
+                .filter(issue -> category == null || issue.getCategory() == category)
                 .map(this::toDto)
                 .toList();
+    }
+
+    private List<IssueReport> findVisible(AuthenticatedUser currentUser, boolean mine) {
+        if (mine || !seesWholeBuilding(currentUser)) {
+            return issueRepository.findByApartmentIdOrderByCreatedAtDescIdDesc(
+                    apartmentAccess.findOwn(currentUser).getId());
+        }
+        return issueRepository.findByAssociationIdOrderByCreatedAtDescIdDesc(
+                currentAssociation.getId(currentUser));
+    }
+
+    private static boolean seesWholeBuilding(AuthenticatedUser currentUser) {
+        return currentUser.hasRole(Role.ADMINISTRATOR) || currentUser.hasRole(Role.PRESIDENT);
     }
 
     @Transactional(readOnly = true)
@@ -71,8 +87,7 @@ public class IssueService {
         IssueReport issue = issueRepository
                 .findByIdAndAssociationId(id, currentAssociation.getId(currentUser))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Issue not found."));
-        boolean seesWholeBuilding = currentUser.hasRole(Role.ADMINISTRATOR) || currentUser.hasRole(Role.PRESIDENT);
-        if (!seesWholeBuilding) {
+        if (!seesWholeBuilding(currentUser)) {
             apartmentAccess.find(currentUser, issue.getApartment().getId());
         }
         return toDto(issue);
@@ -92,7 +107,7 @@ public class IssueService {
                 issue.getId());
     }
 
-    private IssueDto toDto(IssueReport issue) {
+    IssueDto toDto(IssueReport issue) {
         return IssueDto.from(issue, photoLinks.create(issue.getPhotoPath()));
     }
 }

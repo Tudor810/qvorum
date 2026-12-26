@@ -396,6 +396,7 @@ Already in place (phase 0):
 - **Meter readings (UC5):** `MeterService.submitReading` checks the reading period and the previous reading, then saves this month's reading or replaces it. The meter's row is locked meanwhile, so two readings sent at once cannot both be the first of the month. The old photo is deleted only after the new reading is saved.
 - **Photo links:** `PhotoLinks.create(path)` makes the `photoUrl` the apps receive. The link is signed with `jwt.secret` and expires after an hour; `PhotoController` refuses it if any part was changed.
 - **Issue reports (UC10):** `IssueService.report` saves the report with its first history entry and notifies the administrator, all in one transaction. The list shows only the resident's own apartment; the details are also open to the administrator and the president of the building.
+- **Managing issues (UC17):** `IssueManagementService` assigns a company and changes the status with the issue's row locked. The company is emailed inside the transaction, so if the email fails, nothing is saved. `ServiceCompanyService` manages the companies; a company cannot be deleted while it works on an issue.
 - **Votes (UC9):** `VoteService.cast` saves the apartment's ballot with `ON CONFLICT DO NOTHING`: the database accepts only the first one, so two phones voting at the same moment cannot both count.
 - **Managing votes (UC15):** `VoteService.create` saves the vote and notifies the residents; `close` fixes the number of eligible apartments and creates the `ApprovalRequest` the president decides on in UC22. Closing locks the vote's row and voting shares that lock, so a ballot is either counted before the closing or refused.
 - **Approvals (UC22):** `ApprovalService` lists the requests and saves the president's decision with the request's row locked, so only the first of two decisions counts. For a vote it also changes the vote's status and notifies the residents and the administrator. For an expense it changes the invoice's status and notifies only the administrator.
@@ -417,5 +418,5 @@ Next steps:
 
 - **Server state (UC23):** console commands to stop and resume accepting client requests (e.g. answer 503 while stopped).
 - **Request history export (UC25):** a console command that prints the history for a period and saves it to CSV.
-- **Domain features:** issue management, deadline calendar, exports, following the ERD.
+- **Domain features:** deadline calendar, exports, following the ERD.
 - **Tests:** service tests with fake repositories for each new feature.

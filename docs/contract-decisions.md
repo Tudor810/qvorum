@@ -5,7 +5,6 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | # | Endpoint | Decision | Response |
 | --- | --- | --- | --- |
 | D25 | `POST /meters/{id}/readings` | The first reading of a meter is a starting point: its consumption is 0. **Still open, blocks nothing:** an initial reading when a meter is added would make the first consumption real. Until then D92 applies. | – |
-| D29 | `GET /issues` | **Agreed, applied with UC17:** a president who is also a resident gets the whole building, and `GET /issues?mine=true` gives only the issues of their own apartment. Until then the server returns only their own. | – |
 | D70 | `POST /auth/login` | The email is found ignoring upper and lower case. | – |
 | D71 | `POST /payments/online` | Stripe does not accept less than 2.00 RON, so smaller bills are refused. | `409 "Bills under 2.00 RON cannot be paid online."` |
 | D72 | `/payments/...` | Every 5 minutes the server asks Stripe about card payments still `PENDING`, so a charged card pays the bill even if the page was closed. A payment Stripe does not know becomes `FAILED`. | – |
@@ -48,5 +47,10 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D109 | `GET /statistics/consumption` | `meterType` is required, and `unit` is `m³` for every type. Months without readings are returned with 0. Removed meters count with the readings they had. | `400 "Choose a meter type."` |
 | D110 | `GET /statistics/expenses` | Only invoices with the status `VALID`, also of months not published yet. Categories are grouped ignoring upper and lower case and ordered from the largest amount. `percent` has one decimal, so the sum can be 99.9 or 100.1. | – |
 | D111 | `GET /statistics/collections` | Money counts in the month it was billed for, not in the month it was paid: `collected` and `outstanding` are each month's own costs, without arrears and penalties, so together they are exactly what was billed. Bills that are not due yet count as `outstanding`. Months without a published bill are returned with 0. | – |
+| D112 | `PUT /issues/{id}/assignment` | The email to the company has the address, apartment, category, description and note, and the administrator's contact details. It never has the resident's name or phone, nor the photo. | – |
+| D113 | `PUT /issues/{id}/assignment` | The history entry is `Assigned to <company>.` followed by the note, and the resident sees it. The company can be replaced until the issue is resolved; each new one is emailed. | `409 "This status change is not allowed."` |
+| D114 | `PUT /issues/{id}/status` | An issue can go to `IN_PROGRESS` without a company, for example when the administrator repairs it. `note` and `comment` have at most 500 characters. | `400` with `fields` |
+| D115 | `PUT /issues/{id}/assignment`, `PUT /issues/{id}/status` | The notification goes to the resident who has the apartment now, titled `Your issue is in progress` or `Your issue is resolved`. | – |
+| D116 | `/service-companies` | Ordered by name. All fields are required, with the same limits as for accounts. Deleting a company clears it from the resolved issues, but its name stays in their history. | `400` with `fields` · `404 "Company not found."` |
 
-Only D76 needs a change in the web app: for a vote closed early, the page says "Ended on" with the future deadline.
+Only D76 needs a change in the web app: for a vote closed early, the page says "Ended on" with the future deadline. `GET /issues` shows a president the whole building, so the page "My issues" must send `mine=true`.

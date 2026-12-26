@@ -487,7 +487,7 @@ Rules:
 | Action | Method and path | Roles | Request | Success | Errors |
 | --- | --- | --- | --- | --- | --- |
 | Report an issue | `POST /issues` (multipart) | RESIDENT | `category`, `description`, `photo` (optional file) | `201 IssueReport`; the administrator is notified | `400 "The description is required."` · `413` |
-| My issues | `GET /issues` | RESIDENT (own apartment) | – | `200 IssueReport[]` | – |
+| My issues | `GET /issues?mine=true` | RESIDENT (own apartment) | `mine` can be left out, except for a president who is also a resident | `200 IssueReport[]` | – |
 | Issue details | `GET /issues/{id}` | RESIDENT (own) · ADMINISTRATOR · PRESIDENT · Assoc. | – | `200 IssueReport` | `403` · `404` |
 | Status change | WebSocket notification `ISSUE_UPDATE` with `referenceId` = issue id | – | – | – | – |
 
@@ -603,7 +603,7 @@ The list and results are the UC9 endpoints.
 
 | Action | Method and path | Roles | Request | Success | Errors |
 | --- | --- | --- | --- | --- | --- |
-| List issues | `GET /issues?status=&category=` | ADMINISTRATOR · PRESIDENT · Assoc. | filters optional | `200 IssueReport[]` | – |
+| List issues | `GET /issues?status=&category=&mine=` | ADMINISTRATOR · PRESIDENT · Assoc. | filters optional; `mine=true`: only the issues of the president's own apartment | `200 IssueReport[]` | – |
 | Assign a company | `PUT /issues/{id}/assignment` | ADMINISTRATOR · Assoc. | `{ serviceCompanyId, note \| null }` | `200 IssueReport` (`IN_PROGRESS`); the company is emailed, the resident notified | `404` · `502 "The email to the company could not be sent."` |
 | Change the status | `PUT /issues/{id}/status` | ADMINISTRATOR · Assoc. | `{ status, comment \| null }` | `200 IssueReport`; the resident receives `ISSUE_UPDATE` | `409 "This status change is not allowed."` (only `NEW → IN_PROGRESS → RESOLVED`) |
 | List companies | `GET /service-companies` | ADMINISTRATOR · Assoc. | – | `200 ServiceCompany[]` | – |
