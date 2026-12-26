@@ -1,9 +1,11 @@
 package com.qvorum.server.controller;
 
+import com.qvorum.server.dto.CashPaymentRequest;
 import com.qvorum.server.dto.OnlinePaymentDto;
 import com.qvorum.server.dto.OnlinePaymentRequest;
 import com.qvorum.server.dto.PaymentDto;
 import com.qvorum.server.security.AuthenticatedUser;
+import com.qvorum.server.service.CashPaymentService;
 import com.qvorum.server.service.PaymentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -21,9 +23,20 @@ import org.springframework.web.bind.annotation.RestController;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final CashPaymentService cashPaymentService;
 
-    public PaymentController(PaymentService paymentService) {
+    public PaymentController(PaymentService paymentService, CashPaymentService cashPaymentService) {
         this.paymentService = paymentService;
+        this.cashPaymentService = cashPaymentService;
+    }
+
+    @PostMapping("/cash")
+    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public PaymentDto recordCash(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @Valid @RequestBody CashPaymentRequest request) {
+        return cashPaymentService.record(currentUser, request);
     }
 
     @PostMapping("/online")

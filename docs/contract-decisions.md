@@ -36,5 +36,13 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D97 | `POST /bills/{id}/publish` | An apartment with a total of 0 is `PAID` from the start. The `DUE_DATE` notification has the bill's id. | – |
 | D98 | `POST /meters/{id}/readings` | A reading of a published month cannot change any more. | `409 "This month is already billed."` |
 | D99 | `GET /bills/{month}` | The administrator and the president also see a draft; residents see only published bills (UC7). | `404 "There is no bill for this month."` · for `publish`: `404 "Bill not found."` |
+| D100 | `GET /arrears`, `GET /arrears/{apartmentId}` | Only published, unpaid months whose due date is before `date`. `date` changes the days and the penalties of what is unpaid now; a date in the past does not show what was unpaid then. | – |
+| D101 | `GET /arrears` | `daysLate` counts from the due date of the oldest late month, while penalties start only after the grace period. Apartments are in the order of `GET /apartments`; those without arrears are left out. | – |
+| D102 | `GET /arrears/{apartmentId}` | Newest month first. Each month has only its own costs: `arrears` is 0, `penalties` is at `date` and `total` is their sum, so the totals add up to the row of `GET /arrears`. | `404 "Apartment not found."` |
+| D103 | `POST /payments/cash` | The amount is the total printed on the bill, as for the online payment. Penalties that grew since the bill was generated are not collected, so the arrears page can show a few lei more. | – |
+| D104 | `POST /payments/cash` | Only the newest unpaid bill can be paid, as in `POST /payments/online`; the older ones become paid too. | `409 "This bill is included in a newer one."` · `404 "Bill not found."` |
+| D105 | `POST /payments/cash` | `paidAt` is compared by day, in Romanian time. | `400 "The payment date cannot be in the future."` · `400 "The payment cannot be older than the bill."` |
+| D106 | `POST /payments/cash` | A waiting card payment of the apartment is ended first. If the card was already charged, that payment counts and the cash one is refused. | `409 "This bill is already paid."` · `409 "Somebody is paying right now. Try again in a moment."` · `502` |
+| D107 | `POST /payments/cash` | The receipt names the resident account of the apartment at that moment, or `Apartment <number>`. The resident gets no notification, because there is no type for it. | – |
 
 Only D76 needs a change in the web app: for a vote closed early, the page says "Ended on" with the future deadline.

@@ -30,6 +30,14 @@ public record BillItemDto(
     }
 
     public static BillItemDto from(BillItem item) {
+        return from(item, item.getArrears(), item.getPenalties(), item.getTotal());
+    }
+
+    public static BillItemDto ownCostsOf(BillItem item, long penalties) {
+        return from(item, 0, penalties, item.getOwnCosts() + penalties);
+    }
+
+    private static BillItemDto from(BillItem item, long arrears, long penalties, long total) {
         return new BillItemDto(
                 item.getId(),
                 item.getBill().getId(),
@@ -37,9 +45,9 @@ public record BillItemDto(
                 item.getApartment().getId(),
                 item.getApartment().getNumber(),
                 item.getLines().stream().map(LineDto::from).toList(),
-                item.getArrears(),
-                item.getPenalties(),
-                item.getTotal(),
+                arrears,
+                penalties,
+                total,
                 item.getBill().getDueDate(),
                 item.getStatus());
     }

@@ -11,7 +11,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 
 @Entity
@@ -56,6 +55,16 @@ public class Payment {
         return payment;
     }
 
+    public static Payment inCash(BillItem billItem, String payerName) {
+        Payment payment = new Payment();
+        payment.billItem = billItem;
+        payment.amount = billItem.getTotal();
+        payment.method = PaymentMethod.CASH;
+        payment.status = PaymentStatus.PENDING;
+        payment.payerName = payerName;
+        return payment;
+    }
+
     public void changePayer(String newPayerName) {
         this.payerName = newPayerName;
     }
@@ -64,10 +73,10 @@ public class Payment {
         return method == PaymentMethod.CARD && status == PaymentStatus.PENDING;
     }
 
-    public void succeed() {
+    public void succeed(LocalDateTime paymentTime) {
         this.status = PaymentStatus.SUCCEEDED;
         this.receiptNumber = "QV-" + id;
-        this.paidAt = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
+        this.paidAt = paymentTime.truncatedTo(ChronoUnit.MILLIS);
     }
 
     public void fail() {

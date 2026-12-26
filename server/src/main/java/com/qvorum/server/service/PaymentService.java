@@ -20,6 +20,8 @@ import com.qvorum.server.repository.PaymentRepository;
 import com.qvorum.server.repository.UserRepository;
 import com.qvorum.server.security.AuthenticatedUser;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -84,8 +86,23 @@ public class PaymentService {
     }
 
     public void endWaitingPayments(Long associationId) {
-        findWaitingPaymentIds(associationId)
-                .forEach(paymentId -> withWaitingPayment(paymentId, this::settleOrCancel));
+        endPayments(findWaitingPaymentIds(associationId));
+    }
+
+    void endWaitingPaymentsOfApartment(Long apartmentId) {
+        endPayments(findWaitingPaymentIdsOfApartment(apartmentId));
+    }
+
+    boolean hasWaitingPaymentsOfApartment(Long apartmentId) {
+        return !findWaitingPaymentIdsOfApartment(apartmentId).isEmpty();
+    }
+
+    private void endPayments(List<Long> paymentIds) {
+        paymentIds.forEach(paymentId -> withWaitingPayment(paymentId, this::settleOrCancel));
+    }
+
+    private List<Long> findWaitingPaymentIdsOfApartment(Long apartmentId) {
+        return paymentRepository.findIdsByApartment(apartmentId, PaymentMethod.CARD, PaymentStatus.PENDING);
     }
 
     public boolean hasWaitingPayments(Long associationId) {
@@ -124,7 +141,12 @@ public class PaymentService {
     private Optional<OnlinePaymentDto> continueOrCreate(AuthenticatedUser currentUser, Long billItemId) {
         Apartment apartment = lockOwnApartment(currentUser);
         String payerName = userRepository.findById(currentUser.userId()).orElseThrow().getFullName();
-        BillItem item = findPayableItem(apartment, billItemId);
+        BillItem item = findPayableItem(apartment.getId(), billItemId)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.FORBIDDEN, "You can only pay the bills of your apartment."));
+        if (item.getTotal() < MIN_ONLINE_AMOUNT) {
+            throw new ApiException(HttpStatus.CONFLICT, "Bills under 2.00 RON cannot be paid online.");
+        }
         for (Payment earlier : paymentRepository.findByBillItemIdAndStatus(item.getId(), PaymentStatus.PENDING)) {
             CardPayment cardPayment = updateFromGateway(earlier);
             if (earlier.getStatus() == PaymentStatus.SUCCEEDED) {
@@ -145,14 +167,17 @@ public class PaymentService {
         return apartmentRepository.findAndLockById(apartmentId).orElseThrow();
     }
 
-    private BillItem findPayableItem(Apartment apartment, Long billItemId) {
+    Optional<BillItem> findPayableItem(Long apartmentId, Long billItemId) {
         List<BillItem> publishedItems = billItemRepository
-                .findByApartmentIdAndBillStatusOrderByBillMonthDesc(apartment.getId(), BillStatus.PUBLISHED);
-        BillItem item = publishedItems.stream()
+                .findByApartmentIdAndBillStatusOrderByBillMonthDesc(apartmentId, BillStatus.PUBLISHED);
+        Optional<BillItem> item = publishedItems.stream()
                 .filter(candidate -> candidate.getId().equals(billItemId))
-                .findFirst()
-                .orElseThrow(() -> new ApiException(
-                        HttpStatus.FORBIDDEN, "You can only pay the bills of your apartment."));
+                .findFirst();
+        item.ifPresent(found -> checkCanBePaid(found, publishedItems));
+        return item;
+    }
+
+    private static void checkCanBePaid(BillItem item, List<BillItem> publishedItems) {
         if (item.getStatus() == BillItemStatus.PAID) {
             throw alreadyPaid();
         }
@@ -163,10 +188,6 @@ public class PaymentService {
         if (!newestUnpaid.getId().equals(item.getId())) {
             throw new ApiException(HttpStatus.CONFLICT, "This bill is included in a newer one.");
         }
-        if (item.getTotal() < MIN_ONLINE_AMOUNT) {
-            throw new ApiException(HttpStatus.CONFLICT, "Bills under 2.00 RON cannot be paid online.");
-        }
-        return item;
     }
 
     private CardPayment updateFromGateway(Payment payment) {
@@ -177,7 +198,7 @@ public class PaymentService {
 
     private void applyStatus(Payment payment, CardPayment cardPayment) {
         if (cardPayment.status() == CardStatus.SUCCEEDED) {
-            payment.succeed();
+            payment.succeed(LocalDateTime.now(ZoneOffset.UTC));
             markBillsPaid(payment.getBillItem());
         } else if (cardPayment.status() == CardStatus.DECLINED) {
             paymentGateway.cancel(cardPayment.id());
@@ -187,7 +208,7 @@ public class PaymentService {
         }
     }
 
-    private void markBillsPaid(BillItem paidItem) {
+    void markBillsPaid(BillItem paidItem) {
         LocalDate paidMonth = paidItem.getBill().getMonth();
         billItemRepository
                 .findByApartmentIdAndBillStatusOrderByBillMonthDesc(

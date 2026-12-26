@@ -27,6 +27,10 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             + "AND payment.method = :method AND payment.status = :status ORDER BY payment.id")
     List<Long> findIdsByAssociation(Long associationId, PaymentMethod method, PaymentStatus status);
 
+    @Query("SELECT payment.id FROM Payment payment WHERE payment.billItem.apartment.id = :apartmentId "
+            + "AND payment.method = :method AND payment.status = :status ORDER BY payment.id")
+    List<Long> findIdsByApartment(Long apartmentId, PaymentMethod method, PaymentStatus status);
+
     @Query("SELECT payment.billItem.apartment.id FROM Payment payment WHERE payment.id = :id")
     Long findApartmentIdOf(Long id);
 
