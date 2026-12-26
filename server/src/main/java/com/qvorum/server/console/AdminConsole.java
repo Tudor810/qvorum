@@ -1,9 +1,17 @@
 package com.qvorum.server.console;
 
+import com.qvorum.server.model.Role;
 import com.qvorum.server.monitoring.ClientRegistry;
+import com.qvorum.server.monitoring.ClientRegistry.ClientInfo;
 import com.qvorum.server.monitoring.ServerState;
 import java.time.Duration;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -13,6 +21,9 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class AdminConsole {
+
+    private static final DateTimeFormatter TIME =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
 
     private final ClientRegistry clientRegistry;
     private final ServerState serverState;
@@ -94,12 +105,26 @@ public class AdminConsole {
     }
 
     private void printClients() {
-        var clients = clientRegistry.list();
-        System.out.println(clients.size() + " connected client(s)");
-        for (ClientRegistry.ClientInfo c : clients) {
-            System.out.printf("%s  %-30s %-15s connected %s, last seen %s%n",
-                    c.id(), c.email(), c.address(), c.connectedAt().withNano(0), c.lastSeenAt().withNano(0));
+        List<ClientInfo> clients = clientRegistry.list();
+        System.out.println(clients.size() == 1 ? "1 connected client" : clients.size() + " connected clients");
+        if (clients.isEmpty()) {
+            return;
         }
+        List<List<String>> rows = new ArrayList<>();
+        rows.add(List.of("CLIENT ID", "USER", "ROLE", "APP", "IP ADDRESS", "CONNECTED SINCE", "LAST SEEN"));
+        clients.forEach(client -> rows.add(describe(client)));
+        System.out.print(TextTable.format(rows));
+    }
+
+    private static List<String> describe(ClientInfo client) {
+        return List.of(
+                client.id(),
+                client.email(),
+                client.roles().stream().sorted(Comparator.reverseOrder()).map(Role::name).collect(Collectors.joining(", ")),
+                client.device().app().name(),
+                client.device().address(),
+                TIME.format(client.connectedAt()),
+                TIME.format(client.lastSeenAt()));
     }
 
     private void disconnect(String[] words) {
@@ -108,7 +133,7 @@ public class AdminConsole {
             return;
         }
         clientRegistry.forceDisconnect(words[1]).ifPresentOrElse(
-                c -> System.out.println("Disconnected " + c.email() + ". Their next request will be refused."),
-                () -> System.out.println("No connected client with id " + words[1]));
+                client -> System.out.println("Disconnected " + client.email() + "."),
+                () -> System.out.println("Unknown client: " + words[1]));
     }
 }

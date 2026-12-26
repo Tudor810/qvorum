@@ -64,5 +64,9 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D126 | console `stop`, `start` | The login sessions are kept, so after `start` the clients continue without a new login. After the program is restarted, the state is `RUNNING`. | – |
 | D127 | console `stop` | The automatic checks continue while stopped: waiting card payments and deadline reminders. | – |
 | D128 | console `status` | `Connected clients` counts the login sessions, so `stop` does not change it. `Requests served` counts from the start of the program, without `OPTIONS` and without the refused requests; those are in the history with `503`. The uptime is not reset by `start`. | – |
+| D129 | console `clients` | The app comes from the `User-Agent` header at login: browsers start with `Mozilla/` and are `WEB`, everything else is `MOBILE`. | – |
+| D130 | console `clients` | Each login is a row, oldest first, with all the roles of the user and also the time of the last request. The email and roles are updated at each request. | – |
+| D131 | console `disconnect <clientId>` | Ends only that session; the user can log in again. | – |
+| D132 | every login session | A session ends by itself 12 hours after the login, with its token, and is recorded as `DISCONNECT`. The check runs every minute. | WebSocket closed with `1008` |
 
 D125 also needs a change in the web app: the login page shows a general error for `503` instead of the server's message. D76 needs one too: for a vote closed early, the page says "Ended on" with the future deadline. `GET /issues` shows a president the whole building, so the page "My issues" must send `mine=true`.

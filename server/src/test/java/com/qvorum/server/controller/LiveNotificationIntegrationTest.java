@@ -12,10 +12,13 @@ import com.qvorum.server.model.NotificationType;
 import com.qvorum.server.model.Role;
 import com.qvorum.server.model.User;
 import com.qvorum.server.monitoring.ClientRegistry;
+import com.qvorum.server.monitoring.ExpiredSessions;
 import com.qvorum.server.monitoring.ServerState;
 import com.qvorum.server.repository.UserRepository;
 import com.qvorum.server.security.JwtService;
 import com.qvorum.server.service.NotificationService;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -59,6 +62,9 @@ class LiveNotificationIntegrationTest {
 
     @Autowired
     ClientRegistry clientRegistry;
+
+    @Autowired
+    ExpiredSessions expiredSessions;
 
     @Autowired
     ServerState serverState;
@@ -167,6 +173,15 @@ class LiveNotificationIntegrationTest {
         clientRegistry.forceDisconnect(jwtService.parse(token).clientId());
 
         assertThat(client.waitForCloseCode()).isEqualTo(4001);
+    }
+
+    @Test
+    void expiredSessionClosesTheConnectionWith1008() throws Exception {
+        LiveClient client = subscribe(user, login(user));
+
+        expiredSessions.end(Instant.now().plus(Duration.ofHours(13)));
+
+        assertThat(client.waitForCloseCode()).isEqualTo(1008);
     }
 
     @Test

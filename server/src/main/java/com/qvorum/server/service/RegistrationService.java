@@ -8,6 +8,7 @@ import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.integration.EmailService;
 import com.qvorum.server.model.Role;
 import com.qvorum.server.model.User;
+import com.qvorum.server.monitoring.ClientDevice;
 import com.qvorum.server.repository.UserRepository;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -74,7 +75,7 @@ public class RegistrationService {
         });
     }
 
-    public LoginResponse verifyEmail(String token, String address) {
+    public LoginResponse verifyEmail(String token, ClientDevice device) {
         User administrator = transactionTemplate.execute(transaction -> {
             User user = userRepository.findAndLockByVerificationTokenHash(hash(token))
                     .filter(RegistrationService::isLinkStillValid)
@@ -83,7 +84,7 @@ public class RegistrationService {
             user.confirmEmail();
             return user;
         });
-        return authService.startSession(administrator, address);
+        return authService.startSession(administrator, device);
     }
 
     private User createAdministrator(AdministratorRequest request, String passwordHash, String tokenHash) {

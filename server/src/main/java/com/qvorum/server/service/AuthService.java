@@ -5,6 +5,7 @@ import com.qvorum.server.dto.LoginResponse;
 import com.qvorum.server.dto.UserDto;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.User;
+import com.qvorum.server.monitoring.ClientDevice;
 import com.qvorum.server.monitoring.ClientRegistry;
 import com.qvorum.server.repository.UserRepository;
 import com.qvorum.server.security.AuthenticatedUser;
@@ -35,8 +36,7 @@ public class AuthService {
         this.clientRegistry = clientRegistry;
     }
 
-    /** @param address the IP address the request came from, shown in the console's client list */
-    public LoginResponse login(LoginRequest request, String address) {
+    public LoginResponse login(LoginRequest request, ClientDevice device) {
         // The same message for an unknown email and a wrong password, so the response does not
         // reveal which emails have accounts.
         User user = userRepository.findFirstByEmailIgnoreCase(request.email())
@@ -46,11 +46,12 @@ public class AuthService {
         if (user.isAwaitingEmailConfirmation()) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Confirm your email address first.");
         }
-        return startSession(user, address);
+        return startSession(user, device);
     }
 
-    LoginResponse startSession(User user, String address) {
-        ClientRegistry.ClientInfo client = clientRegistry.connect(user.getId(), user.getEmail(), address);
+    LoginResponse startSession(User user, ClientDevice device) {
+        ClientRegistry.ClientInfo client =
+                clientRegistry.connect(user.getId(), user.getEmail(), user.getRoles(), device);
         if (changedMeanwhile(user)) {
             clientRegistry.disconnect(client.id());
             throw invalidCredentials();
