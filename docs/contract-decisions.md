@@ -44,5 +44,9 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D105 | `POST /payments/cash` | `paidAt` is compared by day, in Romanian time. | `400 "The payment date cannot be in the future."` · `400 "The payment cannot be older than the bill."` |
 | D106 | `POST /payments/cash` | A waiting card payment of the apartment is ended first. If the card was already charged, that payment counts and the cash one is refused. | `409 "This bill is already paid."` · `409 "Somebody is paying right now. Try again in a moment."` · `502` |
 | D107 | `POST /payments/cash` | The receipt names the resident account of the apartment at that moment, or `Apartment <number>`. The resident gets no notification, because there is no type for it. | – |
+| D108 | `GET /statistics/...` | `from` and `to` are required, include both months and cover at most 60 months. | `400 "The period is invalid."` · `400 "Choose a period of at most 60 months."` |
+| D109 | `GET /statistics/consumption` | `meterType` is required, and `unit` is `m³` for every type. Months without readings are returned with 0. Removed meters count with the readings they had. | `400 "Choose a meter type."` |
+| D110 | `GET /statistics/expenses` | Only invoices with the status `VALID`, also of months not published yet. Categories are grouped ignoring upper and lower case and ordered from the largest amount. `percent` has one decimal, so the sum can be 99.9 or 100.1. | – |
+| D111 | `GET /statistics/collections` | Money counts in the month it was billed for, not in the month it was paid: `collected` and `outstanding` are each month's own costs, without arrears and penalties, so together they are exactly what was billed. Bills that are not due yet count as `outstanding`. Months without a published bill are returned with 0. | – |
 
 Only D76 needs a change in the web app: for a vote closed early, the page says "Ended on" with the future deadline.

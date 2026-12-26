@@ -33,5 +33,14 @@ public interface BillItemRepository extends JpaRepository<BillItem, Long> {
             + "AND item.bill.associationId = :associationId AND item.bill.status = :billStatus")
     Optional<Long> findApartmentIdOf(Long id, Long associationId, BillStatus billStatus);
 
+    @Query("SELECT new com.qvorum.server.repository.MonthlyCollection(item.bill.month, "
+            + "SUM(CASE WHEN item.status = com.qvorum.server.model.BillItemStatus.PAID "
+            + "THEN item.total - item.arrears - item.penalties ELSE 0 END), "
+            + "SUM(CASE WHEN item.status = com.qvorum.server.model.BillItemStatus.UNPAID "
+            + "THEN item.total - item.arrears - item.penalties ELSE 0 END)) "
+            + "FROM BillItem item WHERE item.bill.associationId = :associationId AND item.bill.status = :billStatus "
+            + "AND item.bill.month BETWEEN :from AND :to GROUP BY item.bill.month")
+    List<MonthlyCollection> sumCollections(Long associationId, BillStatus billStatus, LocalDate from, LocalDate to);
+
     boolean existsByApartmentId(Long apartmentId);
 }
