@@ -231,11 +231,11 @@ Configuration that is not tied to one feature: [`CorsConfig`](src/main/java/com/
 
 #### `monitoring/`: what the system administrator observes
 
-State that exists only while the server runs, for UC24 and UC25: [`ClientRegistry`](src/main/java/com/qvorum/server/monitoring/ClientRegistry.java) keeps the list of connected clients. The request/response history and connection/disconnection events will be recorded here as well.
+State that exists only while the server runs, for UC23 to UC25: [`ServerState`](src/main/java/com/qvorum/server/monitoring/ServerState.java) knows whether the server is stopped, since when it runs and how many requests it served, and [`ClientRegistry`](src/main/java/com/qvorum/server/monitoring/ClientRegistry.java) keeps the list of connected clients. The request/response history and connection/disconnection events will be recorded here as well.
 
 #### `console/`: the system administrator's commands
 
-[`AdminConsole`](src/main/java/com/qvorum/server/console/AdminConsole.java) starts when the server is ready and reads commands typed in the terminal (`help`, `status`, `clients`, `exit`). It runs on its own thread, so the server keeps answering HTTP requests while the console waits for input. It reads from `monitoring/` and never accesses the database directly.
+[`AdminConsole`](src/main/java/com/qvorum/server/console/AdminConsole.java) starts when the server is ready and reads commands typed in the terminal (`help`, `status`, `stop`, `start`, `clients`, `disconnect`, `exit`). It runs on its own thread, so the server keeps answering HTTP requests while the console waits for input. It reads from `monitoring/` and never accesses the database directly. The tests turn it off with `qvorum.console.enabled=false` (`src/test/resources/config/application.properties`), because Maven talks to the tests through the same standard input.
 
 ---
 
@@ -410,6 +410,7 @@ Already in place (phase 0):
 - **Online payments (UC8):** `PaymentService` works with the `PaymentGateway` interface; `StripePaymentGateway` implements it with three calls to Stripe. The card details go from the page straight to Stripe. After the card step the server asks Stripe for the result and never trusts the page. The apartment's row is locked meanwhile, so two tabs cannot start two payments. `PaymentSettlement` checks the payments still waiting every 5 minutes (`qvorum.payments.check-interval`), in case the page was closed after the card was charged.
   - Keys: `STRIPE_SECRET_KEY=sk_test_...` in `server/.env` and `VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...` in `web/.env`, both from the same Stripe account in test mode. Never commit them and never use `sk_live_` keys.
   - Test cards: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined; any future date and any 3-digit code.
+- **Server state (UC23):** `stop` in the console does not end the program; `StoppedServerFilter` answers 503 to every request until `start`, and `LiveConnections` closes the WebSockets with 1001. The filter runs before the login check but after `RequestLoggingFilter`, so refused requests are in the history. Sessions are kept and scheduled work continues.
 - **Client sessions:** each login creates a client session in `ClientRegistry`, and its id is stored in the token. Logout, or `disconnect <id>` in the console, ends the session and the token stops working at once. Sessions live in memory, so restarting the server logs everyone out.
 - **Request history:** `RequestLoggingFilter` writes every request (method, path, status, duration, client, user) and every connect/disconnect to `request_logs`.
 - **Email and SMS:** `EmailService` (SMTP; in development Mailpit from `docker-compose.yml` catches every email, see http://localhost:8025) and `SmsService` (writes to the log for now), both in `integration/`.
@@ -418,6 +419,5 @@ Already in place (phase 0):
 
 Next steps:
 
-- **Server state (UC23):** console commands to stop and resume accepting client requests (e.g. answer 503 while stopped).
 - **Request history export (UC25):** a console command that prints the history for a period and saves it to CSV.
 - **Tests:** service tests with fake repositories for each new feature.
