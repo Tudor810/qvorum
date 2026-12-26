@@ -68,5 +68,8 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D130 | console `clients` | Each login is a row, oldest first, with all the roles of the user and also the time of the last request. The email and roles are updated at each request. | – |
 | D131 | console `disconnect <clientId>` | Ends only that session; the user can log in again. | – |
 | D132 | every login session | A session ends by itself 12 hours after the login, with its token, and is recorded as `DISCONNECT`. The check runs every minute. | WebSocket closed with `1008` |
+| D133 | console `history`, `export` | The period includes both minutes, in the time of the server's computer. The user's current email is shown too, or `user <id>` for a deleted account. A login request has no client yet, so only its `CONNECT` is found by client id. | `Invalid date format` · `The period is invalid.` |
+| D134 | console `history` | Shows at most the last 200 events and says how many there are; `export` has all of them. | – |
+| D135 | console `export` | The columns of `history`, in the CSV format of D117. The name must end in `.csv` and have no spaces, and an existing file is never replaced. | `The file already exists: ...` · `The file cannot be written: ...` |
 
 D125 also needs a change in the web app: the login page shows a general error for `503` instead of the server's message. D76 needs one too: for a vote closed early, the page says "Ended on" with the future deadline. `GET /issues` shows a president the whole building, so the page "My issues" must send `mine=true`.

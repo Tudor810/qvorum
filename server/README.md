@@ -235,7 +235,7 @@ State that exists only while the server runs, for UC23 to UC25: [`ServerState`](
 
 #### `console/`: the system administrator's commands
 
-[`AdminConsole`](src/main/java/com/qvorum/server/console/AdminConsole.java) starts when the server is ready and reads commands typed in the terminal (`help`, `status`, `stop`, `start`, `clients`, `disconnect`, `exit`). It runs on its own thread, so the server keeps answering HTTP requests while the console waits for input. It reads from `monitoring/` and never accesses the database directly. The tests turn it off with `qvorum.console.enabled=false` (`src/test/resources/config/application.properties`), because Maven talks to the tests through the same standard input.
+[`AdminConsole`](src/main/java/com/qvorum/server/console/AdminConsole.java) starts when the server is ready and reads commands typed in the terminal (`help`, `status`, `stop`, `start`, `clients`, `disconnect`, `history`, `export`, `exit`). It runs on its own thread, so the server keeps answering HTTP requests while the console waits for input. It reads from `monitoring/` and never accesses the database directly. The tests turn it off with `qvorum.console.enabled=false` (`src/test/resources/config/application.properties`), because Maven talks to the tests through the same standard input.
 
 ---
 
@@ -413,12 +413,11 @@ Already in place (phase 0):
 - **Server state (UC23):** `stop` in the console does not end the program; `StoppedServerFilter` answers 503 to every request until `start`, and `LiveConnections` closes the WebSockets with 1001. The filter runs before the login check but after `RequestLoggingFilter`, so refused requests are in the history. Sessions are kept and scheduled work continues.
 - **Client sessions:** each login creates a client session in `ClientRegistry`, and its id is stored in the token. Logout, or `disconnect <id>` in the console, ends the session and the token stops working at once. Sessions live in memory, so restarting the server logs everyone out.
 - **Connected clients (UC24):** `clients` in the console prints `ClientRegistry` as a table (`TextTable`). `ClientDevice` keeps the address and the app of each login; `ClientApp` recognizes browsers by the `User-Agent` header, and everything else counts as the mobile app. `ExpiredSessions` ends the sessions whose token has expired, once a minute (`qvorum.sessions.check-interval`).
-- **Request history:** `RequestLoggingFilter` writes every request (method, path, status, duration, client, user) and every connect/disconnect to `request_logs`.
+- **Request history:** `RequestLoggingFilter` writes every request (method, path, status, duration, client, user) and every connect/disconnect to `request_logs`. In the console, `history` shows the events of a period and `export` saves them to a CSV file (UC25): `HistoryCommands` reads the command, `RequestHistory` finds the events and writes the file. A relative file name is saved in the folder the server was started from. The file contains emails, so never commit it.
 - **Email and SMS:** `EmailService` (SMTP; in development Mailpit from `docker-compose.yml` catches every email, see http://localhost:8025) and `SmsService` (writes to the log for now), both in `integration/`.
 - **Photo uploads:** `FileStorageService` stores JPEG/PNG files under `UPLOAD_DIR` and returns the relative path to save in the database.
 - **Tests:** `./mvnw test` starts its own PostgreSQL in Docker (Testcontainers), so Docker must be running, but the development database is never touched.
 
 Next steps:
 
-- **Request history export (UC25):** a console command that prints the history for a period and saves it to CSV.
 - **Tests:** service tests with fake repositories for each new feature.

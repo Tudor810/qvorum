@@ -12,6 +12,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -22,21 +24,25 @@ import org.springframework.stereotype.Component;
 @Component
 public class AdminConsole {
 
+    private static final Logger log = LoggerFactory.getLogger(AdminConsole.class);
     private static final DateTimeFormatter TIME =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
 
     private final ClientRegistry clientRegistry;
     private final ServerState serverState;
+    private final HistoryCommands historyCommands;
     private final ApplicationContext context;
     private final boolean enabled;
 
     public AdminConsole(
             ClientRegistry clientRegistry,
             ServerState serverState,
+            HistoryCommands historyCommands,
             ApplicationContext context,
             @Value("${qvorum.console.enabled}") boolean enabled) {
         this.clientRegistry = clientRegistry;
         this.serverState = serverState;
+        this.historyCommands = historyCommands;
         this.context = context;
         this.enabled = enabled;
     }
@@ -60,19 +66,38 @@ public class AdminConsole {
     }
 
     void execute(String line) {
-        String[] words = line.trim().split("\\s+");
+        try {
+            run(line.trim().split("\\s+"));
+        } catch (RuntimeException e) {
+            log.error("A console command failed", e);
+            System.out.println("The command failed. See the server log.");
+        }
+    }
+
+    private void run(String[] words) {
         switch (words[0]) {
-            case "help" -> System.out.println(
-                    "status | stop | start | clients | disconnect <client id> | exit");
+            case "help" -> printHelp();
             case "status" -> printStatus();
             case "stop" -> stopServer();
             case "start" -> startServer();
             case "clients" -> printClients();
             case "disconnect" -> disconnect(words);
+            case "history" -> historyCommands.show(List.of(words));
+            case "export" -> historyCommands.export(List.of(words));
             case "exit" -> System.exit(SpringApplication.exit(context));
             case "" -> { }
             default -> System.out.println("Unknown command. Type 'help'.");
         }
+    }
+
+    private static void printHelp() {
+        System.out.println("status");
+        System.out.println("stop | start");
+        System.out.println("clients");
+        System.out.println("disconnect <client id>");
+        System.out.println("history <yyyy-mm-dd hh:mm> <yyyy-mm-dd hh:mm> [client id]");
+        System.out.println("export <yyyy-mm-dd hh:mm> <yyyy-mm-dd hh:mm> [client id] <file.csv>");
+        System.out.println("exit");
     }
 
     private void printStatus() {
