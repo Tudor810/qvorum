@@ -1,7 +1,7 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.ServiceCompanyDto;
-import com.qvorum.server.dto.ServiceCompanyRequest;
+import com.qvorum.server.dto.community.ServiceCompanyDto;
+import com.qvorum.server.dto.community.ServiceCompanyRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.IssueStatus;
 import com.qvorum.server.model.ServiceCompany;

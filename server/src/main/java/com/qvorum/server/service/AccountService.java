@@ -1,9 +1,9 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.ChangeCredentialsRequest;
-import com.qvorum.server.dto.ChangePasswordRequest;
-import com.qvorum.server.dto.UpdateProfileRequest;
-import com.qvorum.server.dto.UserDto;
+import com.qvorum.server.dto.account.ChangeCredentialsRequest;
+import com.qvorum.server.dto.account.ChangePasswordRequest;
+import com.qvorum.server.dto.account.UpdateProfileRequest;
+import com.qvorum.server.dto.account.UserDto;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.integration.EmailService;
 import com.qvorum.server.integration.SmsService;

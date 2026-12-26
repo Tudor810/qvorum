@@ -1,7 +1,7 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.ArrearsRowDto;
-import com.qvorum.server.dto.BillItemDto;
+import com.qvorum.server.dto.billing.ArrearsRowDto;
+import com.qvorum.server.dto.billing.BillItemDto;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.ArrearsService;
 import java.time.LocalDate;

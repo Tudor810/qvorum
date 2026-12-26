@@ -1,9 +1,9 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.AdministratorRequest;
-import com.qvorum.server.dto.LoginResponse;
-import com.qvorum.server.dto.RegisterRequest;
-import com.qvorum.server.dto.RegisterResponse;
+import com.qvorum.server.dto.account.AdministratorRequest;
+import com.qvorum.server.dto.account.LoginResponse;
+import com.qvorum.server.dto.account.RegisterRequest;
+import com.qvorum.server.dto.account.RegisterResponse;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.integration.EmailService;
 import com.qvorum.server.model.Role;

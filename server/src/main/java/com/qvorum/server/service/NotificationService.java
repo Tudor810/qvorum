@@ -1,6 +1,6 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.NotificationDto;
+import com.qvorum.server.dto.community.NotificationDto;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Notification;
 import com.qvorum.server.model.NotificationType;

@@ -1,9 +1,9 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.BallotRequest;
-import com.qvorum.server.dto.VoteDto;
-import com.qvorum.server.dto.VoteRequest;
-import com.qvorum.server.dto.VoteResultsDto;
+import com.qvorum.server.dto.community.BallotRequest;
+import com.qvorum.server.dto.community.VoteDto;
+import com.qvorum.server.dto.community.VoteRequest;
+import com.qvorum.server.dto.community.VoteResultsDto;
 import com.qvorum.server.model.VoteStatus;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.VoteService;

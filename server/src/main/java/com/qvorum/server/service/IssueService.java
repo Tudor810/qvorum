@@ -1,7 +1,7 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.IssueDto;
-import com.qvorum.server.dto.IssueRequest;
+import com.qvorum.server.dto.community.IssueDto;
+import com.qvorum.server.dto.community.IssueRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Apartment;
 import com.qvorum.server.model.IssueCategory;

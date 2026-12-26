@@ -1,8 +1,8 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.CollectionDto;
-import com.qvorum.server.dto.ConsumptionDto;
-import com.qvorum.server.dto.ExpenseDto;
+import com.qvorum.server.dto.management.CollectionDto;
+import com.qvorum.server.dto.management.ConsumptionDto;
+import com.qvorum.server.dto.management.ExpenseDto;
 import com.qvorum.server.model.MeterType;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.StatisticsService;

@@ -1,9 +1,9 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.AnnouncementDto;
-import com.qvorum.server.dto.AnnouncementReadsDto;
-import com.qvorum.server.dto.AnnouncementRequest;
-import com.qvorum.server.dto.EditAnnouncementRequest;
+import com.qvorum.server.dto.community.AnnouncementDto;
+import com.qvorum.server.dto.community.AnnouncementReadsDto;
+import com.qvorum.server.dto.community.AnnouncementRequest;
+import com.qvorum.server.dto.community.EditAnnouncementRequest;
 import com.qvorum.server.model.AnnouncementType;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.AnnouncementService;

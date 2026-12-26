@@ -1,11 +1,11 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.LoginRequest;
-import com.qvorum.server.dto.LoginResponse;
-import com.qvorum.server.dto.RegisterRequest;
-import com.qvorum.server.dto.RegisterResponse;
-import com.qvorum.server.dto.UserDto;
-import com.qvorum.server.dto.VerifyEmailRequest;
+import com.qvorum.server.dto.account.LoginRequest;
+import com.qvorum.server.dto.account.LoginResponse;
+import com.qvorum.server.dto.account.RegisterRequest;
+import com.qvorum.server.dto.account.RegisterResponse;
+import com.qvorum.server.dto.account.UserDto;
+import com.qvorum.server.dto.account.VerifyEmailRequest;
 import com.qvorum.server.monitoring.ClientDevice;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.AuthService;

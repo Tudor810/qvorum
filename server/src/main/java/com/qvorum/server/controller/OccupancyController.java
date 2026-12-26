@@ -1,7 +1,7 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.OccupancyDto;
-import com.qvorum.server.dto.OccupancyRequest;
+import com.qvorum.server.dto.building.OccupancyDto;
+import com.qvorum.server.dto.building.OccupancyRequest;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.OccupancyService;
 import jakarta.validation.Valid;

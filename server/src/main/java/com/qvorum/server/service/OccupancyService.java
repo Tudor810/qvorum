@@ -1,7 +1,7 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.OccupancyDto;
-import com.qvorum.server.dto.OccupancyRequest;
+import com.qvorum.server.dto.building.OccupancyDto;
+import com.qvorum.server.dto.building.OccupancyRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Apartment;
 import com.qvorum.server.model.OccupancyDeclaration;

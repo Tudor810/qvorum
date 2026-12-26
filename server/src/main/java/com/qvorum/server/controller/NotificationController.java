@@ -1,6 +1,6 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.NotificationDto;
+import com.qvorum.server.dto.community.NotificationDto;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.NotificationService;
 import java.util.List;

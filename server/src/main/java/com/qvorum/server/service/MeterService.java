@@ -1,8 +1,8 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.MeterDto;
-import com.qvorum.server.dto.MeterReadingDto;
-import com.qvorum.server.dto.ReadingRequest;
+import com.qvorum.server.dto.building.MeterDto;
+import com.qvorum.server.dto.building.MeterReadingDto;
+import com.qvorum.server.dto.building.ReadingRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Apartment;
 import com.qvorum.server.model.Association;

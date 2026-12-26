@@ -1,7 +1,7 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.CashPaymentRequest;
-import com.qvorum.server.dto.PaymentDto;
+import com.qvorum.server.dto.billing.CashPaymentRequest;
+import com.qvorum.server.dto.billing.PaymentDto;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Apartment;
 import com.qvorum.server.model.BillItem;

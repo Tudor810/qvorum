@@ -1,9 +1,9 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.AnnouncementDto;
-import com.qvorum.server.dto.AnnouncementReadsDto;
-import com.qvorum.server.dto.AnnouncementRequest;
-import com.qvorum.server.dto.EditAnnouncementRequest;
+import com.qvorum.server.dto.community.AnnouncementDto;
+import com.qvorum.server.dto.community.AnnouncementReadsDto;
+import com.qvorum.server.dto.community.AnnouncementRequest;
+import com.qvorum.server.dto.community.EditAnnouncementRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Announcement;
 import com.qvorum.server.model.AnnouncementType;

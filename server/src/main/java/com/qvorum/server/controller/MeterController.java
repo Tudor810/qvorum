@@ -1,8 +1,8 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.MeterDto;
-import com.qvorum.server.dto.MeterReadingDto;
-import com.qvorum.server.dto.ReadingRequest;
+import com.qvorum.server.dto.building.MeterDto;
+import com.qvorum.server.dto.building.MeterReadingDto;
+import com.qvorum.server.dto.building.ReadingRequest;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.MeterService;
 import jakarta.validation.Valid;

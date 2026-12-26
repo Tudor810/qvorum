@@ -1,7 +1,7 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.BillRequest;
-import com.qvorum.server.dto.MaintenanceBillDto;
+import com.qvorum.server.dto.billing.BillRequest;
+import com.qvorum.server.dto.billing.MaintenanceBillDto;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.BillPublishingService;
 import jakarta.validation.Valid;

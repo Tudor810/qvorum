@@ -1,8 +1,8 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.OnlinePaymentDto;
-import com.qvorum.server.dto.OnlinePaymentRequest;
-import com.qvorum.server.dto.PaymentDto;
+import com.qvorum.server.dto.billing.OnlinePaymentDto;
+import com.qvorum.server.dto.billing.OnlinePaymentRequest;
+import com.qvorum.server.dto.billing.PaymentDto;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.integration.PaymentGateway;
 import com.qvorum.server.integration.PaymentGateway.CardPayment;

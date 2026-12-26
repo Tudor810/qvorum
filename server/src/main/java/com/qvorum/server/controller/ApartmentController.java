@@ -1,7 +1,7 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.ApartmentDto;
-import com.qvorum.server.dto.ApartmentRequest;
+import com.qvorum.server.dto.building.ApartmentDto;
+import com.qvorum.server.dto.building.ApartmentRequest;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.ApartmentService;
 import jakarta.validation.Valid;

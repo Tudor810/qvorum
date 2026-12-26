@@ -1,6 +1,6 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.MeterRequest;
+import com.qvorum.server.dto.building.MeterRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Apartment;
 import com.qvorum.server.model.Meter;

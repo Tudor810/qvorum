@@ -1,7 +1,7 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.ArrearsRowDto;
-import com.qvorum.server.dto.BillItemDto;
+import com.qvorum.server.dto.billing.ArrearsRowDto;
+import com.qvorum.server.dto.billing.BillItemDto;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Apartment;
 import com.qvorum.server.model.Association;

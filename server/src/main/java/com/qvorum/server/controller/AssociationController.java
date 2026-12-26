@@ -1,7 +1,7 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.AssociationDto;
-import com.qvorum.server.dto.AssociationRequest;
+import com.qvorum.server.dto.building.AssociationDto;
+import com.qvorum.server.dto.building.AssociationRequest;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.AssociationService;
 import jakarta.validation.Valid;

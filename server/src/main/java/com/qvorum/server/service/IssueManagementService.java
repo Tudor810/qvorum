@@ -1,8 +1,8 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.AssignmentRequest;
-import com.qvorum.server.dto.IssueDto;
-import com.qvorum.server.dto.IssueStatusRequest;
+import com.qvorum.server.dto.community.AssignmentRequest;
+import com.qvorum.server.dto.community.IssueDto;
+import com.qvorum.server.dto.community.IssueStatusRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.integration.EmailService;
 import com.qvorum.server.model.Apartment;

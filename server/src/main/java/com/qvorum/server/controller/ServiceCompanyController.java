@@ -1,7 +1,7 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.ServiceCompanyDto;
-import com.qvorum.server.dto.ServiceCompanyRequest;
+import com.qvorum.server.dto.community.ServiceCompanyDto;
+import com.qvorum.server.dto.community.ServiceCompanyRequest;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.ServiceCompanyService;
 import jakarta.validation.Valid;

@@ -1,6 +1,6 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.StaircaseRequest;
+import com.qvorum.server.dto.building.StaircaseRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Association;
 import com.qvorum.server.model.Staircase;

@@ -1,9 +1,9 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.CreateUserRequest;
-import com.qvorum.server.dto.EditUserRequest;
-import com.qvorum.server.dto.UserCredentialsRequest;
-import com.qvorum.server.dto.UserDto;
+import com.qvorum.server.dto.account.CreateUserRequest;
+import com.qvorum.server.dto.account.EditUserRequest;
+import com.qvorum.server.dto.account.UserCredentialsRequest;
+import com.qvorum.server.dto.account.UserDto;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Apartment;
 import com.qvorum.server.model.Association;

@@ -1,7 +1,7 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.ApprovalRequestDto;
-import com.qvorum.server.dto.DecisionRequest;
+import com.qvorum.server.dto.management.ApprovalRequestDto;
+import com.qvorum.server.dto.management.DecisionRequest;
 import com.qvorum.server.model.ApprovalStatus;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.ApprovalService;

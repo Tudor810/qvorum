@@ -1,9 +1,9 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.AssignmentRequest;
-import com.qvorum.server.dto.IssueDto;
-import com.qvorum.server.dto.IssueRequest;
-import com.qvorum.server.dto.IssueStatusRequest;
+import com.qvorum.server.dto.community.AssignmentRequest;
+import com.qvorum.server.dto.community.IssueDto;
+import com.qvorum.server.dto.community.IssueRequest;
+import com.qvorum.server.dto.community.IssueStatusRequest;
 import com.qvorum.server.model.IssueCategory;
 import com.qvorum.server.model.IssueStatus;
 import com.qvorum.server.security.AuthenticatedUser;

@@ -1,8 +1,8 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.CollectionDto;
-import com.qvorum.server.dto.ConsumptionDto;
-import com.qvorum.server.dto.ExpenseDto;
+import com.qvorum.server.dto.management.CollectionDto;
+import com.qvorum.server.dto.management.ConsumptionDto;
+import com.qvorum.server.dto.management.ExpenseDto;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.BillStatus;
 import com.qvorum.server.model.InvoiceStatus;

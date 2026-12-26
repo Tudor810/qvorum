@@ -1,7 +1,7 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.DeadlineDto;
-import com.qvorum.server.dto.DeadlineRequest;
+import com.qvorum.server.dto.management.DeadlineDto;
+import com.qvorum.server.dto.management.DeadlineRequest;
 import com.qvorum.server.security.AuthenticatedUser;
 import com.qvorum.server.service.DeadlineService;
 import jakarta.validation.Valid;

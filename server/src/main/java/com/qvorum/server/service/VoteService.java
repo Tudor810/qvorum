@@ -1,10 +1,10 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.BallotRequest;
-import com.qvorum.server.dto.VoteDto;
-import com.qvorum.server.dto.VoteRequest;
-import com.qvorum.server.dto.VoteResultsDto;
-import com.qvorum.server.dto.VoteResultsDto.OptionResultDto;
+import com.qvorum.server.dto.community.BallotRequest;
+import com.qvorum.server.dto.community.VoteDto;
+import com.qvorum.server.dto.community.VoteRequest;
+import com.qvorum.server.dto.community.VoteResultsDto;
+import com.qvorum.server.dto.community.VoteResultsDto.OptionResultDto;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Apartment;
 import com.qvorum.server.model.ApprovalRequest;

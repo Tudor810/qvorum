@@ -1,7 +1,7 @@
 package com.qvorum.server.service;
 
-import com.qvorum.server.dto.DeadlineDto;
-import com.qvorum.server.dto.DeadlineRequest;
+import com.qvorum.server.dto.management.DeadlineDto;
+import com.qvorum.server.dto.management.DeadlineRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Deadline;
 import com.qvorum.server.repository.DeadlineRepository;

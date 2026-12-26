@@ -122,7 +122,7 @@ com.qvorum.server
 ├─ service/       business logic
 ├─ repository/    database access
 ├─ model/         database entities
-├─ dto/           JSON objects exchanged with clients
+├─ dto/           JSON objects exchanged with clients, grouped by area
 ├─ security/      login, tokens, password hashing, access rules
 ├─ exception/     errors and how they become HTTP responses
 ├─ config/        application-wide configuration
@@ -207,7 +207,17 @@ One class per database table, matching the ERD. Fields map to columns (`password
 
 The DTOs must match the TypeScript types in [`shared/src/types`](../shared/src/types) **field by field**, because the web and mobile apps read exactly those names. When you add or rename a DTO field, the matching TypeScript type changes too.
 
-*Examples:* [`LoginRequest`](src/main/java/com/qvorum/server/dto/LoginRequest.java), [`LoginResponse`](src/main/java/com/qvorum/server/dto/LoginResponse.java), [`UserDto`](src/main/java/com/qvorum/server/dto/UserDto.java) (with a `from(entity)` method that does the conversion).
+The DTOs are grouped by area, requests and responses together:
+
+| Package | Contains |
+| --- | --- |
+| `dto.account` | login, registration, profile, user accounts |
+| `dto.building` | associations, staircases, apartments, meters, readings, occupants |
+| `dto.billing` | invoices, maintenance bills, payments, receipts, arrears |
+| `dto.community` | announcements, notifications, votes, issue reports, service companies |
+| `dto.management` | approvals, deadlines, statistics |
+
+*Examples:* [`LoginRequest`](src/main/java/com/qvorum/server/dto/account/LoginRequest.java), [`LoginResponse`](src/main/java/com/qvorum/server/dto/account/LoginResponse.java), [`UserDto`](src/main/java/com/qvorum/server/dto/account/UserDto.java) (with a `from(entity)` method that does the conversion).
 
 #### `security/`: authentication and authorization
 
@@ -366,7 +376,7 @@ Example: announcements (UC14, "Manage announcements").
 1. **Database:** add `V4__create_announcements.sql` with the `CREATE TABLE announcements (...)` statement from the ERD.
 2. **Entity:** `model/Announcement.java` with `@Entity`, fields matching the columns, relationships (e.g. `@ManyToOne` to the author).
 3. **Repository:** `repository/AnnouncementRepository.java` extending `JpaRepository<Announcement, Long>`, plus query methods you need (`findAllByOrderByPublishedAtDesc()`).
-4. **DTOs:** `dto/AnnouncementDto.java` for responses and `dto/CreateAnnouncementRequest.java` for input, with validation annotations. Add the matching TypeScript types to `shared/src/types`.
+4. **DTOs:** `dto/community/AnnouncementDto.java` for responses and `dto/community/AnnouncementRequest.java` for input, with validation annotations. Add the matching TypeScript types to `shared/src/types`.
 5. **Service:** `service/AnnouncementService.java` with methods like `list()`, `create(request, author)`; check permissions and rules here and throw `ApiException` when something is not allowed.
 6. **Controller:** `controller/AnnouncementController.java` with `@RequestMapping("/announcements")`, `@GetMapping`, `@PostMapping`, each calling one service method.
 7. **Client side:** add the endpoint functions in `shared/src/api/` so the web and mobile apps can call them.
