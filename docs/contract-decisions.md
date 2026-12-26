@@ -4,7 +4,7 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 
 | # | Endpoint | Decision | Response |
 | --- | --- | --- | --- |
-| D25 | `POST /meters/{id}/readings` | The first reading of a meter is a starting point: its consumption is 0. **To be settled before UC16:** what to do when nothing can be split by consumption, and when a meter is replaced during the month. Proposal: an initial reading when a meter is added. | – |
+| D25 | `POST /meters/{id}/readings` | The first reading of a meter is a starting point: its consumption is 0. **Still open, blocks nothing:** an initial reading when a meter is added would make the first consumption real. Until then D92 applies. | – |
 | D29 | `GET /issues` | **Agreed, applied with UC17:** a president who is also a resident gets the whole building, and `GET /issues?mine=true` gives only the issues of their own apartment. Until then the server returns only their own. | – |
 | D70 | `POST /auth/login` | The email is found ignoring upper and lower case. | – |
 | D71 | `POST /payments/online` | Stripe does not accept less than 2.00 RON, so smaller bills are refused. | `409 "Bills under 2.00 RON cannot be paid online."` |
@@ -25,5 +25,16 @@ Rules the server already applies but [api-contract.md](api-contract.md) does not
 | D86 | `/invoices` | A month counts as published also when a later one is published, as for the occupants. | `409 "The bill for this month is already published."` |
 | D87 | `PUT /approvals/{id}` | For an expense only the administrator is notified; the title is `Approved: <supplier>, invoice <number>` or the same with `Rejected`. | – |
 | D88 | `/invoices/{id}` | An unknown invoice and one from another association get the same answer. | `404 "Invoice not found."` |
+| D89 | `POST /bills` | The bill can be generated for the current month or an earlier one, but not for a month before the last published one. The due date is in the following month. | `400 "This month has not started yet."` · `409 "This month is already published."` |
+| D90 | `POST /bills` | Rejected invoices are left out. A month without valid invoices is refused. | `409 "There are no invoices for this month."` |
+| D91 | `POST /bills` | Readings are required only from installed meters of a type that an invoice of the month is split by. A removed meter counts if it has a reading in that month. `apartments` contains apartment numbers, in the order of `GET /apartments`. | `422` |
+| D92 | `POST /bills` | An invoice whose split has a total of 0 (nothing used, no occupants declared) is refused, and the administrator picks another method. This is also the way out when a reading of a past month is missing, because readings are accepted only for the current month. | `409 "Invoice F-1 (Cold water) cannot be split this way, because the total is 0. Choose another split method."` |
+| D93 | `POST /bills` | The parts of an invoice add up exactly to its amount: the remaining bani go one by one to the apartments with the largest lost fraction. | – |
+| D94 | `POST /bills` | `arrears` is the own costs of all unpaid published months; `penalties` is calculated for each of them on the day of generation, so penalties do not produce penalties. | – |
+| D95 | `POST /bills/{id}/publish` | The calculation is repeated. If the result differs from the preview, for example after a payment or on another day when penalties grow, the bill is not published. | `409 "Something changed since the preview. Generate the bill again."` |
+| D96 | `POST /bills/{id}/publish` | Card payments still waiting on older bills are finished or canceled first, so an old amount cannot be paid any more. | `409 "Somebody is paying right now. Try again in a moment."` · `502` |
+| D97 | `POST /bills/{id}/publish` | An apartment with a total of 0 is `PAID` from the start. The `DUE_DATE` notification has the bill's id. | – |
+| D98 | `POST /meters/{id}/readings` | A reading of a published month cannot change any more. | `409 "This month is already billed."` |
+| D99 | `GET /bills/{month}` | The administrator and the president also see a draft; residents see only published bills (UC7). | `404 "There is no bill for this month."` · for `publish`: `404 "Bill not found."` |
 
 Only D76 needs a change in the web app: for a vote closed early, the page says "Ended on" with the future deadline.

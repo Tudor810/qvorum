@@ -19,6 +19,9 @@ public interface ApartmentRepository extends JpaRepository<Apartment, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Apartment> findAndLockByIdAndAssociationId(Long id, Long associationId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<Apartment> findAndLockByAssociationIdOrderById(Long associationId);
+
     @EntityGraph(attributePaths = "staircase")
     List<Apartment> findByAssociationId(Long associationId);
 

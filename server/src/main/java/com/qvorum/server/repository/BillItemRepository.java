@@ -1,6 +1,7 @@
 package com.qvorum.server.repository;
 
 import com.qvorum.server.model.BillItem;
+import com.qvorum.server.model.BillItemStatus;
 import com.qvorum.server.model.BillStatus;
 import java.time.LocalDate;
 import java.util.List;
@@ -15,6 +16,13 @@ public interface BillItemRepository extends JpaRepository<BillItem, Long> {
 
     Optional<BillItem> findByApartmentIdAndBillStatusAndBillMonth(
             Long apartmentId, BillStatus status, LocalDate month);
+
+    @EntityGraph(attributePaths = {"bill", "apartment.staircase", "lines", "lines.invoice"})
+    List<BillItem> findByBillId(Long billId);
+
+    @EntityGraph(attributePaths = "bill")
+    List<BillItem> findByBillAssociationIdAndBillStatusAndStatusAndBillMonthBefore(
+            Long associationId, BillStatus billStatus, BillItemStatus status, LocalDate month);
 
     boolean existsByApartmentId(Long apartmentId);
 }

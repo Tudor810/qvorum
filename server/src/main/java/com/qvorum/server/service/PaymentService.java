@@ -22,6 +22,7 @@ import com.qvorum.server.security.AuthenticatedUser;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -79,13 +80,38 @@ public class PaymentService {
     }
 
     public void settleIfFinished(Long paymentId) {
+        withWaitingPayment(paymentId, this::settleIfFinished);
+    }
+
+    public void endWaitingPayments(Long associationId) {
+        findWaitingPaymentIds(associationId)
+                .forEach(paymentId -> withWaitingPayment(paymentId, this::settleOrCancel));
+    }
+
+    public boolean hasWaitingPayments(Long associationId) {
+        return !findWaitingPaymentIds(associationId).isEmpty();
+    }
+
+    private List<Long> findWaitingPaymentIds(Long associationId) {
+        return paymentRepository.findIdsByAssociation(associationId, PaymentMethod.CARD, PaymentStatus.PENDING);
+    }
+
+    private void withWaitingPayment(Long paymentId, Consumer<Payment> action) {
         transactionTemplate.executeWithoutResult(transaction -> {
             Long apartmentId = paymentRepository.findApartmentIdOf(paymentId);
             apartmentRepository.findAndLockById(apartmentId).orElseThrow();
-            paymentRepository.findById(paymentId)
-                    .filter(Payment::isWaitingForCard)
-                    .ifPresent(this::settleIfFinished);
+            paymentRepository.findById(paymentId).filter(Payment::isWaitingForCard).ifPresent(action);
         });
+    }
+
+    private void settleOrCancel(Payment payment) {
+        CardPayment cardPayment = paymentGateway.find(payment.getStripePaymentId());
+        if (cardPayment.status() == CardStatus.WAITING) {
+            paymentGateway.cancel(cardPayment.id());
+            payment.fail();
+        } else {
+            applyStatus(payment, cardPayment);
+        }
     }
 
     private void settleIfFinished(Payment payment) {

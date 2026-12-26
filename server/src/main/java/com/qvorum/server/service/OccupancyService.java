@@ -5,6 +5,7 @@ import com.qvorum.server.dto.OccupancyRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Apartment;
 import com.qvorum.server.model.OccupancyDeclaration;
+import com.qvorum.server.repository.AssociationRepository;
 import com.qvorum.server.repository.OccupancyDeclarationRepository;
 import com.qvorum.server.security.AuthenticatedUser;
 import org.springframework.http.HttpStatus;
@@ -15,12 +16,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class OccupancyService {
 
     private final OccupancyDeclarationRepository declarationRepository;
+    private final AssociationRepository associationRepository;
     private final ApartmentAccess apartmentAccess;
 
     public OccupancyService(
             OccupancyDeclarationRepository declarationRepository,
+            AssociationRepository associationRepository,
             ApartmentAccess apartmentAccess) {
         this.declarationRepository = declarationRepository;
+        this.associationRepository = associationRepository;
         this.apartmentAccess = apartmentAccess;
     }
 
@@ -42,7 +46,9 @@ public class OccupancyService {
         if (request.validFrom().getDayOfMonth() != 1) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Choose the first day of a month.");
         }
-        if (declarationRepository.isBilledFrom(apartment.getAssociation().getId(), request.validFrom())) {
+        Long associationId = apartment.getAssociation().getId();
+        associationRepository.findAndShareById(associationId);
+        if (declarationRepository.isBilledFrom(associationId, request.validFrom())) {
             throw new ApiException(HttpStatus.CONFLICT, "This month is already billed.");
         }
         return OccupancyDto.from(declarationRepository.save(

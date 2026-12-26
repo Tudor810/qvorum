@@ -18,6 +18,8 @@ public interface MeterReadingRepository extends JpaRepository<MeterReading, Long
 
     Optional<MeterReading> findByMeterIdAndMonth(Long meterId, LocalDate month);
 
+    List<MeterReading> findByMeterIdInAndMonth(Collection<Long> meterIds, LocalDate month);
+
     boolean existsByMeterId(Long meterId);
 
     @Query("SELECT reading FROM MeterReading reading WHERE reading.meterId IN :meterIds AND reading.month = "

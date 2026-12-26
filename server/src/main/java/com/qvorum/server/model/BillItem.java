@@ -1,5 +1,6 @@
 package com.qvorum.server.model;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -40,12 +41,26 @@ public class BillItem {
     @Enumerated(EnumType.STRING)
     private BillItemStatus status;
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "bill_item_id", nullable = false)
     @OrderBy("id")
     private List<BillLine> lines = new ArrayList<>();
 
     protected BillItem() {
+    }
+
+    public BillItem(MaintenanceBill bill, Apartment apartment, long arrears, long penalties, List<BillLine> lines) {
+        this.bill = bill;
+        this.apartment = apartment;
+        this.arrears = arrears;
+        this.penalties = penalties;
+        this.lines.addAll(lines);
+        this.total = arrears + penalties + lines.stream().mapToLong(BillLine::getAmount).sum();
+        this.status = BillItemStatus.UNPAID;
+    }
+
+    public long getOwnCosts() {
+        return total - arrears - penalties;
     }
 
     public void markPaid() {

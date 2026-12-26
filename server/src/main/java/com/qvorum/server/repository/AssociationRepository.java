@@ -12,6 +12,9 @@ public interface AssociationRepository extends JpaRepository<Association, Long> 
 
     boolean existsByIdAndAdministratorId(Long id, Long administratorId);
 
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    Optional<Association> findAndShareById(Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Association> findAndLockByIdAndAdministratorId(Long id, Long administratorId);
 

@@ -6,10 +6,13 @@ import com.qvorum.server.dto.ReadingRequest;
 import com.qvorum.server.exception.ApiException;
 import com.qvorum.server.model.Apartment;
 import com.qvorum.server.model.Association;
+import com.qvorum.server.model.BillStatus;
 import com.qvorum.server.model.Meter;
 import com.qvorum.server.model.MeterReading;
 import com.qvorum.server.model.Role;
 import com.qvorum.server.model.User;
+import com.qvorum.server.repository.AssociationRepository;
+import com.qvorum.server.repository.MaintenanceBillRepository;
 import com.qvorum.server.repository.MeterReadingRepository;
 import com.qvorum.server.repository.MeterRepository;
 import com.qvorum.server.repository.UserRepository;
@@ -33,6 +36,8 @@ public class MeterService {
     private final MeterRepository meterRepository;
     private final MeterReadingRepository readingRepository;
     private final UserRepository userRepository;
+    private final AssociationRepository associationRepository;
+    private final MaintenanceBillRepository billRepository;
     private final ApartmentAccess apartmentAccess;
     private final CurrentAssociation currentAssociation;
     private final FileStorageService fileStorage;
@@ -43,6 +48,8 @@ public class MeterService {
             MeterRepository meterRepository,
             MeterReadingRepository readingRepository,
             UserRepository userRepository,
+            AssociationRepository associationRepository,
+            MaintenanceBillRepository billRepository,
             ApartmentAccess apartmentAccess,
             CurrentAssociation currentAssociation,
             FileStorageService fileStorage,
@@ -51,6 +58,8 @@ public class MeterService {
         this.meterRepository = meterRepository;
         this.readingRepository = readingRepository;
         this.userRepository = userRepository;
+        this.associationRepository = associationRepository;
+        this.billRepository = billRepository;
         this.apartmentAccess = apartmentAccess;
         this.currentAssociation = currentAssociation;
         this.fileStorage = fileStorage;
@@ -91,6 +100,7 @@ public class MeterService {
         checkPeriodIsOpen(meter.getApartment().getAssociation(), today);
 
         LocalDate month = today.withDayOfMonth(1);
+        checkMonthIsNotBilled(meter.getApartment().getAssociation().getId(), month);
         BigDecimal value = new BigDecimal(request.value());
         BigDecimal consumption = calculateConsumption(meter, month, value);
 
@@ -99,6 +109,14 @@ public class MeterService {
         String replacedPhoto = reading.getPhotoPath();
         reading.record(value, consumption, fileStorage.store(request.photo(), PHOTO_FOLDER));
         return new SavedReading(readingRepository.save(reading), replacedPhoto);
+    }
+
+    private void checkMonthIsNotBilled(Long associationId, LocalDate month) {
+        associationRepository.findAndShareById(associationId);
+        if (billRepository.existsByAssociationIdAndStatusAndMonthGreaterThanEqual(
+                associationId, BillStatus.PUBLISHED, month)) {
+            throw new ApiException(HttpStatus.CONFLICT, "This month is already billed.");
+        }
     }
 
     static void checkPeriodIsOpen(Association association, LocalDate today) {

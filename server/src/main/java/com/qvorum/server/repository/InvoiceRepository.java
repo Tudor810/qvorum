@@ -12,5 +12,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
 
     List<Invoice> findByAssociationIdAndMonthOrderByIdDesc(Long associationId, LocalDate month);
 
+    List<Invoice> findByAssociationIdAndMonthOrderById(Long associationId, LocalDate month);
+
     Optional<Invoice> findByIdAndAssociationId(Long id, Long associationId);
 }
