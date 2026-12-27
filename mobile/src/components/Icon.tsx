@@ -16,6 +16,8 @@ const ICONS = {
   profile: { ios: 'person', android: 'person', web: 'person' },
   previous: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
   open: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  chosen: { ios: 'largecircle.fill.circle', android: 'radio_button_checked', web: 'radio_button_checked' },
+  notChosen: { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' },
   show: { ios: 'eye', android: 'visibility', web: 'visibility' },
   hide: { ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' },
 } satisfies Record<string, SymbolViewProps['name']>;

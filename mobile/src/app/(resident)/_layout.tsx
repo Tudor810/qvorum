@@ -20,6 +20,7 @@ export default function ResidentLayout() {
         <Stack.Screen name="bills/[month]/pay" options={{ title: strings.pay.pay }} />
         <Stack.Screen name="bills/payments" options={{ title: strings.payments.title }} />
         <Stack.Screen name="bills/payments/[id]" options={{ title: strings.payments.receipt }} />
+        <Stack.Screen name="votes/[id]" options={{ title: residentNav.votes }} />
         <Stack.Screen name="meters" options={{ title: residentNav.meters }} />
         <Stack.Screen name="meters/[id]" options={{ title: residentNav.meters }} />
         <Stack.Screen name="occupants" options={{ title: residentNav.occupants }} />

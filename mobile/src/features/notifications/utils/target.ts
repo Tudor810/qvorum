@@ -13,9 +13,10 @@ export function targetOf({ type, referenceId }: AppNotification): Target | null 
     // The address of a bill has its month, and referenceId is the bill's id: open the list instead.
     case 'DUE_DATE':
       return { href: '/bills', isTab: true };
-    // The list, until the page of one vote is built (UC9).
     case 'NEW_VOTE':
-      return { href: '/votes', isTab: true };
+      return referenceId === null
+        ? { href: '/votes', isTab: true }
+        : { href: { pathname: '/votes/[id]', params: { id: referenceId } }, isTab: false };
     case 'NEW_ANNOUNCEMENT':
       return referenceId === null
         ? { href: '/notices', isTab: true }

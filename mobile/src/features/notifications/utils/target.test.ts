@@ -8,7 +8,8 @@ it('opens the item a notification is about', () => {
   expect(about('NEW_ANNOUNCEMENT')?.href).toEqual({ pathname: '/notices/[id]', params: { id: 7 } });
   expect(about('NEW_ANNOUNCEMENT', null)).toEqual({ href: '/notices', isTab: true });
   expect(about('DUE_DATE')).toEqual({ href: '/bills', isTab: true });
-  expect(about('NEW_VOTE')).toEqual({ href: '/votes', isTab: true });
+  expect(about('NEW_VOTE')?.href).toEqual({ pathname: '/votes/[id]', params: { id: 7 } });
+  expect(about('NEW_VOTE', null)).toEqual({ href: '/votes', isTab: true });
   expect(about('ISSUE_UPDATE')).toEqual({ href: '/issues', isTab: false });
 });
 
