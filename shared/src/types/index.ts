@@ -382,3 +382,25 @@ export interface UserCredentialsInput {
   newEmail: string | null
   resetPassword: boolean
 }
+
+// UC14 – Manage announcements
+
+/** POST /announcements */
+export interface AnnouncementInput {
+  title: string
+  content: string
+  type: AnnouncementType
+  eventDate: IsoDate | null
+}
+
+/** PUT /announcements/{id} */
+export interface AnnouncementUpdate extends AnnouncementInput {
+  /** true: forget the read confirmations and notify the residents again. false: a small fix, nobody is told. */
+  askToConfirmAgain: boolean
+}
+
+/** GET /announcements/{id}/reads: only the residents who confirmed. */
+export interface AnnouncementReads {
+  totalResidents: number
+  reads: { userId: Id; name: string; apartmentNumber: string | null; readAt: string }[]
+}

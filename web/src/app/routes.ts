@@ -3,6 +3,7 @@ import { AdminLayout } from './AdminLayout'
 import { AppLayout } from './AppLayout'
 import { AuthLayout } from './AuthLayout'
 import { ResidentLayout } from './ResidentLayout'
+import { AnnouncementDetailsPage, AnnouncementFormPage, AnnouncementsPage } from '../features/announcements'
 import { ApartmentFormPage, ApartmentsPage } from '../features/apartments'
 import {
   AssociationFormPage,
@@ -72,6 +73,10 @@ export const routes: RouteObject[] = [
               { path: '/admin/users', Component: UsersPage},
               { path: '/admin/users/new', Component: UserFormPage },
               { path: '/admin/users/:id/edit', Component: UserFormPage },
+              { path: '/admin/announcements', Component: AnnouncementsPage },
+              { path: '/admin/announcements/new', Component: AnnouncementFormPage },
+              { path: '/admin/announcements/:id', Component: AnnouncementDetailsPage },
+              { path: '/admin/announcements/:id/edit', Component: AnnouncementFormPage },
             ],
           },
         ],
