@@ -29,8 +29,7 @@ export function reportIssue(api: ApiClient, { category, description, photo }: Is
   const form = new FormData()
   form.append('category', category)
   form.append('description', description)
-  // The React Native shape is accepted by its FormData, but not by the DOM typings.
-  if (photo) form.append('photo', photo as Blob)
+  if (photo) form.append('photo', photo)
   return api.postForm<IssueReport>('/issues', form)
 }
 

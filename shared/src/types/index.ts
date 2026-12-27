@@ -174,8 +174,11 @@ export interface IssueReport {
   history: IssueStatusChange[]
 }
 
-/** A file to upload: a Blob/File on the web; on React Native the { uri, name, type } object its FormData accepts. */
-export type UploadFile = Blob | { uri: string; name: string; type: string }
+/**
+ * A file to upload: the browser's File, or on the phone the File of expo-file-system. Not React Native's
+ * { uri, name, type } object: Expo's fetch refuses it.
+ */
+export type UploadFile = Blob
 
 /** POST /issues */
 export interface IssueInput {

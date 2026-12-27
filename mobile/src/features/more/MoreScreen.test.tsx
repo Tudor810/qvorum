@@ -31,8 +31,9 @@ it.each([
 });
 
 it('has the tabs behind a page that was opened directly', async () => {
-  await openApp('/meters');
-  await screen.findAllByText(strings.mobile.notReady);
+  respond('GET /me', 200, resident);
+  await openApp('/profile');
+  await screen.findByText(strings.profile.detailsTitle);
   await testRouter.back();
   expect(screen).toHavePathname('/');
 });

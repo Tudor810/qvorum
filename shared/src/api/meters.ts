@@ -19,7 +19,6 @@ export function getMeterReadings(api: ApiClient, meterId: Id) {
 export function submitReading(api: ApiClient, meterId: Id, { value, photo }: ReadingInput) {
   const form = new FormData()
   form.append('value', String(value))
-  // The React Native shape is accepted by its FormData, but not by the DOM typings.
-  form.append('photo', photo as Blob)
+  form.append('photo', photo)
   return api.postForm<MeterReading>(`/meters/${meterId}/readings`, form)
 }

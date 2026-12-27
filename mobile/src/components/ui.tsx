@@ -31,12 +31,15 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 export function Button({
   title,
+  accessibilityLabel = title,
   onPress,
   variant = 'primary',
   disabled,
   loading,
 }: {
   title: string;
+  /** What screen readers say, when the title alone is not clear enough. */
+  accessibilityLabel?: string;
   onPress: () => void;
   variant?: ButtonVariant;
   disabled?: boolean;
@@ -55,7 +58,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: Boolean(inactive), busy: Boolean(loading) }}
       disabled={inactive}
       onPress={onPress}

@@ -1,1 +1,1 @@
-export { NotReady as default } from '@/components/NotReady';
+export { MetersScreen as default } from '@/features/meters';
