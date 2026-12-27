@@ -523,3 +523,27 @@ export interface CashPaymentInput {
   /** ISO 8601 in UTC. */
   paidAt: string
 }
+
+// UC20 – View statistics. Every month of the period is in the answer, with 0 when it has no data.
+
+export interface MonthConsumption {
+  /** "2026-10" */
+  month: string
+  value: number
+  /** "m³" */
+  unit: string
+}
+
+export interface CategoryExpense {
+  category: string
+  amount: Money
+  /** Of all expenses in the period; rounded, so they can add up to 99.9 or 100.1. */
+  percent: number
+}
+
+/** Money counts in the month it was billed for, not in the month it was paid. */
+export interface MonthCollection {
+  month: string
+  collected: Money
+  outstanding: Money
+}

@@ -4,7 +4,7 @@
  *
  * Classes: .container .stack .row .card .btn (.btn-primary .btn-secondary .btn-ghost .btn-danger
  * .btn-sm .btn-lg .btn-block) .field .label .input .hint .error .badge (.badge-{tone})
- * .list-plain .choices (.choice) .progress .row-between .pre-line .table (.table-scroll, .num) .alert (.alert-{tone}) .text-muted .text-subtle .text-sm .text-xs, headings h1-h4.
+ * .list-plain .choices (.choice) .progress .row-between .pre-line .table (.table-scroll, .num) .alert (.alert-{tone}) .chart (.chart-*) .text-muted .text-subtle .text-sm .text-xs, headings h1-h4.
  */
 
 *,
@@ -600,7 +600,144 @@ textarea.input {
 }
 
 /* Phones: the menu becomes a bar fixed at the bottom, like the mobile app's tabs. */
+/* ---------- Charts (statistics) ---------- */
+
+/* Charts keep the previous data, dimmed, while a new period loads. */
+.chart-loading {
+  opacity: 0.5;
+}
+
+.chart {
+  --chart-axis: 76px;
+  margin: 0;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  margin-bottom: var(--space-md);
+  font-size: var(--font-size-sm);
+}
+
+.chart-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--space-sm);
+  border-radius: 2px;
+}
+
+.chart-plot {
+  position: relative;
+  height: 220px;
+  margin: var(--space-md) 0 28px var(--chart-axis); /* 28px: the month labels */
+}
+
+.chart-tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.chart-tick span {
+  position: absolute;
+  right: 100%;
+  margin-right: var(--space-sm);
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chart-columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+/* The whole height reacts to the pointer, not only the bar. */
+.chart-column {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.chart-column.is-active {
+  background: var(--color-surface-muted);
+}
+
+.chart-bar {
+  position: relative;
+  width: 70%;
+  max-width: 24px;
+}
+
+.chart-bar:first-child {
+  border-radius: 4px 4px 0 0;
+}
+
+/* A gap between two parts of the same bar. */
+.chart-bar + .chart-bar {
+  border-top: 2px solid var(--color-surface);
+}
+
+.chart-primary {
+  background-color: var(--color-chart-primary);
+}
+
+.chart-secondary {
+  background-color: var(--color-chart-secondary);
+}
+
+.chart-primary,
+.chart-secondary {
+  forced-color-adjust: none;
+  print-color-adjust: exact;
+}
+
+.chart-label {
+  position: absolute;
+  top: 100%;
+  margin-top: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.chart-label-narrow {
+  display: none;
+}
+
+.chart-tooltip {
+  position: absolute;
+  bottom: 100%;
+  z-index: 5;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 @media (max-width: 767px) {
+  .chart-label-wide {
+    display: none;
+  }
+
+  .chart-label-narrow {
+    display: inline;
+  }
+
   .shell-body {
     display: block;
   }

@@ -35,6 +35,7 @@ import { AnnouncementPage, NoticeBoardPage } from '../features/notice-board'
 import { NotificationsPage } from '../features/notifications'
 import { OccupantsPage } from '../features/occupants'
 import { ProfilePage } from '../features/profile'
+import { StatisticsPage } from '../features/statistics'
 import { ManagedVotePage, ManagedVotesPage, NewVotePage } from '../features/vote-management'
 import { VotePage, VotesPage } from '../features/votes'
 import { UserFormPage, UsersPage } from '../features/users'
@@ -96,6 +97,7 @@ export const routes: RouteObject[] = [
               { path: '/admin/arrears', Component: ArrearsPage },
               { path: '/admin/arrears/:apartmentId', Component: ApartmentArrearsPage },
               { path: '/admin/arrears/:apartmentId/receipts/:id', Component: CashReceiptPage },
+              { path: '/admin/statistics', Component: StatisticsPage },
             ],
           },
         ],
@@ -111,6 +113,7 @@ export const routes: RouteObject[] = [
               { path: '/president/decisions', Component: DecisionsPage },
               { path: '/president/arrears', Component: ArrearsPage },
               { path: '/president/arrears/:apartmentId', Component: ApartmentArrearsPage },
+              { path: '/president/statistics', Component: StatisticsPage },
               { path: '/president/notifications', Component: NotificationsPage },
               { path: '/president/profile', Component: ProfilePage },
             ],

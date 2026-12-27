@@ -113,6 +113,9 @@ export interface ThemeColors {
   warning: string
   danger: string
   info: string
+  /** Bars of a chart. The pair stays distinct for colour-blind readers, on both the light and the dark surface. */
+  chartPrimary: string
+  chartSecondary: string
 }
 
 export interface Shadow {
@@ -158,6 +161,8 @@ export const lightTheme: Theme = {
     warning: palette.amber[700],
     danger: palette.red[700],
     info: palette.blue[700],
+    chartPrimary: palette.teal[600],
+    chartSecondary: palette.amber[700],
   },
   tones: {
     neutral: { bg: palette.slate[200], fg: palette.slate[700], border: palette.slate[300] },
@@ -202,6 +207,8 @@ export const darkTheme: Theme = {
     warning: palette.amber[400],
     danger: palette.red[400],
     info: palette.blue[400],
+    chartPrimary: palette.teal[600],
+    chartSecondary: palette.amber[700],
   },
   tones: {
     neutral: { bg: palette.slate[800], fg: palette.slate[200], border: palette.slate[700] },
