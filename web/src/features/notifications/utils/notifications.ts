@@ -23,8 +23,5 @@ export function targetPath({ type, referenceId }: AppNotification, roles: Role[]
   }
 }
 
-/** One list without duplicates, newest first. `latest` wins when both have the same notification. */
-export function mergeNotifications(current: AppNotification[], latest: AppNotification[]): AppNotification[] {
-  const byId = new Map([...current, ...latest].map((n) => [n.id, n]))
-  return [...byId.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-}
+// Used by the mobile app too, so it lives in shared/src/rules/notifications.ts.
+export { mergeNotifications } from '@qvorum/shared'

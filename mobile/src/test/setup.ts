@@ -1,6 +1,7 @@
 // Runs before every test file: an in-memory secure store, and no request without a prepared answer.
 import { tokenStore } from '@/lib/api';
-import { installFakeServer } from './server';
+import { resetLive } from './live';
+import { installFakeServer, respond } from './server';
 
 jest.mock('expo-secure-store', () => {
   const values = new Map<string, string>();
@@ -10,7 +11,12 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
+// No real WebSocket in tests: './live' plays the server's part.
+jest.mock('@/features/notifications/api/liveNotifications', () => jest.requireActual('./live'));
+
 beforeEach(() => {
   tokenStore.set(null);
   installFakeServer();
+  resetLive();
+  respond('GET /notifications', 200, []); // every page of a resident asks for them
 });

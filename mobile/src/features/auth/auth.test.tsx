@@ -98,7 +98,7 @@ describe('first login', () => {
     respond('PUT /me/password', 204);
     await fill('Temp1234', 'Better1234');
     expect(await homeTab()).toBeTruthy();
-    expect(requests.at(-1)).toMatchObject({ body: { currentPassword: 'Temp1234', newPassword: 'Better1234' } });
+    expect(requests.find((r) => r.route === 'PUT /me/password')).toMatchObject({ body: { currentPassword: 'Temp1234', newPassword: 'Better1234' } });
   });
 
   it('keeps the user logged in when the temporary password is wrong', async () => {
@@ -151,7 +151,7 @@ describe('saved session', () => {
     await openApp('/more');
     await press(strings.auth.logOut);
     expect(await screen.findByRole('button', { name: strings.auth.logIn })).toBeTruthy();
-    await waitFor(() => expect(requests.at(-1)).toMatchObject({ route: 'POST /auth/logout', token: 'jwt-1' }));
+    await waitFor(() => expect(requests.find((r) => r.route === 'POST /auth/logout')?.token).toBe('jwt-1'));
     expect(tokenStore.get()).toBeNull();
   });
 });

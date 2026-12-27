@@ -1,1 +1,1 @@
-export { NotReady as default } from '@/components/NotReady';
+export { NotificationsScreen as default } from '@/features/notifications';

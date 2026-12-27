@@ -2,6 +2,7 @@ import { strings } from '@qvorum/shared';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/Icon';
+import { useNotifications } from '@/features/notifications';
 import { useHeaderOptions } from '@/lib/navigation';
 import { useTheme } from '@/lib/theme';
 
@@ -21,6 +22,7 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const header = useHeaderOptions();
+  const { unreadCount } = useNotifications();
   return (
     <Tabs
       screenOptions={{
@@ -40,7 +42,14 @@ export default function TabsLayout() {
         <Tabs.Screen
           key={name}
           name={name}
-          options={{ title, tabBarLabel: label, tabBarIcon: ({ color }) => <Icon name={icon} color={color} /> }}
+          options={{
+            title,
+            tabBarLabel: label,
+            tabBarIcon: ({ color }) => <Icon name={icon} color={color} />,
+            // The notifications are on the More tab.
+            tabBarBadge: name === 'more' && unreadCount > 0 ? unreadCount : undefined,
+            tabBarBadgeStyle: { backgroundColor: colors.danger, color: colors.surface },
+          }}
         />
       ))}
     </Tabs>

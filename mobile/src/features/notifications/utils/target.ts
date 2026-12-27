@@ -1,0 +1,29 @@
+import type { AppNotification } from '@qvorum/shared';
+import type { Href } from 'expo-router';
+
+export interface Target {
+  href: Href;
+  /** One of the pages in the tab bar. */
+  isTab: boolean;
+}
+
+/** The page of the item a notification is about, or null when residents have none for it. */
+export function targetOf({ type, referenceId }: AppNotification): Target | null {
+  switch (type) {
+    // The address of a bill has its month, and referenceId is the bill's id: open the list instead.
+    case 'DUE_DATE':
+      return { href: '/bills', isTab: true };
+    // The list, until the page of one vote is built (UC9).
+    case 'NEW_VOTE':
+      return { href: '/votes', isTab: true };
+    case 'NEW_ANNOUNCEMENT':
+      return referenceId === null
+        ? { href: '/notices', isTab: true }
+        : { href: { pathname: '/notices/[id]', params: { id: referenceId } }, isTab: false };
+    // The list, until the page of one issue is built (UC10).
+    case 'ISSUE_UPDATE':
+      return { href: '/issues', isTab: false };
+    default:
+      return null;
+  }
+}

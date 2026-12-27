@@ -4,8 +4,9 @@ import { useRouter, type Href } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { AppText, Button } from '@/components/ui';
+import { AppText, Badge, Button } from '@/components/ui';
 import { useAuth } from '@/features/auth';
+import { useNotifications } from '@/features/notifications';
 import { makeStyles } from '@/lib/theme';
 
 const { residentNav } = strings;
@@ -21,6 +22,7 @@ const PAGES: { href: Href; label: string; icon: IconName }[] = [
 
 export function MoreScreen() {
   const { user, logout } = useAuth();
+  const { unreadCount } = useNotifications();
   const router = useRouter();
   const styles = useStyles();
 
@@ -44,6 +46,11 @@ export function MoreScreen() {
             style={({ pressed }) => [styles.row, index > 0 && styles.divider, pressed && styles.pressed]}>
             <Icon name={icon} />
             <AppText style={styles.label}>{label}</AppText>
+            {href === '/notifications' && unreadCount > 0 ? (
+              <View>
+                <Badge tone="danger">{strings.notifications.unreadCount(unreadCount)}</Badge>
+              </View>
+            ) : null}
             <Icon name="open" size={20} />
           </Pressable>
         ))}

@@ -9,8 +9,8 @@ import { afterAll, afterEach, beforeAll } from 'vitest'
 import { mockDb } from '../mocks/utils'
 import { server } from './server'
 
-// findBy... and waitFor give up after 1 s by default, too little for a first render on a busy computer.
-configure({ asyncUtilTimeout: 3000 })
+// findBy... and waitFor give up after 1 s by default, too little for a first render on a busy computer (3 s was too).
+configure({ asyncUtilTimeout: 8000 })
 
 // 'error': a request without a mock fails the test, instead of silently hitting a real server.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))

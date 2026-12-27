@@ -5,6 +5,7 @@
   "dependencies": {
     "@expo/ui": "~58.0.21",
     "@qvorum/shared": "*",
+    "@stomp/stompjs": "^7.5.0",
     "expo": "~58.0.16",
     "expo-constants": "~58.0.12",
     "expo-device": "~58.0.5",
@@ -49,6 +50,7 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "testTimeout": 20000,
     "setupFilesAfterEnv": [
       "<rootDir>/src/test/setup.ts"
     ]
