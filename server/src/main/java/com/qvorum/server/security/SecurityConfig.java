@@ -3,6 +3,7 @@ package com.qvorum.server.security;
 import com.qvorum.server.monitoring.ClientRegistry;
 import com.qvorum.server.monitoring.RequestLogService;
 import com.qvorum.server.monitoring.RequestLoggingFilter;
+import com.qvorum.server.monitoring.ServerState;
 import com.qvorum.server.repository.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -42,7 +43,8 @@ public class SecurityConfig {
             JwtService jwtService,
             UserRepository userRepository,
             ClientRegistry clientRegistry,
-            RequestLogService requestLogService) throws Exception {
+            RequestLogService requestLogService,
+            ServerState serverState) throws Exception {
 
         JwtAuthenticationFilter jwtFilter = new JwtAuthenticationFilter(jwtService, userRepository, clientRegistry);
         RequestLoggingFilter loggingFilter = new RequestLoggingFilter(requestLogService, clientRegistry);
@@ -73,7 +75,8 @@ public class SecurityConfig {
                                         "You are not allowed to do this.")))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(loggingFilter, JwtAuthenticationFilter.class)
-                .addFilterAfter(new TemporaryPasswordFilter(), RequestLoggingFilter.class);
+                .addFilterAfter(new StoppedServerFilter(serverState), RequestLoggingFilter.class)
+                .addFilterAfter(new TemporaryPasswordFilter(), StoppedServerFilter.class);
         return http.build();
     }
 

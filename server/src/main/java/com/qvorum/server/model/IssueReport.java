@@ -68,6 +68,17 @@ public class IssueReport {
         this.history.add(new IssueStatusChange(status, null, createdAt));
     }
 
+    public void assign(ServiceCompany company, String comment) {
+        this.serviceCompany = company;
+        moveTo(IssueStatus.IN_PROGRESS, comment);
+    }
+
+    public void moveTo(IssueStatus newStatus, String comment) {
+        this.status = newStatus;
+        this.history.add(new IssueStatusChange(
+                newStatus, comment, LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS)));
+    }
+
     public Long getId() { return id; }
     public Long getAssociationId() { return associationId; }
     public Apartment getApartment() { return apartment; }

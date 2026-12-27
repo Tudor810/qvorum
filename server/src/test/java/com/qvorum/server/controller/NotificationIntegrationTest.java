@@ -13,7 +13,7 @@ import com.qvorum.server.model.NotificationType;
 import com.qvorum.server.model.Role;
 import com.qvorum.server.model.User;
 import com.qvorum.server.repository.UserRepository;
-import com.qvorum.server.service.NotificationService;
+import com.qvorum.server.service.community.NotificationService;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Set;

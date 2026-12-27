@@ -1,12 +1,12 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.CreateUserRequest;
-import com.qvorum.server.dto.EditUserRequest;
-import com.qvorum.server.dto.UserCredentialsRequest;
-import com.qvorum.server.dto.UserDto;
+import com.qvorum.server.dto.account.CreateUserRequest;
+import com.qvorum.server.dto.account.EditUserRequest;
+import com.qvorum.server.dto.account.UserCredentialsRequest;
+import com.qvorum.server.dto.account.UserDto;
 import com.qvorum.server.model.Role;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.UserService;
+import com.qvorum.server.service.account.UserService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;

@@ -119,10 +119,10 @@ server/
 com.qvorum.server
 ├─ QvorumServerApplication.java   entry point
 ├─ controller/    HTTP endpoints
-├─ service/       business logic
+├─ service/       business logic, grouped by area
 ├─ repository/    database access
 ├─ model/         database entities
-├─ dto/           JSON objects exchanged with clients
+├─ dto/           JSON objects exchanged with clients, grouped by area
 ├─ security/      login, tokens, password hashing, access rules
 ├─ exception/     errors and how they become HTTP responses
 ├─ config/        application-wide configuration
@@ -183,7 +183,18 @@ This is where the application really lives: calculating the maintenance list fro
 - throw an `ApiException` when something is not allowed or not found;
 - return **DTOs**, never entities.
 
-*Example:* [`AuthService`](src/main/java/com/qvorum/server/service/AuthService.java) finds the user by email, checks the password hash and creates a token.
+The services are grouped by the same areas as the DTOs:
+
+| Package | Contains |
+| --- | --- |
+| `service.account` | login, registration, profile, user accounts, passwords |
+| `service.building` | associations, staircases, apartments, meters, occupants, and the checks of what the caller may access |
+| `service.billing` | invoices, maintenance bills, payments, penalties, arrears |
+| `service.community` | announcements, notifications, votes, issue reports, service companies |
+| `service.management` | approvals, deadlines, statistics, exports |
+| `service.support` | helpers used by all the others: CSV files, photos, periods, sorting, retried transactions |
+
+*Example:* [`AuthService`](src/main/java/com/qvorum/server/service/account/AuthService.java) finds the user by email, checks the password hash and creates a token.
 
 #### `repository/`: database access
 
@@ -207,7 +218,17 @@ One class per database table, matching the ERD. Fields map to columns (`password
 
 The DTOs must match the TypeScript types in [`shared/src/types`](../shared/src/types) **field by field**, because the web and mobile apps read exactly those names. When you add or rename a DTO field, the matching TypeScript type changes too.
 
-*Examples:* [`LoginRequest`](src/main/java/com/qvorum/server/dto/LoginRequest.java), [`LoginResponse`](src/main/java/com/qvorum/server/dto/LoginResponse.java), [`UserDto`](src/main/java/com/qvorum/server/dto/UserDto.java) (with a `from(entity)` method that does the conversion).
+The DTOs are grouped by area, requests and responses together:
+
+| Package | Contains |
+| --- | --- |
+| `dto.account` | login, registration, profile, user accounts |
+| `dto.building` | associations, staircases, apartments, meters, readings, occupants |
+| `dto.billing` | invoices, maintenance bills, payments, receipts, arrears |
+| `dto.community` | announcements, notifications, votes, issue reports, service companies |
+| `dto.management` | approvals, deadlines, statistics |
+
+*Examples:* [`LoginRequest`](src/main/java/com/qvorum/server/dto/account/LoginRequest.java), [`LoginResponse`](src/main/java/com/qvorum/server/dto/account/LoginResponse.java), [`UserDto`](src/main/java/com/qvorum/server/dto/account/UserDto.java) (with a `from(entity)` method that does the conversion).
 
 #### `security/`: authentication and authorization
 
@@ -231,11 +252,11 @@ Configuration that is not tied to one feature: [`CorsConfig`](src/main/java/com/
 
 #### `monitoring/`: what the system administrator observes
 
-State that exists only while the server runs, for UC24 and UC25: [`ClientRegistry`](src/main/java/com/qvorum/server/monitoring/ClientRegistry.java) keeps the list of connected clients. The request/response history and connection/disconnection events will be recorded here as well.
+State that exists only while the server runs, for UC23 to UC25: [`ServerState`](src/main/java/com/qvorum/server/monitoring/ServerState.java) knows whether the server is stopped, since when it runs and how many requests it served, and [`ClientRegistry`](src/main/java/com/qvorum/server/monitoring/ClientRegistry.java) keeps the list of connected clients. The request/response history and connection/disconnection events will be recorded here as well.
 
 #### `console/`: the system administrator's commands
 
-[`AdminConsole`](src/main/java/com/qvorum/server/console/AdminConsole.java) starts when the server is ready and reads commands typed in the terminal (`help`, `status`, `clients`, `exit`). It runs on its own thread, so the server keeps answering HTTP requests while the console waits for input. It reads from `monitoring/` and never accesses the database directly.
+[`AdminConsole`](src/main/java/com/qvorum/server/console/AdminConsole.java) starts when the server is ready and reads commands typed in the terminal (`help`, `status`, `stop`, `start`, `clients`, `disconnect`, `history`, `export`, `exit`). It runs on its own thread, so the server keeps answering HTTP requests while the console waits for input. It reads from `monitoring/` and never accesses the database directly. The tests turn it off with `qvorum.console.enabled=false` (`src/test/resources/config/application.properties`), because Maven talks to the tests through the same standard input.
 
 ---
 
@@ -274,7 +295,10 @@ The database is **PostgreSQL**. Its tables are created by **Flyway** from the SQ
 - `V8__seed_demo_votes.sql` adds two open votes and a finished one to the demo association. The open ones end 30 days after the migration runs;
 - `V9__seed_demo_bills.sql` adds the bills of the last four months to the demo association. The oldest is paid; the others are unpaid and carried over as arrears;
 - `V10__keep_history_of_removed_meters.sql` adds `meters.removed_at`, set when a meter with readings is removed;
-- `V11__ignore_case_in_unique_values.sql` makes emails, apartment numbers and meter serial numbers unique ignoring upper and lower case, and fiscal codes unique with or without `RO`. If a database already has such duplicates, the server does not start until they are corrected.
+- `V11__ignore_case_in_unique_values.sql` makes emails, apartment numbers and meter serial numbers unique ignoring upper and lower case, and fiscal codes unique with or without `RO`. If a database already has such duplicates, the server does not start until they are corrected;
+- `V12__save_payer_name_on_payments.sql` adds `payments.payer_name`; earlier payments get the name their receipt showed until then;
+- `V13__add_phones_to_test_users.sql` gives the test accounts a phone;
+- `V14__keep_results_of_closed_votes.sql` adds `votes.eligible_apartments`, the number of apartments when a vote closes, and allows one approval request per vote.
 
 Every table exists from V4 on, but an entity class is written only when a feature first uses that table (Hibernate validates only the tables that have an entity).
 
@@ -363,8 +387,8 @@ Example: announcements (UC14, "Manage announcements").
 1. **Database:** add `V4__create_announcements.sql` with the `CREATE TABLE announcements (...)` statement from the ERD.
 2. **Entity:** `model/Announcement.java` with `@Entity`, fields matching the columns, relationships (e.g. `@ManyToOne` to the author).
 3. **Repository:** `repository/AnnouncementRepository.java` extending `JpaRepository<Announcement, Long>`, plus query methods you need (`findAllByOrderByPublishedAtDesc()`).
-4. **DTOs:** `dto/AnnouncementDto.java` for responses and `dto/CreateAnnouncementRequest.java` for input, with validation annotations. Add the matching TypeScript types to `shared/src/types`.
-5. **Service:** `service/AnnouncementService.java` with methods like `list()`, `create(request, author)`; check permissions and rules here and throw `ApiException` when something is not allowed.
+4. **DTOs:** `dto/community/AnnouncementDto.java` for responses and `dto/community/AnnouncementRequest.java` for input, with validation annotations. Add the matching TypeScript types to `shared/src/types`.
+5. **Service:** `service/community/AnnouncementService.java` with methods like `list()`, `create(request, author)`; check permissions and rules here and throw `ApiException` when something is not allowed.
 6. **Controller:** `controller/AnnouncementController.java` with `@RequestMapping("/announcements")`, `@GetMapping`, `@PostMapping`, each calling one service method.
 7. **Client side:** add the endpoint functions in `shared/src/api/` so the web and mobile apps can call them.
 
@@ -385,7 +409,7 @@ Already in place (phase 0):
 - **Profile:** `GET /me` and `PUT /me` show and edit the user's own details. `PUT /me/credentials` changes the email and/or the password. The confirmation is sent inside the database transaction, so if it fails, the change is undone and the client gets a 502; the other sessions end only after the change is saved. The email goes to the previous address, so the owner finds out about a change they did not make. The SMS is skipped when the user has no phone. SMTP calls stop after 5 seconds without an answer.
 - **Notifications (UC4):** a feature calls `NotificationService.send(userId, type, title, message, referenceId)`. The notification is saved, and only after the transaction succeeds does `LiveNotificationSender` push it to the user's open apps. `/ws` takes the token from the address, because browsers cannot add headers to a WebSocket; clients can only listen (`ListenOnlyInterceptor`). `LiveConnections` closes the connections of a session that ends. Times are stored in UTC. Heartbeats every 10 seconds detect a lost connection.
 - **Current association:** `CurrentAssociation.getId(currentUser)` gives the association a request is about: for administrators the one in `X-Association-Id`, after checking that they manage it; for everyone else their own, ignoring the header. Every service that reads or changes an association's data starts with it.
-- **Announcements (UC14):** `AnnouncementService` publishes, edits and deletes announcements and notifies the residents when one is published or changed. A change also deletes the read confirmations.
+- **Announcements (UC14):** `AnnouncementService` publishes, edits and deletes announcements and notifies the residents when one is published. An edit notifies them again and deletes the read confirmations only with `askToConfirmAgain: true`.
 - **Notice board (UC3):** residents filter announcements by type and confirm reading them. The database keeps one confirmation per resident, so a repeated one is ignored and the first date stays.
 - **Apartment access:** `ApartmentAccess.find(currentUser, apartmentId)` returns the apartment only if the caller may see it: residents their own, administrators those of the selected association. Every service with an apartment id in its address starts with it.
 - **Apartments and meters (UC12):** `ApartmentService` lists, adds, edits and deletes apartments; `ApartmentMeters` makes the installed meters match the list in the request. A removed meter that has readings is only marked with `removed_at`, so queries for installed meters must ask for `RemovedAtIsNull`.
@@ -393,20 +417,28 @@ Already in place (phase 0):
 - **Meter readings (UC5):** `MeterService.submitReading` checks the reading period and the previous reading, then saves this month's reading or replaces it. The meter's row is locked meanwhile, so two readings sent at once cannot both be the first of the month. The old photo is deleted only after the new reading is saved.
 - **Photo links:** `PhotoLinks.create(path)` makes the `photoUrl` the apps receive. The link is signed with `jwt.secret` and expires after an hour; `PhotoController` refuses it if any part was changed.
 - **Issue reports (UC10):** `IssueService.report` saves the report with its first history entry and notifies the administrator, all in one transaction. The list shows only the resident's own apartment; the details are also open to the administrator and the president of the building.
+- **Managing issues (UC17):** `IssueManagementService` assigns a company and changes the status with the issue's row locked. The company is emailed inside the transaction, so if the email fails, nothing is saved. `ServiceCompanyService` manages the companies; a company cannot be deleted while it works on an issue.
 - **Votes (UC9):** `VoteService.cast` saves the apartment's ballot with `ON CONFLICT DO NOTHING`: the database accepts only the first one, so two phones voting at the same moment cannot both count.
+- **Managing votes (UC15):** `VoteService.create` saves the vote and notifies the residents; `close` fixes the number of eligible apartments and creates the `ApprovalRequest` the president decides on in UC22. Closing locks the vote's row and voting shares that lock, so a ballot is either counted before the closing or refused.
+- **Approvals (UC22):** `ApprovalService` lists the requests and saves the president's decision with the request's row locked, so only the first of two decisions counts. For a vote it also changes the vote's status and notifies the residents and the administrator. For an expense it changes the invoice's status and notifies only the administrator.
+- **Invoices (UC16):** `InvoiceService` adds, edits and deletes invoices with the association's row locked. An amount above the threshold creates an `ApprovalRequest`; a later change deletes it and asks again, so the president never approves an amount they did not see. Each change also deletes the draft bill of that month. `MeterType.forInvoiceCategory` links the categories of consumption invoices to the meters.
+- **Maintenance bill (UC16):** `BillCalculator` turns the invoices, readings, occupants, shares and unpaid months into one `BillItem` per apartment; it saves nothing. `AmountSplitter` and `Penalty` hold the formulas and have their own unit tests. `BillPublishingService` saves the draft and publishes it: it first ends the card payments still waiting, then locks the association and its apartments, repeats the calculation and publishes only if the result is the same as the preview. Readings and occupancy declarations share the association's lock, so none can slip in while a bill is published.
+- **Arrears and cash payments (UC19):** `ArrearsService` only reads: for each late month it applies `Penalty` to the month's own costs. For a past date it also includes the months paid later; a month counts as paid from the first successful payment of its bill or of a newer one. `CashPaymentService` ends the waiting card payments of the apartment, then saves the cash payment with the apartment's row locked, so cash and card cannot both pay the same bill.
+- **Statistics (UC20):** `StatisticsService` returns the numbers for the charts. The database adds them up (`sumConsumption`, `sumByCategory`, `sumCollections`); the service checks the period, fills the months without data with 0 and calculates the percentages.
+- **Exports (UC21):** `ExportService` writes the three lists as `CsvFile`, the class every CSV goes through: it adds the separator, the BOM, the comma in amounts, the quotes and the protection against formulas. `CsvResponse` turns it into a download.
+- **Deadlines (UC18):** `DeadlineService` manages the calendar. `DeadlineReminders` runs by itself every 10 minutes (`qvorum.deadlines.check-interval`, first time after `qvorum.deadlines.first-check`), sends the reminders that are due and remembers them in `reminded_at`. Its method that takes the time as a parameter lets the tests choose the day and the hour.
 - **Bills and receipts (UC7):** `BillService` only reads: published bills, payments, receipts and the CSV export. Amounts are `long` in bani; only the CSV shows RON. `ApartmentAccess.findForBilling` also lets the president see the whole building.
 - **Online payments (UC8):** `PaymentService` works with the `PaymentGateway` interface; `StripePaymentGateway` implements it with three calls to Stripe. The card details go from the page straight to Stripe. After the card step the server asks Stripe for the result and never trusts the page. The apartment's row is locked meanwhile, so two tabs cannot start two payments. `PaymentSettlement` checks the payments still waiting every 5 minutes (`qvorum.payments.check-interval`), in case the page was closed after the card was charged.
   - Keys: `STRIPE_SECRET_KEY=sk_test_...` in `server/.env` and `VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...` in `web/.env`, both from the same Stripe account in test mode. Never commit them and never use `sk_live_` keys.
   - Test cards: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined; any future date and any 3-digit code.
+- **Server state (UC23):** `stop` in the console does not end the program; `StoppedServerFilter` answers 503 to every request until `start`, and `LiveConnections` closes the WebSockets with 1001. The filter runs before the login check but after `RequestLoggingFilter`, so refused requests are in the history. Sessions are kept and scheduled work continues.
 - **Client sessions:** each login creates a client session in `ClientRegistry`, and its id is stored in the token. Logout, or `disconnect <id>` in the console, ends the session and the token stops working at once. Sessions live in memory, so restarting the server logs everyone out.
-- **Request history:** `RequestLoggingFilter` writes every request (method, path, status, duration, client, user) and every connect/disconnect to `request_logs`.
+- **Connected clients (UC24):** `clients` in the console prints `ClientRegistry` as a table (`TextTable`). `ClientDevice` keeps the address and the app of each login; `ClientApp` recognizes browsers by the `User-Agent` header, and everything else counts as the mobile app. `ExpiredSessions` ends the sessions whose token has expired, once a minute (`qvorum.sessions.check-interval`).
+- **Request history:** `RequestLoggingFilter` writes every request (method, path, status, duration, client, user) and every connect/disconnect to `request_logs`. In the console, `history` shows the events of a period and `export` saves them to a CSV file (UC25): `HistoryCommands` reads the command, `RequestHistory` finds the events and writes the file. A relative file name is saved in the folder the server was started from. The file contains emails, so never commit it.
 - **Email and SMS:** `EmailService` (SMTP; in development Mailpit from `docker-compose.yml` catches every email, see http://localhost:8025) and `SmsService` (writes to the log for now), both in `integration/`.
 - **Photo uploads:** `FileStorageService` stores JPEG/PNG files under `UPLOAD_DIR` and returns the relative path to save in the database.
 - **Tests:** `./mvnw test` starts its own PostgreSQL in Docker (Testcontainers), so Docker must be running, but the development database is never touched.
 
 Next steps:
 
-- **Server state (UC23):** console commands to stop and resume accepting client requests (e.g. answer 503 while stopped).
-- **Request history export (UC25):** a console command that prints the history for a period and saves it to CSV.
-- **Domain features:** invoices and maintenance lists, cash payments, issue management, creating votes, deadline calendar, statistics, following the ERD.
 - **Tests:** service tests with fake repositories for each new feature.

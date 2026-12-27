@@ -20,13 +20,16 @@ public class LiveConnections implements WebSocketHandlerDecoratorFactory {
 
     private static final Logger log = LoggerFactory.getLogger(LiveConnections.class);
     private static final CloseStatus CLOSED_BY_ADMINISTRATOR = new CloseStatus(4001);
+    private static final CloseStatus SERVER_STOPPED = CloseStatus.GOING_AWAY;
     private static final CloseStatus SESSION_ENDED = CloseStatus.POLICY_VIOLATION;
 
     private final Map<String, WebSocketSession> connections = new ConcurrentHashMap<>();
     private final ClientRegistry clientRegistry;
+    private final ServerState serverState;
 
-    public LiveConnections(ClientRegistry clientRegistry) {
+    public LiveConnections(ClientRegistry clientRegistry, ServerState serverState) {
         this.clientRegistry = clientRegistry;
+        this.serverState = serverState;
     }
 
     @Override
@@ -36,7 +39,7 @@ public class LiveConnections implements WebSocketHandlerDecoratorFactory {
             public void afterConnectionEstablished(WebSocketSession connection) throws Exception {
                 super.afterConnectionEstablished(connection);
                 connections.put(connection.getId(), connection);
-                closeIfSessionAlreadyEnded(connection);
+                closeIfNoLongerAllowed(connection);
             }
 
             @Override
@@ -57,7 +60,16 @@ public class LiveConnections implements WebSocketHandlerDecoratorFactory {
         }
     }
 
-    private void closeIfSessionAlreadyEnded(WebSocketSession connection) {
+    @EventListener(ServerStopped.class)
+    public void closeAllConnections() {
+        connections.values().forEach(connection -> close(connection, SERVER_STOPPED));
+    }
+
+    private void closeIfNoLongerAllowed(WebSocketSession connection) {
+        if (!serverState.isRunning()) {
+            close(connection, SERVER_STOPPED);
+            return;
+        }
         String clientId = clientIdOf(connection);
         if (!clientRegistry.isConnected(clientId)) {
             close(connection, clientRegistry.wasClosedByAdministrator(clientId)

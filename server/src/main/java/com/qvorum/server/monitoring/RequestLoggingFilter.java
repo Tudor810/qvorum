@@ -42,7 +42,7 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             String clientId = user == null ? null : user.clientId();
             Long userId = user == null ? null : user.userId();
             if (clientId != null) {
-                clientRegistry.touch(clientId);
+                clientRegistry.touch(clientId, user.email(), user.roles());
             }
             requestLogService.recordRequest(clientId, userId, request.getMethod(), request.getRequestURI(),
                     response.getStatus(), System.currentTimeMillis() - start);

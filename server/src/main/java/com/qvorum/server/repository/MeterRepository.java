@@ -1,6 +1,7 @@
 package com.qvorum.server.repository;
 
 import com.qvorum.server.model.Meter;
+import com.qvorum.server.model.MeterType;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
@@ -13,6 +14,8 @@ public interface MeterRepository extends JpaRepository<Meter, Long> {
     List<Meter> findByApartmentIdAndRemovedAtIsNullOrderById(Long apartmentId);
 
     List<Meter> findByApartmentIdInAndRemovedAtIsNullOrderById(Collection<Long> apartmentIds);
+
+    List<Meter> findByApartmentAssociationIdAndTypeIn(Long associationId, Collection<MeterType> types);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Meter> findAndLockByApartmentIdAndRemovedAtIsNull(Long apartmentId);

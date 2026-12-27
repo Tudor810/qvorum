@@ -1,14 +1,15 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.LoginRequest;
-import com.qvorum.server.dto.LoginResponse;
-import com.qvorum.server.dto.RegisterRequest;
-import com.qvorum.server.dto.RegisterResponse;
-import com.qvorum.server.dto.UserDto;
-import com.qvorum.server.dto.VerifyEmailRequest;
+import com.qvorum.server.dto.account.LoginRequest;
+import com.qvorum.server.dto.account.LoginResponse;
+import com.qvorum.server.dto.account.RegisterRequest;
+import com.qvorum.server.dto.account.RegisterResponse;
+import com.qvorum.server.dto.account.UserDto;
+import com.qvorum.server.dto.account.VerifyEmailRequest;
+import com.qvorum.server.monitoring.ClientDevice;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.AuthService;
-import com.qvorum.server.service.RegistrationService;
+import com.qvorum.server.service.account.AuthService;
+import com.qvorum.server.service.account.RegistrationService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -39,7 +40,7 @@ public class AuthController {
     /** POST /auth/login: open to everyone (see SecurityConfig). */
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
-        return authService.login(request, http.getRemoteAddr());
+        return authService.login(request, ClientDevice.of(http));
     }
 
     @PostMapping("/register")
@@ -50,7 +51,7 @@ public class AuthController {
 
     @PostMapping("/verify-email")
     public LoginResponse verifyEmail(@Valid @RequestBody VerifyEmailRequest request, HttpServletRequest http) {
-        return registrationService.verifyEmail(request.token(), http.getRemoteAddr());
+        return registrationService.verifyEmail(request.token(), ClientDevice.of(http));
     }
 
     /** POST /auth/logout: answers 204 No Content; the token cannot be used afterwards. */

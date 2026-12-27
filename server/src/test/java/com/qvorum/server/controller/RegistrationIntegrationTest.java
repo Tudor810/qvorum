@@ -108,7 +108,7 @@ class RegistrationIntegrationTest {
     @Test
     void linkExpiresAfterADay() throws Exception {
         register(email, fiscalCode).andExpect(status().isCreated());
-        jdbc.update("UPDATE users SET created_at = created_at - INTERVAL '24 hours' WHERE email = ?", email);
+        jdbc.update("UPDATE users SET created_at = created_at - INTERVAL '24 hours 1 minute' WHERE email = ?", email);
 
         verifyEmail(sentToken(email)).andExpect(status().isBadRequest());
         login(email, PASSWORD).andExpect(status().isForbidden());

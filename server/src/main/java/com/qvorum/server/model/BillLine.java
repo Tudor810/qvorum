@@ -26,6 +26,11 @@ public class BillLine {
     protected BillLine() {
     }
 
+    public BillLine(Invoice invoice, long amount) {
+        this.invoice = invoice;
+        this.amount = amount;
+    }
+
     public Long getId() { return id; }
     public Invoice getInvoice() { return invoice; }
     public long getAmount() { return amount; }

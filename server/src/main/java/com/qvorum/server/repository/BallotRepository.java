@@ -13,6 +13,8 @@ public interface BallotRepository extends JpaRepository<Ballot, Long> {
 
     List<Ballot> findByApartmentId(Long apartmentId);
 
+    boolean existsByApartmentId(Long apartmentId);
+
     @Modifying
     @Query(value = "INSERT INTO ballots (vote_id, option_id, apartment_id, cast_at) "
             + "VALUES (:voteId, :optionId, :apartmentId, :castAt) "

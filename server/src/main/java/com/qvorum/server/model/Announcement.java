@@ -11,7 +11,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
-import java.util.Objects;
 import org.hibernate.annotations.Formula;
 
 @Entity
@@ -51,19 +50,15 @@ public class Announcement {
         this.publishedAt = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
     }
 
-    public boolean edit(String newTitle, String newContent, AnnouncementType newType, LocalDate newEventDate) {
-        boolean changed = !title.equals(newTitle)
-                || !content.equals(newContent)
-                || type != newType
-                || !Objects.equals(eventDate, newEventDate);
+    public void edit(String newTitle, String newContent, AnnouncementType newType, LocalDate newEventDate) {
         this.title = newTitle;
         this.content = newContent;
         this.type = newType;
         this.eventDate = newEventDate;
-        if (changed) {
-            this.readCount = 0;
-        }
-        return changed;
+    }
+
+    public void forgetReads() {
+        this.readCount = 0;
     }
 
     public Long getId() { return id; }

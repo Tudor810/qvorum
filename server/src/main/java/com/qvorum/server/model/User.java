@@ -137,6 +137,7 @@ public class User {
     public Apartment getApartment() { return apartment; }
     public String getFirstName() { return firstName; }
     public String getLastName() { return lastName; }
+    public String getFullName() { return firstName + " " + lastName; }
     public String getEmail() { return email; }
     public String getPhone() { return phone; }
     public String getPasswordHash() { return passwordHash; }

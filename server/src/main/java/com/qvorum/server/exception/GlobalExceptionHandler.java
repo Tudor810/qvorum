@@ -38,6 +38,13 @@ public class GlobalExceptionHandler {
         return error(ex.getStatus(), ex.getMessage());
     }
 
+    @ExceptionHandler(MissingReadingsException.class)
+    public ResponseEntity<Map<String, Object>> handleMissingReadings(MissingReadingsException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("message", ex.getMessage(), "apartments", ex.getApartments()));
+    }
+
     /**
      * A DTO annotated with @Valid failed its constraints (e.g. a blank email). The text for each
      * field is the "message" of its annotation, e.g. {@code @Email(message = "Enter a valid email address.")}.

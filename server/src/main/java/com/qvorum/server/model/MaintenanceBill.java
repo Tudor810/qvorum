@@ -9,6 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "maintenance_bills")
@@ -30,6 +32,18 @@ public class MaintenanceBill {
     private LocalDateTime publishedAt;
 
     protected MaintenanceBill() {
+    }
+
+    public MaintenanceBill(Long associationId, LocalDate month, LocalDate dueDate) {
+        this.associationId = associationId;
+        this.month = month;
+        this.dueDate = dueDate;
+        this.status = BillStatus.DRAFT;
+    }
+
+    public void publish() {
+        this.status = BillStatus.PUBLISHED;
+        this.publishedAt = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
     }
 
     public Long getId() { return id; }

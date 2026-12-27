@@ -1,8 +1,8 @@
 package com.qvorum.server.controller;
 
-import com.qvorum.server.dto.NotificationDto;
+import com.qvorum.server.dto.community.NotificationDto;
 import com.qvorum.server.security.AuthenticatedUser;
-import com.qvorum.server.service.NotificationService;
+import com.qvorum.server.service.community.NotificationService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

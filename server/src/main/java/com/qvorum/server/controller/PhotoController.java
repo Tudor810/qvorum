@@ -1,8 +1,8 @@
 package com.qvorum.server.controller;
 
 import com.qvorum.server.exception.ApiException;
-import com.qvorum.server.service.FileStorageService;
-import com.qvorum.server.service.PhotoLinks;
+import com.qvorum.server.service.support.FileStorageService;
+import com.qvorum.server.service.support.PhotoLinks;
 import java.time.Duration;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;

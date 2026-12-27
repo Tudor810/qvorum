@@ -12,9 +12,13 @@ import com.qvorum.server.model.NotificationType;
 import com.qvorum.server.model.Role;
 import com.qvorum.server.model.User;
 import com.qvorum.server.monitoring.ClientRegistry;
+import com.qvorum.server.monitoring.ExpiredSessions;
+import com.qvorum.server.monitoring.ServerState;
 import com.qvorum.server.repository.UserRepository;
 import com.qvorum.server.security.JwtService;
-import com.qvorum.server.service.NotificationService;
+import com.qvorum.server.service.community.NotificationService;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -60,6 +64,12 @@ class LiveNotificationIntegrationTest {
     ClientRegistry clientRegistry;
 
     @Autowired
+    ExpiredSessions expiredSessions;
+
+    @Autowired
+    ServerState serverState;
+
+    @Autowired
     JwtService jwtService;
 
     @Autowired
@@ -80,6 +90,7 @@ class LiveNotificationIntegrationTest {
 
     @AfterEach
     void closeConnections() throws Exception {
+        serverState.start();
         for (LiveClient client : clients) {
             client.close();
         }
@@ -162,6 +173,39 @@ class LiveNotificationIntegrationTest {
         clientRegistry.forceDisconnect(jwtService.parse(token).clientId());
 
         assertThat(client.waitForCloseCode()).isEqualTo(4001);
+    }
+
+    @Test
+    void expiredSessionClosesTheConnectionWith1008() throws Exception {
+        LiveClient client = subscribe(user, login(user));
+
+        expiredSessions.end(Instant.now().plus(Duration.ofHours(13)));
+
+        assertThat(client.waitForCloseCode()).isEqualTo(1008);
+    }
+
+    @Test
+    void stoppingTheServerClosesEveryConnectionWith1001() throws Exception {
+        LiveClient client = subscribe(user, login(user));
+        LiveClient otherClient = subscribe(otherUser, login(otherUser));
+
+        serverState.stop();
+
+        assertThat(client.waitForCloseCode()).isEqualTo(1001);
+        assertThat(otherClient.waitForCloseCode()).isEqualTo(1001);
+    }
+
+    @Test
+    void connectionIsRefusedWhileStoppedAndWorksAfterStart() throws Exception {
+        String token = login(user);
+
+        serverState.stop();
+        assertThatThrownBy(() -> LiveClient.connect(port, token)).hasStackTraceContaining("503");
+        serverState.start();
+
+        LiveClient client = subscribe(user, token);
+        notificationService.send(user.getId(), NotificationType.NEW_VOTE, "After start", "Message", null);
+        assertThat(client.nextFrame()).contains("After start");
     }
 
     @Test

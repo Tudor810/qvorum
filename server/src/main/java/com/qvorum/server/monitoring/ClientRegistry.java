@@ -1,12 +1,15 @@
 package com.qvorum.server.monitoring;
 
 import com.qvorum.server.model.RequestEventType;
+import com.qvorum.server.model.Role;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.context.ApplicationEventPublisher;
@@ -24,8 +27,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class ClientRegistry {
 
-    public record ClientInfo(String id, Long userId, String email, String address,
-            LocalDateTime connectedAt, LocalDateTime lastSeenAt) {
+    public record ClientInfo(String id, Long userId, String email, Set<Role> roles, ClientDevice device,
+            Instant connectedAt, Instant lastSeenAt) {
     }
 
     /** How long a forced disconnect is remembered: as long as the token could still be valid. */
@@ -49,9 +52,10 @@ public class ClientRegistry {
     }
 
     /** Registers a new client session after a successful login and returns it. */
-    public ClientInfo connect(Long userId, String email, String address) {
-        LocalDateTime now = LocalDateTime.now();
-        ClientInfo client = new ClientInfo(UUID.randomUUID().toString(), userId, email, address, now, now);
+    public ClientInfo connect(Long userId, String email, Set<Role> roles, ClientDevice device) {
+        Instant now = Instant.now();
+        ClientInfo client = new ClientInfo(
+                UUID.randomUUID().toString(), userId, email, Set.copyOf(roles), device, now, now);
         clients.put(client.id(), client);
         requestLogService.recordEvent(client.id(), userId, RequestEventType.CONNECT);
         return client;
@@ -79,6 +83,14 @@ public class ClientRegistry {
         disconnectOtherSessions(userId, null);
     }
 
+    public void disconnectAllConnectedBefore(Instant time) {
+        for (ClientInfo client : list()) {
+            if (client.connectedAt().isBefore(time)) {
+                disconnect(client.id());
+            }
+        }
+    }
+
     /** The system administrator closes a session from the console (UC24). */
     public Optional<ClientInfo> forceDisconnect(String clientId) {
         if (isConnected(clientId)) {
@@ -98,10 +110,9 @@ public class ClientRegistry {
         return clientId != null && clients.containsKey(clientId);
     }
 
-    /** Records that the client has just sent a request. */
-    public void touch(String clientId) {
+    public void touch(String clientId, String email, Set<Role> roles) {
         clients.computeIfPresent(clientId, (id, c) ->
-                new ClientInfo(c.id(), c.userId(), c.email(), c.address(), c.connectedAt(), LocalDateTime.now()));
+                new ClientInfo(c.id(), c.userId(), email, roles, c.device(), c.connectedAt(), Instant.now()));
     }
 
     /** The connected clients, oldest connection first. */
