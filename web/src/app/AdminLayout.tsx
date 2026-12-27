@@ -10,6 +10,7 @@ const NAV = [
   { to: '/admin/apartments', label: strings.adminNav.apartments },
   { to: '/admin/associations', label: strings.adminNav.associations },
   { to: '/admin/profile', label: strings.adminNav.profile },
+  { to: '/admin/users', label: strings.adminNav.users}
 ]
 
 // Frame of every administrator page: like the resident's, with the association selector in the header.

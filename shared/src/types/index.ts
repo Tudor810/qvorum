@@ -356,3 +356,29 @@ export interface RegisterInput {
   administrator: AdministratorInput
   association: AssociationInput
 }
+
+// UC13 – Manage user accounts
+
+/** The accounts an administrator can create. */
+export type AccountRole = Exclude<Role, 'ADMINISTRATOR'>
+
+/** PUT /users/{id}. The email changes through /credentials; the role never changes. */
+export interface UserUpdate {
+  firstName: string
+  lastName: string
+  phone: string
+  /** Only the president may have none. */
+  apartmentId: Id | null
+}
+
+/** POST /users */
+export interface UserInput extends UserUpdate {
+  email: string
+  role: AccountRole
+}
+
+/** PUT /users/{id}/credentials: a new email, a new temporary password, or both. */
+export interface UserCredentialsInput {
+  newEmail: string | null
+  resetPassword: boolean
+}

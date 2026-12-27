@@ -9,6 +9,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
+    // The long forms take almost 5 s, the default limit, and fail when the computer is busy.
+    testTimeout: 15_000,
     // A fixed address, so tests never depend on the developer's .env. The mocks match any host.
     env: { VITE_API_URL: 'http://api.test' },
   },
