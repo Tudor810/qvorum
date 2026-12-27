@@ -404,3 +404,17 @@ export interface AnnouncementReads {
   totalResidents: number
   reads: { userId: Id; name: string; apartmentNumber: string | null; readAt: string }[]
 }
+
+// UC15 – Create votes and view results
+
+/** POST /votes */
+export interface VoteInput {
+  title: string
+  description: string
+  /** At least 2, all different. */
+  options: string[]
+  /** ISO 8601 in UTC, in the future. */
+  deadline: string
+  /** Minimum turnout, a whole percent from 1 to 100. */
+  validationThreshold: number
+}

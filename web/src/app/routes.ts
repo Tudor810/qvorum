@@ -29,6 +29,7 @@ import { AnnouncementPage, NoticeBoardPage } from '../features/notice-board'
 import { NotificationsPage } from '../features/notifications'
 import { OccupantsPage } from '../features/occupants'
 import { ProfilePage } from '../features/profile'
+import { ManagedVotePage, ManagedVotesPage, NewVotePage } from '../features/vote-management'
 import { VotePage, VotesPage } from '../features/votes'
 import { UserFormPage, UsersPage } from '../features/users'
 
@@ -77,6 +78,9 @@ export const routes: RouteObject[] = [
               { path: '/admin/announcements/new', Component: AnnouncementFormPage },
               { path: '/admin/announcements/:id', Component: AnnouncementDetailsPage },
               { path: '/admin/announcements/:id/edit', Component: AnnouncementFormPage },
+              { path: '/admin/votes', Component: ManagedVotesPage },
+              { path: '/admin/votes/new', Component: NewVotePage },
+              { path: '/admin/votes/:id', Component: ManagedVotePage },
             ],
           },
         ],

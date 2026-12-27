@@ -9,6 +9,7 @@ const NAV = [
   { to: '/admin', label: strings.adminNav.overview, end: true },
   { to: '/admin/apartments', label: strings.adminNav.apartments },
   { to: '/admin/announcements', label: strings.adminNav.announcements },
+  { to: '/admin/votes', label: strings.adminNav.votes },
   { to: '/admin/associations', label: strings.adminNav.associations },
   { to: '/admin/profile', label: strings.adminNav.profile },
   { to: '/admin/users', label: strings.adminNav.users}
