@@ -27,6 +27,7 @@ import {
 import { BuildingInvoicesPage, InvoiceFormPage, InvoicesPage } from '../features/billing'
 import { BillPage, BillsPage, PaymentsPage, PayPage, ReceiptPage } from '../features/bills'
 import { DashboardPage } from '../features/dashboard'
+import { ExportsPage } from '../features/exports'
 import { HomePage } from '../features/home'
 import { MeterPage, MetersPage } from '../features/meters'
 import { BuildingIssuePage, BuildingIssuesPage, ManagedIssuePage, ManagedIssuesPage } from '../features/issue-management'
@@ -98,6 +99,7 @@ export const routes: RouteObject[] = [
               { path: '/admin/arrears/:apartmentId', Component: ApartmentArrearsPage },
               { path: '/admin/arrears/:apartmentId/receipts/:id', Component: CashReceiptPage },
               { path: '/admin/statistics', Component: StatisticsPage },
+              { path: '/admin/exports', Component: ExportsPage },
             ],
           },
         ],

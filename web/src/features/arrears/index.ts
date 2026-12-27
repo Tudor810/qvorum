@@ -2,3 +2,4 @@
 export { ApartmentArrearsPage } from './components/ApartmentArrearsPage'
 export { ArrearsPage } from './components/ArrearsPage'
 export { CashReceiptPage } from './components/CashReceiptPage'
+export { isDay, todayIso } from './utils/date'

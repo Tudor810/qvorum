@@ -2,3 +2,4 @@
 export { BuildingInvoicesPage } from './components/BuildingInvoicesPage'
 export { InvoiceFormPage } from './components/InvoiceFormPage'
 export { InvoicesPage } from './components/InvoicesPage'
+export { currentMonth, monthOptions } from './utils/month'
