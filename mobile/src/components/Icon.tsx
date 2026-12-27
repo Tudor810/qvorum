@@ -14,6 +14,7 @@ const ICONS = {
   issues: { ios: 'wrench', android: 'build', web: 'build' },
   notifications: { ios: 'bell', android: 'notifications', web: 'notifications' },
   profile: { ios: 'person', android: 'person', web: 'person' },
+  previous: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
   open: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   show: { ios: 'eye', android: 'visibility', web: 'visibility' },
   hide: { ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' },

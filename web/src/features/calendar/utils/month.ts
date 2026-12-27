@@ -1,18 +1,14 @@
 // The month of the calendar, "2026-12", and its days, "2026-12-28". Counted in UTC, so the clock change moves nothing.
+import { addMonths } from '@qvorum/shared'
 import { todayIso } from '../../arrears'
+
+export { addMonths }
 
 const start = (month: string) => new Date(`${month}-01T00:00:00Z`)
 
 /** The month in the address (?month=2026-12), or the current one when it is missing or wrong. */
 export function parseMonth(value: string | null, today = todayIso()): string {
   return value && /^20\d{2}-(0[1-9]|1[0-2])$/.test(value) ? value : today.slice(0, 7)
-}
-
-/** addMonths('2026-12', 1) → "2027-01" */
-export function addMonths(month: string, count: number): string {
-  const date = start(month)
-  date.setUTCMonth(date.getUTCMonth() + count)
-  return date.toISOString().slice(0, 7)
 }
 
 export function lastDayOf(month: string): string {
