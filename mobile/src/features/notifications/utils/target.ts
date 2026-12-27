@@ -21,9 +21,11 @@ export function targetOf({ type, referenceId }: AppNotification): Target | null 
       return referenceId === null
         ? { href: '/notices', isTab: true }
         : { href: { pathname: '/notices/[id]', params: { id: referenceId } }, isTab: false };
-    // The list, until the page of one issue is built (UC10).
     case 'ISSUE_UPDATE':
-      return { href: '/issues', isTab: false };
+      return {
+        href: referenceId === null ? '/issues' : { pathname: '/issues/[id]', params: { id: referenceId } },
+        isTab: false,
+      };
     default:
       return null;
   }

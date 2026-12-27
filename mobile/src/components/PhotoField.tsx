@@ -14,9 +14,11 @@ interface PhotoFieldProps {
   error?: string | null;
   value: Photo | null;
   onChange: (photo: Photo) => void;
+  /** For an optional photo: shows a button that takes it out again. */
+  onRemove?: () => void;
 }
 
-export function PhotoField({ label, hint, error, value, onChange }: PhotoFieldProps) {
+export function PhotoField({ label, hint, error, value, onChange, onRemove }: PhotoFieldProps) {
   const styles = useStyles();
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -38,6 +40,9 @@ export function PhotoField({ label, hint, error, value, onChange }: PhotoFieldPr
       {value ? <Image source={{ uri: value.uri }} style={styles.preview} accessibilityLabel={strings.issues.photoPreview} /> : null}
       <Button title={t.takePhoto} variant="secondary" onPress={() => void pick('camera')} />
       <Button title={t.choosePhoto} variant="ghost" onPress={() => void pick('gallery')} />
+      {value && onRemove ? (
+        <Button title={strings.issues.removePhoto} variant="ghost" onPress={onRemove} />
+      ) : null}
       <AppText variant="caption" color={message ? 'danger' : 'textMuted'} accessibilityLiveRegion="polite">
         {message ?? hint}
       </AppText>

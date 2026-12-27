@@ -25,6 +25,8 @@ export default function ResidentLayout() {
         <Stack.Screen name="meters/[id]" options={{ title: residentNav.meters }} />
         <Stack.Screen name="occupants" options={{ title: residentNav.occupants }} />
         <Stack.Screen name="issues" options={{ title: residentNav.issues }} />
+        <Stack.Screen name="issues/new" options={{ title: strings.issues.newTitle }} />
+        <Stack.Screen name="issues/[id]" options={{ title: residentNav.issues }} />
         <Stack.Screen name="notifications" options={{ title: residentNav.notifications }} />
         <Stack.Screen name="profile" options={{ title: residentNav.profile }} />
       </Stack>

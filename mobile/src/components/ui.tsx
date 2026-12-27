@@ -102,7 +102,7 @@ export function Field({ label, error, hint, trailing, ...props }: FieldProps) {
           accessibilityHint={error ?? hint}
           placeholderTextColor={theme.colors.textSubtle}
           {...props}
-          style={[styles.input, props.style]}
+          style={[styles.input, props.multiline && styles.multiline, props.style]}
         />
         {trailing}
       </View>
@@ -189,6 +189,11 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.spacing.md,
     color: t.colors.text,
     fontSize: t.fontSize.md,
+  },
+  multiline: {
+    minHeight: 120,
+    paddingVertical: t.spacing.sm,
+    textAlignVertical: 'top',
   },
   badge: {
     alignSelf: 'flex-start',
