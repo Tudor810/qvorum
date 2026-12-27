@@ -1,0 +1,46 @@
+// View: what was reported, the assigned company and every status change. Used by the resident and the administrator.
+import { formatDate, strings, type IssueReport } from '@qvorum/shared'
+import { photoSrc } from '../../../lib/photoSrc'
+import { IssueStatusBadge } from './IssueStatusBadge'
+
+const t = strings.issues
+
+export function IssueDetails({ issue }: { issue: IssueReport }) {
+  return (
+    <>
+      <article className="card stack">
+        <div className="row">
+          <IssueStatusBadge status={issue.status} />
+          <span className="text-sm text-muted">
+            {t.reportedOn} {formatDate(issue.createdAt)} · {t.apartment} {issue.apartmentNumber}
+          </span>
+        </div>
+        <h2>{t.categories[issue.category]}</h2>
+        <p style={{ whiteSpace: 'pre-line' }}>{issue.description}</p>
+        {issue.photoUrl && (
+          <img src={photoSrc(issue.photoUrl)} alt={t.photoAlt} style={{ maxWidth: '100%', borderRadius: 8 }} />
+        )}
+        {issue.serviceCompany && (
+          <p>
+            {t.company}: <strong>{issue.serviceCompany.name}</strong> · {issue.serviceCompany.phone}
+          </p>
+        )}
+      </article>
+
+      <section className="card stack" aria-labelledby="issue-history-title">
+        <h3 id="issue-history-title">{t.history}</h3>
+        <ol className="stack list-plain">
+          {issue.history.map((change) => (
+            <li key={`${change.status}-${change.changedAt}`} className="stack" style={{ gap: 4 }}>
+              <div className="row">
+                <IssueStatusBadge status={change.status} />
+                <span className="text-sm text-muted">{formatDate(change.changedAt)}</span>
+              </div>
+              {change.comment && <p className="text-sm">{change.comment}</p>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </>
+  )
+}

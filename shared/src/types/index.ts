@@ -418,3 +418,26 @@ export interface VoteInput {
   /** Minimum turnout, a whole percent from 1 to 100. */
   validationThreshold: number
 }
+
+// UC17 – Manage issue reports
+
+/** GET /issues: undefined means all. */
+export interface IssueFilter {
+  status?: IssueStatus
+  category?: IssueCategory
+}
+
+/** PUT /issues/{id}/assignment */
+export interface AssignmentInput {
+  serviceCompanyId: Id
+  note: string | null
+}
+
+/** PUT /issues/{id}/status */
+export interface IssueStatusInput {
+  status: IssueStatus
+  comment: string | null
+}
+
+/** POST /service-companies, PUT /service-companies/{id} */
+export type ServiceCompanyInput = Omit<ServiceCompany, 'id'>

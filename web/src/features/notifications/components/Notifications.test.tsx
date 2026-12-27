@@ -131,16 +131,16 @@ describe('the administrator’s notifications', () => {
     )
   })
 
-  it('counts them in the menu, without links to the resident’s pages', async () => {
+  it('counts them in the menu, and opens the administrator’s page of the issue', async () => {
     server.use(http.put('*/notifications/9/read', () => new HttpResponse(null, { status: 204 })))
-    renderRoutes(routes, '/admin')
+    const { router } = renderRoutes(routes, '/admin')
     expect(await screen.findByLabelText(t.unreadCount(1))).toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: new RegExp(strings.adminNav.notifications) }))
 
     const [item] = await items()
     expect(item).toHaveTextContent(newIssue.title)
-    expect(within(item).queryByRole('link')).not.toBeInTheDocument()
-    await userEvent.click(within(item).getByRole('button', { name: t.markRead }))
+    await userEvent.click(within(item).getByRole('link', { name: newIssue.title }))
+    expect(router.state.location.pathname).toBe('/admin/issues/103')
     expect(screen.queryByLabelText(t.unreadCount(1))).not.toBeInTheDocument()
   })
 

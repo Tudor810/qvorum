@@ -24,6 +24,7 @@ import { BillPage, BillsPage, PaymentsPage, PayPage, ReceiptPage } from '../feat
 import { DashboardPage } from '../features/dashboard'
 import { HomePage } from '../features/home'
 import { MeterPage, MetersPage } from '../features/meters'
+import { ManagedIssuePage, ManagedIssuesPage } from '../features/issue-management'
 import { IssuePage, IssuesPage, ReportIssuePage } from '../features/issues'
 import { AnnouncementPage, NoticeBoardPage } from '../features/notice-board'
 import { NotificationsPage } from '../features/notifications'
@@ -82,6 +83,8 @@ export const routes: RouteObject[] = [
               { path: '/admin/votes', Component: ManagedVotesPage },
               { path: '/admin/votes/new', Component: NewVotePage },
               { path: '/admin/votes/:id', Component: ManagedVotePage },
+              { path: '/admin/issues', Component: ManagedIssuesPage },
+              { path: '/admin/issues/:id', Component: ManagedIssuePage },
             ],
           },
         ],

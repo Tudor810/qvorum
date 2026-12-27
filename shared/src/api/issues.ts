@@ -1,5 +1,14 @@
-// UC10 – Report an issue and track its status (docs/api-contract.md).
-import type { Id, IssueInput, IssueReport } from '../types'
+// UC10 – Report an issue and track its status; UC17 – Manage issue reports (docs/api-contract.md).
+import type {
+  AssignmentInput,
+  Id,
+  IssueFilter,
+  IssueInput,
+  IssueReport,
+  IssueStatusInput,
+  ServiceCompany,
+  ServiceCompanyInput,
+} from '../types'
 import type { ApiClient } from './client'
 
 /**
@@ -23,4 +32,41 @@ export function reportIssue(api: ApiClient, { category, description, photo }: Is
   // The React Native shape is accepted by its FormData, but not by the DOM typings.
   if (photo) form.append('photo', photo as Blob)
   return api.postForm<IssueReport>('/issues', form)
+}
+
+/** UC17, administrator and president: the whole building's issues, newest first. */
+export function getIssues(api: ApiClient, { status, category }: IssueFilter = {}) {
+  const query = [status && `status=${status}`, category && `category=${category}`].filter(Boolean).join('&')
+  return api.get<IssueReport[]>(query ? `/issues?${query}` : '/issues')
+}
+
+/**
+ * Emails the issue to the company, sets IN_PROGRESS and notifies the resident. Can be repeated until it is resolved.
+ * 502: the email could not be sent, and nothing was changed.
+ */
+export function assignCompany(api: ApiClient, issueId: Id, input: AssignmentInput) {
+  return api.put<IssueReport>(`/issues/${issueId}/assignment`, input)
+}
+
+/** Only NEW → IN_PROGRESS → RESOLVED; anything else gives 409. The resident is notified. */
+export function changeIssueStatus(api: ApiClient, issueId: Id, input: IssueStatusInput) {
+  return api.put<IssueReport>(`/issues/${issueId}/status`, input)
+}
+
+/** Ordered by name. */
+export function getServiceCompanies(api: ApiClient) {
+  return api.get<ServiceCompany[]>('/service-companies')
+}
+
+export function addServiceCompany(api: ApiClient, input: ServiceCompanyInput) {
+  return api.post<ServiceCompany>('/service-companies', input)
+}
+
+export function updateServiceCompany(api: ApiClient, id: Id, input: ServiceCompanyInput) {
+  return api.put<ServiceCompany>(`/service-companies/${id}`, input)
+}
+
+/** 409 "The company has issues in progress." */
+export function deleteServiceCompany(api: ApiClient, id: Id) {
+  return api.delete<void>(`/service-companies/${id}`)
 }

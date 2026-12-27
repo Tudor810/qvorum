@@ -14,8 +14,9 @@ it('opens the item a notification is about', () => {
   expect(targetPath(about('DEADLINE', 1), ['RESIDENT'])).toBeNull()
 })
 
-it('does not send the administrator to the resident’s pages', () => {
-  expect(targetPath(about('ISSUE_UPDATE', 102), ['ADMINISTRATOR'])).toBeNull()
+it('sends the administrator to their own pages', () => {
+  expect(targetPath(about('ISSUE_UPDATE', 102), ['ADMINISTRATOR'])).toBe('/admin/issues/102')
+  expect(targetPath(about('APPROVAL_RESULT', 1), ['ADMINISTRATOR'])).toBeNull()
 })
 
 it('merges without duplicates, newest first', () => {

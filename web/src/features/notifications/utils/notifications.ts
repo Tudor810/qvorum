@@ -2,9 +2,11 @@ import { ROLES, type AppNotification, type Role } from '@qvorum/shared'
 
 /** The page of the item a notification is about, or null when it has none in this user's part of the app. */
 export function targetPath({ type, referenceId }: AppNotification, roles: Role[]): string | null {
-  // The administrator's notifications are about issues (UC17), deadlines (UC18) and the president's decisions.
-  // Those pages do not exist yet: add their paths here. The ones below are the resident's.
-  if (roles.includes(ROLES.ADMINISTRATOR)) return null
+  // The administrator's own pages. Deadlines get theirs with UC18; the president's decisions have no page.
+  if (roles.includes(ROLES.ADMINISTRATOR)) {
+    if (type !== 'ISSUE_UPDATE') return null
+    return referenceId === null ? '/admin/issues' : `/admin/issues/${referenceId}`
+  }
   switch (type) {
     // The address of a bill has its month, and referenceId is the bill's id: open the list instead.
     case 'DUE_DATE':
