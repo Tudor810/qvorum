@@ -33,7 +33,7 @@ function seedIssues(): IssueReport[] {
       id: 103,
       apartmentNumber,
       category: 'ELEVATOR',
-      description: 'The lift stops between the 4th and 5th floor and the doors do not open for a few seconds.',
+      description: 'The elevator stops between the 4th and 5th floor and the doors do not open for a few seconds.',
       photoUrl: null,
       status: 'NEW',
       serviceCompany: null,

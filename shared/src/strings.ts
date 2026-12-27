@@ -67,10 +67,6 @@ export const strings = {
     profile: 'Profile',
     myApartment: 'My apartment',
   },
-  dashboard: {
-    title: 'Dashboard',
-    welcome: 'Welcome',
-  },
   noticeBoard: {
     title: 'Notice board',
     filterLabel: 'Show',
@@ -103,7 +99,7 @@ export const strings = {
     categories: {
       PLUMBING: 'Plumbing',
       ELECTRICAL: 'Electrical',
-      ELEVATOR: 'Lift',
+      ELEVATOR: 'Elevator',
       OTHER: 'Other',
     },
     statuses: {
@@ -714,7 +710,7 @@ export const strings = {
     billMonth: 'Goes into the bill for',
     category: 'Category',
     chooseCategory: 'Choose…',
-    categoryHint: 'For example Electricity, Cleaning, Lift.',
+    categoryHint: 'For example Electricity, Cleaning, Elevator.',
     amount: 'Amount (RON)',
     amountColumn: 'Amount',
     thresholdHint: (amount: string) => `Above ${amount}, the president has to approve it.`,

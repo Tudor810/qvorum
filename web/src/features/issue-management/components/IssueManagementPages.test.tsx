@@ -1,4 +1,4 @@
-// The issues come from the UC10 mock (src/mocks/issues.ts: 103 new lift, 102 plumbing in progress, 101 resolved).
+// The issues come from the UC10 mock (src/mocks/issues.ts: 103 new elevator, 102 plumbing in progress, 101 resolved).
 // The server has the other endpoints, so each test says what they answer.
 import { strings, type IssueReport, type ServiceCompany, type User } from '@qvorum/shared'
 import { screen, waitFor, within } from '@testing-library/react'
@@ -20,7 +20,7 @@ const newIssue: IssueReport = {
   id: 103,
   apartmentNumber: '1',
   category: 'ELEVATOR',
-  description: 'The lift stops.',
+  description: 'The elevator stops.',
   photoUrl: null,
   status: 'NEW',
   serviceCompany: null,
@@ -66,7 +66,7 @@ describe('the issue table (UC17)', () => {
       }),
     )
     const { router } = renderRoutes(routes, '/admin/issues')
-    expect(await screen.findByRole('rowheader', { name: 'Lift, apartment 1' })).toBeInTheDocument()
+    expect(await screen.findByRole('rowheader', { name: 'Elevator, apartment 1' })).toBeInTheDocument()
 
     await userEvent.selectOptions(screen.getByLabelText(t.status), 'RESOLVED')
     await userEvent.selectOptions(screen.getByLabelText(i.category), 'PLUMBING')
@@ -84,7 +84,7 @@ describe('one issue (UC17)', () => {
     expect(screen.getByText(t.companyRequired)).toBeInTheDocument()
 
     const select = screen.getByLabelText(t.company)
-    expect(within(select).getAllByRole('group').map((g) => g.getAttribute('label'))).toEqual(['Lift', t.otherCompanies])
+    expect(within(select).getAllByRole('group').map((g) => g.getAttribute('label'))).toEqual(['Elevator', t.otherCompanies])
     await userEvent.selectOptions(select, 'Lift SRL')
     await userEvent.type(screen.getByLabelText(t.note), ' Call first ')
     await click(t.assign)
@@ -209,8 +209,8 @@ describe('issues for the president', () => {
 
   it('opens an issue from the list, without any button to change it', async () => {
     const { router } = renderRoutes(routes, '/president/issues')
-    await userEvent.click(await screen.findByRole('link', { name: 'Lift, apartment 1' }))
-    expect(await screen.findByText('The lift stops.')).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('link', { name: 'Elevator, apartment 1' }))
+    expect(await screen.findByText('The elevator stops.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/president/issues/103')
     expect(screen.getByText('Assigned to Lift SRL.')).toBeInTheDocument()
     expect(within(screen.getByRole('main')).queryAllByRole('button')).toEqual([])

@@ -1,6 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AdminLayout } from './AdminLayout'
-import { AppLayout } from './AppLayout'
 import { AuthLayout } from './AuthLayout'
 import { PresidentLayout } from './PresidentLayout'
 import { ResidentLayout } from './ResidentLayout'
@@ -27,7 +26,6 @@ import {
 import { BuildingInvoicesPage, InvoiceFormPage, InvoicesPage } from '../features/billing'
 import { BillPage, BillsPage, PaymentsPage, PayPage, ReceiptPage } from '../features/bills'
 import { CalendarPage, DeadlineFormPage } from '../features/calendar'
-import { DashboardPage } from '../features/dashboard'
 import { ExportsPage } from '../features/exports'
 import { HomePage } from '../features/home'
 import { MeterPage, MetersPage } from '../features/meters'
@@ -64,7 +62,6 @@ export const routes: RouteObject[] = [
     Component: RequireAuth,
     children: [
       { Component: AuthLayout, children: [{ path: '/change-password', Component: ChangePasswordForm }] },
-      { Component: AppLayout, children: [{ path: '/dashboard', Component: DashboardPage }] },
       // Administrator pages, about the association selected in the header.
       {
         Component: RequireAdministrator,

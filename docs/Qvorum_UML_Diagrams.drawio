@@ -3569,7 +3569,7 @@
         <mxCell id="uc17_37" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="207" y="1043" width="26" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="uc17_38" value="Service companies (plumber, electrician, lift) are added and edited on the same page" style="shape=note;whiteSpace=wrap;html=1;size=10;fillColor=#DDF7F7;strokeColor=#2C7A7B;fontSize=10;align=left;spacingLeft=4;fontFamily=Arial;" vertex="1" parent="1">
+        <mxCell id="uc17_38" value="Service companies (plumber, electrician, elevator) are added and edited on the same page" style="shape=note;whiteSpace=wrap;html=1;size=10;fillColor=#DDF7F7;strokeColor=#2C7A7B;fontSize=10;align=left;spacingLeft=4;fontFamily=Arial;" vertex="1" parent="1">
           <mxGeometry x="1340" y="326" width="160" height="56" as="geometry" />
         </mxCell>
         <mxCell id="uc17_39" value="" style="endArrow=open;endFill=0;endSize=8;html=1;rounded=0;strokeColor=#333333;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Arial;" edge="1" parent="1" source="uc17_10" target="uc17_11">

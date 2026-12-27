@@ -37,7 +37,7 @@ const ANNOUNCEMENTS: SeedAnnouncement[] = [
     title: 'Winter holidays: office hours',
     content:
       'Between 24 December and 4 January the administrator’s office is closed. For emergencies ' +
-      '(water leaks, the lift, electrical faults) use the issue reports in the app.',
+      '(water leaks, the elevator, electrical faults) use the issue reports in the app.',
     type: 'ANNOUNCEMENT',
     eventDate: null,
     publishedAt: '2026-12-10T08:00:00Z',
@@ -46,8 +46,8 @@ const ANNOUNCEMENTS: SeedAnnouncement[] = [
   },
   {
     id: 3,
-    title: 'Lift inspection',
-    content: 'The ISCIR inspection of the lift takes place on 5 December. The lift will be out of use from 09:00 to 12:00.',
+    title: 'Elevator inspection',
+    content: 'The ISCIR inspection of the elevator takes place on 5 December. The elevator will be out of use from 09:00 to 12:00.',
     type: 'PLANNED_WORK',
     eventDate: '2026-12-05',
     publishedAt: '2026-11-30T10:00:00Z',

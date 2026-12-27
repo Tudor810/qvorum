@@ -47,7 +47,7 @@ describe('AnnouncementPage', () => {
     const { router } = renderRoutes(routes, '/notice-board?type=PLANNED_WORK')
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('link', { name: 'Lift inspection' }))
+    await user.click(await screen.findByRole('link', { name: 'Elevator inspection' }))
     await user.click(await screen.findByRole('link', { name: `← ${t.backToList}` }))
 
     expect(router.state.location.search).toBe('?type=PLANNED_WORK')
