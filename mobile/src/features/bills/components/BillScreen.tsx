@@ -7,19 +7,24 @@ import { Screen } from '@/components/Screen';
 import { AppText, Card, StatusBadge } from '@/components/ui';
 import { makeStyles } from '@/lib/theme';
 import { useBill } from '../hooks/useBill';
+import { useBills } from '../hooks/useBills';
 import { DetailRow } from './DetailRow';
+import { PayAction } from './PayAction';
 
 const t = strings.bills;
 
 export function BillScreen() {
   const { month } = useLocalSearchParams<{ month: string }>();
   const { bill, hasApartment, loading, error, refreshing, refresh, retry } = useBill(month);
+  // Only to know which bill is payable; without the list there is just no Pay button.
+  const { bills } = useBills();
 
   return (
     <Screen edges={['left', 'right', 'bottom']} refreshing={refreshing} onRefresh={() => void refresh()}>
       {hasApartment ? null : <AppText color="textMuted">{t.noApartment}</AppText>}
       <LoadStatus loading={loading} error={error} onRetry={retry} />
       {bill ? <BillDetails bill={bill} /> : null}
+      {bill && bills ? <PayAction bill={bill} bills={bills} /> : null}
     </Screen>
   );
 }

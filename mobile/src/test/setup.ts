@@ -11,6 +11,9 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
+// Stripe's package needs the phone. Tests that pay replace openCardSheet().
+jest.mock('@stripe/stripe-react-native', () => ({}));
+
 // No real WebSocket in tests: './live' plays the server's part.
 jest.mock('@/features/notifications/api/liveNotifications', () => jest.requireActual('./live'));
 

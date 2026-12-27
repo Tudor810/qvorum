@@ -7,6 +7,7 @@ import { Screen } from '@/components/Screen';
 import { AppText, Button, Card, StatusBadge } from '@/components/ui';
 import { makeStyles } from '@/lib/theme';
 import { useBills } from '../hooks/useBills';
+import { PayAction } from './PayAction';
 
 const t = strings.bills;
 
@@ -31,6 +32,7 @@ export function BillsScreen() {
         <BillCard
           key={bill.id}
           bill={bill}
+          bills={bills}
           onOpen={() => router.push({ pathname: '/bills/[month]', params: { month: bill.month } })}
         />
       ))}
@@ -38,7 +40,7 @@ export function BillsScreen() {
   );
 }
 
-function BillCard({ bill, onOpen }: { bill: BillItem; onOpen: () => void }) {
+function BillCard({ bill, bills, onOpen }: { bill: BillItem; bills: BillItem[]; onOpen: () => void }) {
   const styles = useStyles();
   const month = formatMonth(bill.month);
   return (
@@ -54,6 +56,7 @@ function BillCard({ bill, onOpen }: { bill: BillItem; onOpen: () => void }) {
         {t.due}: {formatDate(bill.dueDate)}
       </AppText>
       <Button title={t.view} accessibilityLabel={t.viewFor(month)} variant="secondary" onPress={onOpen} />
+      <PayAction bill={bill} bills={bills} />
     </Card>
   );
 }

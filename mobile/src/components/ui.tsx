@@ -69,7 +69,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={look.fg} />
       ) : (
-        <Text style={[theme.typography.bodyStrong, { color: look.fg }]}>{title}</Text>
+        <Text style={[theme.typography.bodyStrong, { color: look.fg, textAlign: 'center' }]}>{title}</Text>
       )}
     </Pressable>
   );

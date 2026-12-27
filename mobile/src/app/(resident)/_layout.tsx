@@ -17,6 +17,7 @@ export default function ResidentLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="notices/[id]" options={{ title: residentNav.noticeBoard }} />
         <Stack.Screen name="bills/[month]" options={{ title: residentNav.bills }} />
+        <Stack.Screen name="bills/[month]/pay" options={{ title: strings.pay.pay }} />
         <Stack.Screen name="bills/payments" options={{ title: strings.payments.title }} />
         <Stack.Screen name="bills/payments/[id]" options={{ title: strings.payments.receipt }} />
         <Stack.Screen name="meters" options={{ title: residentNav.meters }} />
