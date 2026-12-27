@@ -502,3 +502,24 @@ export interface DecisionInput {
   /** Required when rejecting. */
   reason: string | null
 }
+
+// UC19 – View arrears, calculate penalties and record cash payments
+
+/** An apartment with published bills that were late and unpaid at the chosen date. */
+export interface ArrearsRow {
+  apartmentId: Id
+  apartmentNumber: string
+  residentName: string | null
+  amountDue: Money
+  /** Of the oldest unpaid bill. */
+  daysLate: number
+  penalties: Money
+  total: Money
+}
+
+/** POST /payments/cash */
+export interface CashPaymentInput {
+  billItemId: Id
+  /** ISO 8601 in UTC. */
+  paidAt: string
+}

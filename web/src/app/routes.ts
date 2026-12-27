@@ -7,6 +7,7 @@ import { ResidentLayout } from './ResidentLayout'
 import { AnnouncementDetailsPage, AnnouncementFormPage, AnnouncementsPage } from '../features/announcements'
 import { ApartmentFormPage, ApartmentsPage } from '../features/apartments'
 import { ApprovalsPage, DecisionsPage } from '../features/approvals'
+import { ApartmentArrearsPage, ArrearsPage, CashReceiptPage } from '../features/arrears'
 import {
   AssociationFormPage,
   AssociationsPage,
@@ -92,6 +93,9 @@ export const routes: RouteObject[] = [
               { path: '/admin/invoices', Component: InvoicesPage },
               { path: '/admin/invoices/new', Component: InvoiceFormPage },
               { path: '/admin/invoices/:id/edit', Component: InvoiceFormPage },
+              { path: '/admin/arrears', Component: ArrearsPage },
+              { path: '/admin/arrears/:apartmentId', Component: ApartmentArrearsPage },
+              { path: '/admin/arrears/:apartmentId/receipts/:id', Component: CashReceiptPage },
             ],
           },
         ],
@@ -105,6 +109,8 @@ export const routes: RouteObject[] = [
             children: [
               { path: '/president', Component: ApprovalsPage },
               { path: '/president/decisions', Component: DecisionsPage },
+              { path: '/president/arrears', Component: ArrearsPage },
+              { path: '/president/arrears/:apartmentId', Component: ApartmentArrearsPage },
               { path: '/president/notifications', Component: NotificationsPage },
               { path: '/president/profile', Component: ProfilePage },
             ],

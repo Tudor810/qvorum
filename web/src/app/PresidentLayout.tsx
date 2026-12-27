@@ -9,6 +9,7 @@ import { LiveNotification, NotificationsProvider, UnreadBadge } from '../feature
 const NAV = [
   { to: '/president', label: strings.presidentNav.approvals, end: true, Badge: PendingBadge },
   { to: '/president/decisions', label: strings.presidentNav.decisions },
+  { to: '/president/arrears', label: strings.presidentNav.arrears },
   { to: '/president/notifications', label: strings.presidentNav.notifications, Badge: UnreadBadge },
   { to: '/president/profile', label: strings.presidentNav.profile },
 ]
