@@ -4,3 +4,4 @@ export { BillsScreen } from './components/BillsScreen';
 export { PayScreen } from './components/PayScreen';
 export { PaymentsScreen } from './components/PaymentsScreen';
 export { ReceiptScreen } from './components/ReceiptScreen';
+export { useBills } from './hooks/useBills';

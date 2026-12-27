@@ -119,7 +119,8 @@ it('pulling the page down loads it again', async () => {
   await open('/notices/7');
   await screen.findByText(water.title);
   respond('GET /announcements/7', 200, { ...water, title: 'Water shut off all day' });
-  const scroll = screen.container.queryAll((n) => Boolean(n.props.refreshControl))[0];
-  await act(async () => scroll.props.refreshControl.props.onRefresh());
+  // The last one is the page on top; the tabs are behind it.
+  const scroll = screen.container.queryAll((n) => Boolean(n.props.refreshControl)).at(-1);
+  await act(async () => scroll?.props.refreshControl.props.onRefresh());
   expect(await screen.findByText('Water shut off all day')).toBeTruthy();
 });

@@ -2,3 +2,4 @@
 export { IssueScreen } from './components/IssueScreen';
 export { IssuesScreen } from './components/IssuesScreen';
 export { ReportIssueScreen } from './components/ReportIssueScreen';
+export { useMyIssues } from './hooks/useMyIssues';

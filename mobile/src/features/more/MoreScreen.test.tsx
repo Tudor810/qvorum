@@ -3,6 +3,7 @@ import { fireEvent } from '@testing-library/react-native';
 import { renderRouter, screen, testRouter } from 'expo-router/testing-library';
 import { tokenStore } from '@/lib/api';
 import { resident } from '@/test/fixtures';
+import { respondEmptyHome } from '@/test/home';
 import { respond } from '@/test/server';
 
 const openApp = (initialUrl: string) => renderRouter('./src/app', { initialUrl });
@@ -32,6 +33,7 @@ it.each([
 
 it('has the tabs behind a page that was opened directly', async () => {
   respond('GET /me', 200, resident);
+  respondEmptyHome();
   await openApp('/profile');
   await screen.findByText(strings.profile.detailsTitle);
   await testRouter.back();

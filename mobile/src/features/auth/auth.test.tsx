@@ -4,6 +4,7 @@ import { fireEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { session, tokenStore } from '@/lib/api';
 import { resident } from '@/test/fixtures';
+import { respondEmptyHome } from '@/test/home';
 import { requests, respond } from '@/test/server';
 
 const openApp = (initialUrl = '/') => renderRouter('./src/app', { initialUrl });
@@ -16,6 +17,8 @@ async function logIn(email = resident.email, password = 'Secret123') {
   await type(strings.auth.password, password);
   await press(strings.auth.logIn);
 }
+
+beforeEach(respondEmptyHome);
 
 describe('login', () => {
   it('checks the fields before asking the server', async () => {

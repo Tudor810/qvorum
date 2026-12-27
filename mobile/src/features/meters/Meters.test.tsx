@@ -5,6 +5,7 @@ import { renderRouter, screen, testRouter } from 'expo-router/testing-library';
 import { tokenStore } from '@/lib/api';
 import { pickPhoto, type Photo } from '@/lib/photo';
 import { resident } from '@/test/fixtures';
+import { respondEmptyHome } from '@/test/home';
 import { requests, respond } from '@/test/server';
 
 jest.mock('@/lib/photo', () => ({ ...jest.requireActual('@/lib/photo'), pickPhoto: jest.fn() }));
@@ -118,6 +119,7 @@ describe('one meter', () => {
   });
 
   it('says it was not found when it is not a meter of the apartment', async () => {
+    respondEmptyHome();
     await open('/meters/99');
     expect(await screen.findByText(t.notFound)).toBeTruthy();
     await testRouter.back();
