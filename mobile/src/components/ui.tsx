@@ -125,6 +125,15 @@ export function ErrorMessage({ children }: { children?: string | null }) {
   ) : null;
 }
 
+/** Says that something was saved; read out by screen readers. */
+export function SuccessMessage({ children }: { children: string }) {
+  return (
+    <AppText color="success" accessibilityLiveRegion="polite">
+      {children}
+    </AppText>
+  );
+}
+
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
   const theme = useTheme();
   const styles = useStyles();

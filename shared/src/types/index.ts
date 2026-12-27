@@ -565,3 +565,8 @@ export interface Deadline {
 }
 
 export type DeadlineInput = Omit<Deadline, 'id'>
+
+// ---------- Forms ----------
+
+/** The message under each field that is wrong. */
+export type FieldErrors<T> = Partial<Record<keyof T, string>>

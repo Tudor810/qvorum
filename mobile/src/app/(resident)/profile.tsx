@@ -1,1 +1,1 @@
-export { NotReady as default } from '@/components/NotReady';
+export { ProfileScreen as default } from '@/features/profile';
