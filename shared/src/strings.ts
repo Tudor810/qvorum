@@ -766,6 +766,13 @@ export const strings = {
     apartment: 'Apartment',
     apartmentNamed: (number: string) => `Apartment ${number}`,
     openFor: (number: string) => `Arrears of apartment ${number}`,
+    // Any apartment, also one that is not late
+    pickTitle: 'Cash payment before the due date',
+    pickIntro: 'Any apartment can pay in cash, also one that is not in the list above.',
+    pickPlaceholder: 'Choose an apartment',
+    pickRequired: 'Choose an apartment.',
+    pickOption: (number: string, resident: string | null) => (resident ? `${number}, ${resident}` : number),
+    pickOpen: 'Open the apartment',
     resident: 'Resident',
     daysLate: 'Days late',
     amountDue: 'Amount due',

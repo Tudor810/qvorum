@@ -1,13 +1,16 @@
 // View: UC19 – the apartments in arrears at a day. The president sees the same page, at /president/arrears.
-import { formatMoney, strings } from '@qvorum/shared'
+import { formatMoney, ROLES, strings } from '@qvorum/shared'
 import { Link } from 'react-router'
+import { useAuth } from '../../auth'
 import { useArrears } from '../hooks/useArrears'
 import { useDay } from '../hooks/useDay'
+import { ApartmentPicker } from './ApartmentPicker'
 import { DayField } from './DayField'
 
 const t = strings.arrears
 
 export function ArrearsPage() {
+  const { user } = useAuth()
   const { day, changeDay } = useDay()
   const { rows, loading, error } = useArrears(day)
   const sum = (field: 'amountDue' | 'penalties' | 'total') => rows.reduce((total, row) => total + row[field], 0)
@@ -86,6 +89,9 @@ export function ArrearsPage() {
           </div>
         </div>
       )}
+
+      {/* The president only reads, so there is nothing to record. */}
+      {user?.roles.includes(ROLES.ADMINISTRATOR) && <ApartmentPicker />}
     </section>
   )
 }

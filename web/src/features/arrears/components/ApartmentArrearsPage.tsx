@@ -20,8 +20,11 @@ function ApartmentArrears({ apartmentId }: { apartmentId: number }) {
   const canRecord = user?.roles.includes(ROLES.ADMINISTRATOR) === true
   const { day, changeDay } = useDay()
   const navigate = useNavigate()
-  const { late, payable, loading, error, saving, saveError, record } = useApartmentArrears(apartmentId, day, canRecord)
-  const number = (late[0] ?? payable)?.apartmentNumber
+  const { apartmentNumber, late, payable, loading, error, saving, saveError, record } = useApartmentArrears(
+    apartmentId,
+    day,
+    canRecord,
+  )
 
   return (
     <section className="stack">
@@ -30,7 +33,7 @@ function ApartmentArrears({ apartmentId }: { apartmentId: number }) {
           ← {t.backToList}
         </Link>
       </p>
-      <h2>{number ? t.apartmentNamed(number) : t.apartment}</h2>
+      <h2>{apartmentNumber ? t.apartmentNamed(apartmentNumber) : t.apartment}</h2>
       <DayField day={day} onChange={changeDay} />
 
       {loading && (

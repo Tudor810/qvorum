@@ -64,6 +64,12 @@ beforeEach(() => {
       HttpResponse.json(new URL(request.url).searchParams.get('date') === DAY ? [row] : []),
     ),
     http.get('*/arrears/2', () => HttpResponse.json(late)),
+    http.get('*/apartments', () =>
+      HttpResponse.json([
+        { id: 2, number: '1', residentName: 'Ana Popescu' },
+        { id: 5, number: '4', residentName: null },
+      ]),
+    ),
     http.get('*/apartments/2/bills', () => HttpResponse.json(bills)),
     http.get('*/payments/7/receipt', () => HttpResponse.json(receipt)),
   )
@@ -109,6 +115,26 @@ describe('arrears (UC19)', () => {
     expect(sent).toEqual({ billItemId: 23, paidAt: new Date(2026, 11, 20, 12).toISOString() })
   })
 
+  it('opens an apartment that is not late, to record a payment before the due date', async () => {
+    const early = { ...newest, apartmentId: 5, apartmentNumber: '4', arrears: 0, penalties: 0, total: 20000 }
+    server.use(
+      http.get('*/arrears/5', () => HttpResponse.json([])),
+      http.get('*/apartments/5/bills', () => HttpResponse.json([early])),
+    )
+    const { router } = renderRoutes(routes, `/admin/arrears?date=${DAY}`)
+    const picker = within(await screen.findByRole('form', { name: t.pickTitle }))
+    await picker.findByRole('option', { name: '4' })
+    await userEvent.click(picker.getByRole('button', { name: t.pickOpen }))
+    expect(picker.getByText(t.pickRequired)).toBeInTheDocument()
+
+    await userEvent.selectOptions(picker.getByLabelText(t.apartment), '4')
+    await userEvent.click(picker.getByRole('button', { name: t.pickOpen }))
+    expect(await screen.findByRole('heading', { name: t.apartmentNamed('4') })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/admin/arrears/5')
+    expect(screen.getByText(t.emptyApartment)).toBeInTheDocument()
+    expect(screen.getByText(/RON\s200\.00/)).toBeInTheDocument()
+  })
+
   it('refreshes the bills when it was paid meanwhile (409)', async () => {
     const message = 'This bill is already paid.'
     renderRoutes(routes, `/admin/arrears/2?date=${DAY}`)
@@ -134,7 +160,9 @@ describe('arrears (UC19)', () => {
       http.get('*/approvals', () => HttpResponse.json([])),
     )
     const { router } = renderRoutes(routes, `/president/arrears?date=${DAY}`)
-    await userEvent.click(await screen.findByRole('link', { name: t.openFor('1') }))
+    const link = await screen.findByRole('link', { name: t.openFor('1') })
+    expect(screen.queryByRole('form', { name: t.pickTitle })).not.toBeInTheDocument()
+    await userEvent.click(link)
     expect(await screen.findByRole('group', { name: t.byMonth })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/president/arrears/2')
     expect(screen.queryByText(t.cashTitle)).not.toBeInTheDocument()

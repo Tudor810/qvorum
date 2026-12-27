@@ -8,6 +8,8 @@ import { paidAtOf } from '../utils/date'
 interface DetailsResult {
   /** Which day the answer belongs to, so a stale answer is never shown. */
   day: string
+  /** null when the apartment has no bills to read it from. */
+  apartmentNumber: string | null
   late: BillItem[]
   /** The newest unpaid bill; null when everything is paid. */
   payable: BillItem | null
@@ -29,10 +31,12 @@ export function useApartmentArrears(apartmentId: number, day: string, canRecord:
       : Promise.reject(new ApiError(404, undefined))
     request
       .then(([late, bills]) => {
-        if (!cancelled) setResult({ day, late, payable: payableBill(bills), error: null })
+        if (cancelled) return
+        const apartmentNumber = (late[0] ?? bills[0])?.apartmentNumber ?? null
+        setResult({ day, apartmentNumber, late, payable: payableBill(bills), error: null })
       })
       .catch((err) => {
-        if (!cancelled) setResult({ day, late: [], payable: null, error: errorMessage(err) })
+        if (!cancelled) setResult({ day, apartmentNumber: null, late: [], payable: null, error: errorMessage(err) })
       })
     return () => {
       cancelled = true
@@ -57,6 +61,7 @@ export function useApartmentArrears(apartmentId: number, day: string, canRecord:
 
   const current = result?.day === day ? result : null
   return {
+    apartmentNumber: current?.apartmentNumber ?? null,
     late: current?.late ?? [],
     payable: current?.payable ?? null,
     loading: !current,
