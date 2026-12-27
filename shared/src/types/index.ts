@@ -475,3 +475,30 @@ export interface MaintenanceBill {
   publishedAt: string | null
   items: BillItem[]
 }
+
+// UC22 – Approve expenses above the threshold and vote results
+
+export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+interface ApprovalRequestBase {
+  id: Id
+  status: ApprovalStatus
+  /** Always set when rejected. */
+  reason: string | null
+  createdAt: string
+  decidedAt: string | null
+}
+
+/** What the president decides on: an invoice above the threshold, or the result of a closed vote. */
+export type ApprovalRequest = ApprovalRequestBase &
+  (
+    | { type: 'EXPENSE'; invoice: Invoice; voteResults: null }
+    | { type: 'VOTE_RESULT'; invoice: null; voteResults: VoteResults }
+  )
+
+/** PUT /approvals/{id} */
+export interface DecisionInput {
+  decision: 'APPROVED' | 'REJECTED'
+  /** Required when rejecting. */
+  reason: string | null
+}

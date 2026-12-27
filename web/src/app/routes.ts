@@ -2,9 +2,11 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AdminLayout } from './AdminLayout'
 import { AppLayout } from './AppLayout'
 import { AuthLayout } from './AuthLayout'
+import { PresidentLayout } from './PresidentLayout'
 import { ResidentLayout } from './ResidentLayout'
 import { AnnouncementDetailsPage, AnnouncementFormPage, AnnouncementsPage } from '../features/announcements'
 import { ApartmentFormPage, ApartmentsPage } from '../features/apartments'
+import { ApprovalsPage, DecisionsPage } from '../features/approvals'
 import {
   AssociationFormPage,
   AssociationsPage,
@@ -19,6 +21,7 @@ import {
   LoginForm,
   RequireAdministrator,
   RequireAuth,
+  RequirePresident,
 } from '../features/auth'
 import { InvoiceFormPage, InvoicesPage } from '../features/billing'
 import { BillPage, BillsPage, PaymentsPage, PayPage, ReceiptPage } from '../features/bills'
@@ -89,6 +92,21 @@ export const routes: RouteObject[] = [
               { path: '/admin/invoices', Component: InvoicesPage },
               { path: '/admin/invoices/new', Component: InvoiceFormPage },
               { path: '/admin/invoices/:id/edit', Component: InvoiceFormPage },
+            ],
+          },
+        ],
+      },
+      // The president's own pages. One who has an apartment also uses the resident pages.
+      {
+        Component: RequirePresident,
+        children: [
+          {
+            Component: PresidentLayout,
+            children: [
+              { path: '/president', Component: ApprovalsPage },
+              { path: '/president/decisions', Component: DecisionsPage },
+              { path: '/president/notifications', Component: NotificationsPage },
+              { path: '/president/profile', Component: ProfilePage },
             ],
           },
         ],

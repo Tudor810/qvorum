@@ -1,13 +1,12 @@
-// View: the votes for each option, the turnout, and whether the minimum turnout was reached.
+// View: loads the results of a vote and shows them in a card.
 import { strings, type Vote } from '@qvorum/shared'
 import { useVoteResults } from '../hooks/useVoteResults'
-import { formatPercent } from '../utils/vote'
+import { VoteResultsSummary } from './VoteResultsSummary'
 
 const t = strings.votes
 
 export function VoteResultsCard({ vote, open }: { vote: Vote; open: boolean }) {
   const { results, loading, error } = useVoteResults(vote.id)
-  const threshold = formatPercent(vote.validationThreshold)
 
   return (
     <section className="card stack" aria-labelledby="vote-results-title">
@@ -22,35 +21,7 @@ export function VoteResultsCard({ vote, open }: { vote: Vote; open: boolean }) {
           {error}
         </p>
       )}
-      {results && (
-        <>
-          <ul className="stack list-plain" aria-label={t.results}>
-            {results.options.map((option) => (
-              <li key={option.id}>
-                <div className="row row-between">
-                  <span>{option.text}</span>
-                  <span className="text-sm text-muted">
-                    {t.ballots(option.ballots)} · {formatPercent(option.percent)}
-                  </span>
-                </div>
-                {/* The numbers are in the text above; the bar only repeats them. */}
-                <progress className="progress" value={option.percent} max={100} aria-hidden="true" />
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm">{t.turnout(results.ballots, results.eligible, formatPercent(results.turnout))}</p>
-          <p className="text-sm text-muted">
-            {results.thresholdMet
-              ? t.thresholdMet(threshold)
-              : open
-                ? t.thresholdNotMetYet(threshold)
-                : t.thresholdNotMet(threshold)}
-          </p>
-          {(vote.status === 'ACTIVE' || vote.status === 'CLOSED') && (
-            <p className="text-sm text-muted">{t.finalAfterApproval}</p>
-          )}
-        </>
-      )}
+      {results && <VoteResultsSummary results={results} vote={vote} open={open} />}
     </section>
   )
 }

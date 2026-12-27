@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { resident } from '../../../test/fixtures'
-import { ADMIN_HOME_PATH, CHANGE_PASSWORD_PATH, DASHBOARD_PATH, RESIDENT_HOME_PATH, homePathFor } from './routes'
+import { ADMIN_HOME_PATH, CHANGE_PASSWORD_PATH, PRESIDENT_HOME_PATH, RESIDENT_HOME_PATH, homePathFor } from './routes'
 
 describe('homePathFor', () => {
   it('sends a user with a temporary password to the change-password page, whatever the role', () => {
@@ -12,8 +12,8 @@ describe('homePathFor', () => {
     expect(homePathFor(resident)).toBe(RESIDENT_HOME_PATH)
   })
 
-  it('sends the administrator to their pages and the president (who is also a resident) to the dashboard', () => {
+  it('sends the administrator and the president (also when they are a resident) to their own pages', () => {
     expect(homePathFor({ ...resident, roles: ['ADMINISTRATOR'] })).toBe(ADMIN_HOME_PATH)
-    expect(homePathFor({ ...resident, roles: ['PRESIDENT', 'RESIDENT'] })).toBe(DASHBOARD_PATH)
+    expect(homePathFor({ ...resident, roles: ['PRESIDENT', 'RESIDENT'] })).toBe(PRESIDENT_HOME_PATH)
   })
 })

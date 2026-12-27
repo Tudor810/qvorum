@@ -26,6 +26,12 @@ export function RequireAdministrator() {
   return user?.roles.includes(ROLES.ADMINISTRATOR) ? <Outlet /> : <HomeRedirect />
 }
 
+/** The president's pages; other users go to their own home page. Used inside RequireAuth. */
+export function RequirePresident() {
+  const { user } = useAuth()
+  return user?.roles.includes(ROLES.PRESIDENT) ? <Outlet /> : <HomeRedirect />
+}
+
 /** Pages for visitors (the login page). A logged-in user is sent to where they belong. */
 export function GuestOnly() {
   const { user } = useAuth()

@@ -1,10 +1,10 @@
-import { strings } from '@qvorum/shared'
+import { ROLES, strings } from '@qvorum/shared'
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../features/auth'
 import { LiveNotification, NotificationsProvider, UnreadBadge } from '../features/notifications'
 
 // The resident's menu. One line per page: to add a page, add a line here and a route in routes.ts.
-const NAV = [
+const RESIDENT_NAV = [
   { to: '/home', label: strings.residentNav.home },
   { to: '/notice-board', label: strings.residentNav.noticeBoard },
   { to: '/bills', label: strings.residentNav.bills },
@@ -28,6 +28,10 @@ export function ResidentLayout() {
 
 function ResidentShell() {
   const { user, logout } = useAuth()
+  // A president with an apartment also uses these pages: the way back to their own.
+  const nav = user?.roles.includes(ROLES.PRESIDENT)
+    ? [{ to: '/president', label: strings.residentNav.approvals }, ...RESIDENT_NAV]
+    : RESIDENT_NAV
 
   return (
     <div className="shell">
@@ -46,7 +50,7 @@ function ResidentShell() {
       <div className="shell-body">
         <nav className="side-nav" aria-label={strings.residentNav.label}>
           <ul>
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <li key={item.to}>
                 <NavLink to={item.to} className="nav-link">
                   {item.label}
