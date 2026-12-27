@@ -12,6 +12,7 @@ const NAV = [
   { to: '/admin/announcements', label: strings.adminNav.announcements },
   { to: '/admin/votes', label: strings.adminNav.votes },
   { to: '/admin/issues', label: strings.adminNav.issues },
+  { to: '/admin/invoices', label: strings.adminNav.invoices },
   { to: '/admin/notifications', label: strings.adminNav.notifications },
   { to: '/admin/associations', label: strings.adminNav.associations },
   { to: '/admin/profile', label: strings.adminNav.profile },

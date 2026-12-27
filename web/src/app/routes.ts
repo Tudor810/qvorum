@@ -20,6 +20,7 @@ import {
   RequireAdministrator,
   RequireAuth,
 } from '../features/auth'
+import { InvoiceFormPage, InvoicesPage } from '../features/billing'
 import { BillPage, BillsPage, PaymentsPage, PayPage, ReceiptPage } from '../features/bills'
 import { DashboardPage } from '../features/dashboard'
 import { HomePage } from '../features/home'
@@ -85,6 +86,9 @@ export const routes: RouteObject[] = [
               { path: '/admin/votes/:id', Component: ManagedVotePage },
               { path: '/admin/issues', Component: ManagedIssuesPage },
               { path: '/admin/issues/:id', Component: ManagedIssuePage },
+              { path: '/admin/invoices', Component: InvoicesPage },
+              { path: '/admin/invoices/new', Component: InvoiceFormPage },
+              { path: '/admin/invoices/:id/edit', Component: InvoiceFormPage },
             ],
           },
         ],

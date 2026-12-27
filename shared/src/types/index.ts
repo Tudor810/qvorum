@@ -441,3 +441,37 @@ export interface IssueStatusInput {
 
 /** POST /service-companies, PUT /service-companies/{id} */
 export type ServiceCompanyInput = Omit<ServiceCompany, 'id'>
+
+// UC16 – Enter invoices and generate maintenance bill
+
+/** Only VALID invoices are split into the bill. */
+export type InvoiceStatus = 'VALID' | 'PENDING_APPROVAL' | 'REJECTED'
+
+export interface Invoice {
+  id: Id
+  supplier: string
+  number: string
+  issueDate: IsoDate
+  /** The bill it goes into, "2026-10". */
+  month: string
+  /** For a split by CONSUMPTION: one of CONSUMPTION_CATEGORIES. */
+  category: string
+  amount: Money
+  splitMethod: SplitMethod
+  status: InvoiceStatus
+}
+
+/** POST /invoices, PUT /invoices/{id} */
+export type InvoiceInput = Omit<Invoice, 'id' | 'status'>
+
+export type BillStatus = 'DRAFT' | 'PUBLISHED'
+
+/** The building's bill for one month, with one item per apartment. */
+export interface MaintenanceBill {
+  id: Id
+  month: string
+  status: BillStatus
+  dueDate: IsoDate
+  publishedAt: string | null
+  items: BillItem[]
+}

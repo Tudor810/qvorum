@@ -27,3 +27,9 @@ export const PHOTO_TYPES = ['image/jpeg', 'image/png'] as const
 
 /** The highest late payment penalty the law allows, in percent per day (contract, UC11). */
 export const MAX_PENALTY_RATE = 0.2
+
+/** How an invoice is split between apartments (UC16), in the order the form shows them. */
+export const SPLIT_METHODS = ['CONSUMPTION', 'OCCUPANTS', 'SHARE'] as const
+
+/** The categories the server accepts for a split by consumption: one per meter type. */
+export const CONSUMPTION_CATEGORIES = ['Cold water', 'Hot water', 'Gas'] as const
