@@ -6,10 +6,11 @@ const t = strings.profile
 const noChange = { currentPassword: 'Test1234!', newEmail: '', newPassword: '', confirmPassword: '' }
 
 describe('validateDetails', () => {
-  it('requires both names and accepts an empty phone', () => {
+  it('requires both names and the phone', () => {
     expect(validateDetails({ firstName: ' ', lastName: '', phone: '' })).toEqual({
       firstName: t.firstNameRequired,
       lastName: t.lastNameRequired,
+      phone: t.phoneInvalid,
     })
   })
 
@@ -19,11 +20,11 @@ describe('validateDetails', () => {
     expect(validateDetails({ firstName: 'Ana', lastName: 'Pop', phone: '12ab' }).phone).toBe(t.phoneInvalid)
   })
 
-  it('sends trimmed names and null for an empty phone', () => {
-    expect(toProfileInput({ firstName: ' Ana ', lastName: 'Pop', phone: '  ' })).toEqual({
+  it('sends trimmed values', () => {
+    expect(toProfileInput({ firstName: ' Ana ', lastName: 'Pop', phone: ' 0722 123 456 ' })).toEqual({
       firstName: 'Ana',
       lastName: 'Pop',
-      phone: null,
+      phone: '0722 123 456',
     })
   })
 })

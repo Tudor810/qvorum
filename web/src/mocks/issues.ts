@@ -100,12 +100,14 @@ export function startWorkOn(user: User, issue: IssueReport) {
 }
 
 export const issueHandlers = [
-  // My issues, newest first
+  // Issues, newest first: the user's own; for a president without ?mine=true, the neighbours' too
   http.get(apiUrl('/issues'), async ({ request }) => {
     await latency()
     const user = await loggedInUser(request)
     if (user instanceof Response) return user
-    const list = [...issuesOf(user)].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    const ownOnly = !user.roles.includes('PRESIDENT') || new URL(request.url).searchParams.get('mine') === 'true'
+    const neighbours: IssueReport[] = ownOnly ? [] : [{ ...seedIssues()[0], id: 998, apartmentNumber: '99' }]
+    const list = [...issuesOf(user), ...neighbours].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     return HttpResponse.json(list)
   }),
 

@@ -38,11 +38,11 @@ export interface AuthResponse {
 
 // UC2 – Manage own profile
 
-/** PUT /me: the details a user may edit themselves. phone: null when left empty. */
+/** PUT /me: the details a user may edit themselves. The phone is required: login changes are also announced by SMS. */
 export interface ProfileInput {
   firstName: string
   lastName: string
-  phone: string | null
+  phone: string
 }
 
 /** PUT /me/credentials: send the current password and at least one of the new values; the other is null. */

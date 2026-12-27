@@ -28,7 +28,7 @@ export const meHandlers = [
     const fields: Record<string, string> = {}
     if (!body.firstName?.trim()) fields.firstName = 'Enter your first name.'
     if (!body.lastName?.trim()) fields.lastName = 'Enter your last name.'
-    if (body.phone !== null && !isPhone(body.phone)) fields.phone = 'Enter a valid phone number.'
+    if (!isPhone(body.phone ?? '')) fields.phone = 'Enter a valid phone number.'
     if (Object.keys(fields).length > 0) return apiError(400, 'Invalid data.', fields)
 
     const changes = { firstName: body.firstName.trim(), lastName: body.lastName.trim(), phone: body.phone }

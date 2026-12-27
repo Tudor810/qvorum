@@ -1,7 +1,7 @@
 // @vitest-environment node
 // The multipart path of UC10, end to end in Node (jsdom cannot do it, see src/test/setup.ts):
 // the shared reportIssue() builds the form, the mock in ./issues.ts reads it.
-import { ApiError, createApiClient, getMyIssues, reportIssue } from '@qvorum/shared'
+import { ApiError, createApiClient, getMyIssues, reportIssue, type IssueReport, type User } from '@qvorum/shared'
 import { http, HttpResponse } from 'msw/http'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { server } from '../test/server'
@@ -22,6 +22,19 @@ async function statusOf(promise: Promise<unknown>) {
     return err instanceof ApiError ? err.status : err
   }
 }
+
+describe('GET /issues (mock)', () => {
+  it('gives a president who is also a resident only their own issues in "my issues"', async () => {
+    const president: User = { ...resident, roles: ['RESIDENT', 'PRESIDENT'] }
+    server.use(http.get('*/auth/me', () => HttpResponse.json(president)))
+
+    const wholeBuilding = await api.get<IssueReport[]>('/issues')
+    expect(wholeBuilding.some((i) => i.apartmentNumber === '99')).toBe(true)
+    const mine = await getMyIssues(api)
+    expect(mine).toHaveLength(wholeBuilding.length - 1)
+    expect(mine.some((i) => i.apartmentNumber === '99')).toBe(false)
+  })
+})
 
 describe('POST /issues (mock)', () => {
   it('saves the report with its photo, as NEW, first in "my issues"', async () => {

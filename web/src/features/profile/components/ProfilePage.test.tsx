@@ -45,6 +45,14 @@ describe('ProfilePage – personal details', () => {
     expect(screen.getByRole('banner')).toHaveTextContent(`Ioana ${resident.lastName}`)
   })
 
+  it('requires the phone', async () => {
+    const { details, user } = await openProfile() // this account has none yet
+    await user.click(details.getByRole('button', { name: t.saveDetails }))
+
+    expect(details.getByText(t.phoneInvalid)).toBeInTheDocument()
+    expect(details.queryByText(t.detailsSaved)).not.toBeInTheDocument()
+  })
+
   it('does not send an invalid phone', async () => {
     const { details, user } = await openProfile()
     await user.type(details.getByLabelText(t.phone), '12ab')

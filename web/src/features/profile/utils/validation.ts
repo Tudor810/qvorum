@@ -8,16 +8,16 @@ export function validateDetails(values: DetailsValues): FieldErrors<DetailsValue
   const errors: FieldErrors<DetailsValues> = {}
   if (!values.firstName.trim()) errors.firstName = t.firstNameRequired
   if (!values.lastName.trim()) errors.lastName = t.lastNameRequired
-  if (values.phone.trim() && !isPhone(values.phone.trim())) errors.phone = t.phoneInvalid
+  if (!isPhone(values.phone.trim())) errors.phone = t.phoneInvalid
   return errors
 }
 
-/** The request body: trimmed names, and null instead of an empty phone (contract §1.5). */
+/** The request body, without spaces around the values. */
 export function toProfileInput(values: DetailsValues): ProfileInput {
   return {
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),
-    phone: values.phone.trim() || null,
+    phone: values.phone.trim(),
   }
 }
 
