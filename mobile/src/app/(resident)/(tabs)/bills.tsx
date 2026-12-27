@@ -1,1 +1,1 @@
-export { NotReady as default } from '@/components/NotReady';
+export { BillsScreen as default } from '@/features/bills';

@@ -944,6 +944,7 @@ export const strings = {
     takePhoto: 'Take a photo',
     choosePhoto: 'Choose from gallery',
     cameraDenied: 'Qvorum may not use the camera. Allow it in the phone settings, or choose a photo from the gallery.',
+    shareCsv: 'Save or share as CSV',
     webOnlyTitle: 'Use the web app',
     webOnlyText:
       'The mobile app is for residents. Your account works in the Qvorum web app, on a computer or in the browser of your phone.',

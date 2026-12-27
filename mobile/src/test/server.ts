@@ -39,7 +39,8 @@ export function installFakeServer() {
     return {
       ok: answer.status >= 200 && answer.status < 300,
       status: answer.status,
-      text: async () => (answer.body === undefined ? '' : JSON.stringify(answer.body)),
+      // A text (e.g. a CSV file) is sent as it is, anything else as JSON.
+      text: async () => (typeof answer.body === 'string' ? answer.body : (JSON.stringify(answer.body) ?? '')),
     };
   }) as unknown as typeof fetch;
 }
