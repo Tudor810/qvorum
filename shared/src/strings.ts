@@ -937,4 +937,13 @@ export const strings = {
       REJECTED: 'Rejected',
     },
   },
+  // Texts only the mobile app needs.
+  mobile: {
+    tabs: { home: 'Home', bills: 'Bills', notices: 'Notices', votes: 'Votes', more: 'More' },
+    tryAgain: 'Try again',
+    webOnlyTitle: 'Use the web app',
+    webOnlyText:
+      'The mobile app is for residents. Your account works in the Qvorum web app, on a computer or in the browser of your phone.',
+    notReady: 'This page is not in the mobile app yet. You can use it in the web app.',
+  },
 } as const

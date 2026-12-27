@@ -1,13 +1,14 @@
 // Basic building blocks styled from the shared theme. Screens use these instead of raw
 // Text / Pressable / TextInput so every screen looks the same.
 import { toneFor, type Tone, type TypographyVariant } from '@qvorum/shared';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   Text,
   TextInput,
   View,
+  type TextInputInstance,
   type TextInputProps,
   type TextProps,
   type ViewProps,
@@ -54,6 +55,8 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: Boolean(inactive), busy: Boolean(loading) }}
       disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => [
@@ -74,20 +77,52 @@ export function Card({ style, ...props }: ViewProps) {
   return <View {...props} style={[styles.card, style]} />;
 }
 
-export function Field({ label, error, ...props }: TextInputProps & { label: string; error?: string | null }) {
+export interface FieldProps extends TextInputProps {
+  label: string;
+  error?: string | null;
+  /** Help shown under the input while there is no error. */
+  hint?: string;
+  /** A small control inside the input, at its end (e.g. show password). */
+  trailing?: ReactNode;
+  ref?: Ref<TextInputInstance>;
+}
+
+export function Field({ label, error, hint, trailing, ...props }: FieldProps) {
   const theme = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.field}>
       <AppText variant="label">{label}</AppText>
-      <TextInput
-        placeholderTextColor={theme.colors.textSubtle}
-        {...props}
-        style={[styles.input, error ? { borderColor: theme.colors.danger } : null, props.style]}
-      />
-      {error ? <AppText variant="caption" color="danger">{error}</AppText> : null}
+      <View style={[styles.inputBox, error ? { borderColor: theme.colors.danger } : null]}>
+        <TextInput
+          accessibilityLabel={label}
+          accessibilityHint={error ?? hint}
+          placeholderTextColor={theme.colors.textSubtle}
+          {...props}
+          style={[styles.input, props.style]}
+        />
+        {trailing}
+      </View>
+      {error ? (
+        <AppText variant="caption" color="danger" accessibilityLiveRegion="polite">
+          {error}
+        </AppText>
+      ) : hint ? (
+        <AppText variant="caption" color="textMuted">
+          {hint}
+        </AppText>
+      ) : null}
     </View>
   );
+}
+
+/** An error about the whole form or page; read out by screen readers. Renders nothing without a message. */
+export function ErrorMessage({ children }: { children?: string | null }) {
+  return children ? (
+    <AppText color="danger" accessibilityRole="alert" accessibilityLiveRegion="assertive">
+      {children}
+    </AppText>
+  ) : null;
 }
 
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
@@ -127,13 +162,19 @@ const useStyles = makeStyles((t) => ({
   field: {
     gap: t.spacing.xs,
   },
-  input: {
+  inputBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
     minHeight: t.controlHeight.md,
-    paddingHorizontal: t.spacing.md,
     borderWidth: 1,
     borderColor: t.colors.borderStrong,
     borderRadius: t.radius.md,
     backgroundColor: t.colors.surface,
+  },
+  input: {
+    flex: 1,
+    alignSelf: 'stretch',
+    paddingHorizontal: t.spacing.md,
     color: t.colors.text,
     fontSize: t.fontSize.md,
   },

@@ -30,6 +30,7 @@ npm run start      # Expo dev server; scan the QR code with Expo Go
 npm run android    # open directly on a connected device or emulator
 npm run web        # run the same app in a browser
 npm run lint       # Expo lint
+npm test           # tests (Jest); `npm run test:watch` keeps them running
 ```
 
 `EXPO_PUBLIC_API_URL` in `mobile/.env` is the server address. It must be the **local network IP** of the computer running the server, never `localhost` (see [Connecting the phone to the server](#5-connect-the-phone-to-the-server)). After changing `.env`, stop Expo and start it again with `npx expo start --clear`, because Expo caches the value.

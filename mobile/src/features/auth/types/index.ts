@@ -3,3 +3,9 @@ export interface LoginCredentials {
   email: string;
   password: string;
 }
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
