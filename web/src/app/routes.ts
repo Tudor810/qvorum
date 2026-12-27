@@ -26,6 +26,7 @@ import {
 } from '../features/auth'
 import { BuildingInvoicesPage, InvoiceFormPage, InvoicesPage } from '../features/billing'
 import { BillPage, BillsPage, PaymentsPage, PayPage, ReceiptPage } from '../features/bills'
+import { CalendarPage, DeadlineFormPage } from '../features/calendar'
 import { DashboardPage } from '../features/dashboard'
 import { ExportsPage } from '../features/exports'
 import { HomePage } from '../features/home'
@@ -100,6 +101,9 @@ export const routes: RouteObject[] = [
               { path: '/admin/arrears/:apartmentId/receipts/:id', Component: CashReceiptPage },
               { path: '/admin/statistics', Component: StatisticsPage },
               { path: '/admin/exports', Component: ExportsPage },
+              { path: '/admin/calendar', Component: CalendarPage },
+              { path: '/admin/calendar/new', Component: DeadlineFormPage },
+              { path: '/admin/calendar/:id/edit', Component: DeadlineFormPage },
             ],
           },
         ],

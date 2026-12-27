@@ -547,3 +547,21 @@ export interface MonthCollection {
   collected: Money
   outstanding: Money
 }
+
+// UC18 – Manage administrative deadline calendar
+
+export const DEADLINE_TYPES = ['INSPECTION', 'CONTRACT', 'PAYMENT', 'OTHER'] as const
+export type DeadlineType = (typeof DEADLINE_TYPES)[number]
+
+export interface Deadline {
+  id: Id
+  title: string
+  description: string | null
+  /** "2026-12-28" */
+  dueDate: IsoDate
+  type: DeadlineType
+  /** The administrator is notified this many days before; 0: on the day itself. */
+  remindDaysBefore: number
+}
+
+export type DeadlineInput = Omit<Deadline, 'id'>

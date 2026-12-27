@@ -4,7 +4,7 @@
  *
  * Classes: .container .stack .row .card .btn (.btn-primary .btn-secondary .btn-ghost .btn-danger
  * .btn-sm .btn-lg .btn-block) .field .label .input .hint .error .badge (.badge-{tone})
- * .list-plain .choices (.choice) .progress .row-between .pre-line .table (.table-scroll, .num) .alert (.alert-{tone}) .chart (.chart-*) .text-muted .text-subtle .text-sm .text-xs, headings h1-h4.
+ * .list-plain .choices (.choice) .progress .row-between .pre-line .table (.table-scroll, .num) .alert (.alert-{tone}) .chart (.chart-*) .calendar (.calendar-*) .text-muted .text-subtle .text-sm .text-xs, headings h1-h4.
  */
 
 *,
@@ -729,7 +729,70 @@ textarea.input {
   pointer-events: none;
 }
 
+/* ---------- Calendar (deadlines) ---------- */
+
+.calendar {
+  width: 100%;
+  table-layout: fixed; /* seven equal columns, whatever they hold */
+  border-collapse: collapse;
+}
+
+.calendar th {
+  padding: var(--space-sm) var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  text-align: left;
+}
+
+.calendar td {
+  height: 92px;
+  padding: var(--space-xs);
+  border: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.calendar-day {
+  display: inline-block;
+  min-width: 24px;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  line-height: 24px;
+  text-align: center;
+}
+
+.calendar-today {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+.calendar-item {
+  display: block;
+  overflow: hidden;
+  height: 24px;
+  margin-top: var(--space-xs);
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-sm);
+  line-height: 24px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 767px) {
+  /* Too narrow for titles: a coloured bar marks the day, and the list below has the details. */
+  .calendar td {
+    height: 56px;
+  }
+
+  .calendar-item {
+    height: 10px;
+    background: currentColor; /* the text colour of its type: strong enough without the title */
+    font-size: 0;
+  }
+
   .chart-label-wide {
     display: none;
   }

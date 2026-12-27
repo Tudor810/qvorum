@@ -16,6 +16,7 @@ const NAV = [
   { to: '/admin/arrears', label: strings.adminNav.arrears },
   { to: '/admin/statistics', label: strings.adminNav.statistics },
   { to: '/admin/exports', label: strings.adminNav.exports },
+  { to: '/admin/calendar', label: strings.adminNav.calendar },
   { to: '/admin/notifications', label: strings.adminNav.notifications },
   { to: '/admin/associations', label: strings.adminNav.associations },
   { to: '/admin/profile', label: strings.adminNav.profile },

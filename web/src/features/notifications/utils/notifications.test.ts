@@ -16,6 +16,7 @@ it('opens the item a notification is about', () => {
 
 it('sends the administrator to their own pages', () => {
   expect(targetPath(about('ISSUE_UPDATE', 102), ['ADMINISTRATOR'])).toBe('/admin/issues/102')
+  expect(targetPath(about('DEADLINE', 7), ['ADMINISTRATOR'])).toBe('/admin/calendar/7/edit')
   expect(targetPath(about('APPROVAL_RESULT', 1), ['ADMINISTRATOR'])).toBeNull()
 })
 
