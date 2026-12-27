@@ -6,12 +6,16 @@ const n = (id: number, createdAt: string, read = false) => ({ id, createdAt, rea
 const about = (type: AppNotification['type'], referenceId: number | null) => ({ type, referenceId }) as AppNotification
 
 it('opens the item a notification is about', () => {
-  expect(targetPath(about('NEW_VOTE', 5))).toBe('/votes/5')
-  expect(targetPath(about('NEW_ANNOUNCEMENT', 6))).toBe('/notice-board/6')
-  expect(targetPath(about('ISSUE_UPDATE', 102))).toBe('/issues/102')
-  expect(targetPath(about('ISSUE_UPDATE', null))).toBe('/issues')
-  expect(targetPath(about('DUE_DATE', 104))).toBe('/bills')
-  expect(targetPath(about('DEADLINE', 1))).toBeNull()
+  expect(targetPath(about('NEW_VOTE', 5), ['RESIDENT'])).toBe('/votes/5')
+  expect(targetPath(about('NEW_ANNOUNCEMENT', 6), ['RESIDENT'])).toBe('/notice-board/6')
+  expect(targetPath(about('ISSUE_UPDATE', 102), ['RESIDENT'])).toBe('/issues/102')
+  expect(targetPath(about('ISSUE_UPDATE', null), ['RESIDENT'])).toBe('/issues')
+  expect(targetPath(about('DUE_DATE', 104), ['RESIDENT'])).toBe('/bills')
+  expect(targetPath(about('DEADLINE', 1), ['RESIDENT'])).toBeNull()
+})
+
+it('does not send the administrator to the resident’s pages', () => {
+  expect(targetPath(about('ISSUE_UPDATE', 102), ['ADMINISTRATOR'])).toBeNull()
 })
 
 it('merges without duplicates, newest first', () => {

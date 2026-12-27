@@ -78,6 +78,7 @@ export const routes: RouteObject[] = [
               { path: '/admin/announcements/new', Component: AnnouncementFormPage },
               { path: '/admin/announcements/:id', Component: AnnouncementDetailsPage },
               { path: '/admin/announcements/:id/edit', Component: AnnouncementFormPage },
+              { path: '/admin/notifications', Component: NotificationsPage },
               { path: '/admin/votes', Component: ManagedVotesPage },
               { path: '/admin/votes/new', Component: NewVotePage },
               { path: '/admin/votes/:id', Component: ManagedVotePage },

@@ -2,13 +2,12 @@
 import { strings } from '@qvorum/shared'
 import { Link } from 'react-router'
 import { useNotifications } from '../hooks/useNotifications'
-import { targetPath } from '../utils/notifications'
 
 const t = strings.notifications
 
 export function LiveNotification() {
-  const { live, dismissLive, markRead } = useNotifications()
-  const target = live && targetPath(live)
+  const { live, dismissLive, pathOf, markRead } = useNotifications()
+  const target = live && pathOf(live)
 
   // The region is always on the page: screen readers only announce what changes inside an existing one.
   return (

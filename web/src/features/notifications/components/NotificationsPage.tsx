@@ -2,12 +2,11 @@
 import { formatDateTime, strings, type AppNotification } from '@qvorum/shared'
 import { Link } from 'react-router'
 import { useNotifications } from '../hooks/useNotifications'
-import { targetPath } from '../utils/notifications'
 
 const t = strings.notifications
 
 export function NotificationsPage() {
-  const { notifications, unreadCount, loading, error, markRead, markAllRead } = useNotifications()
+  const { notifications, unreadCount, loading, error, pathOf, markRead, markAllRead } = useNotifications()
 
   return (
     <section className="stack">
@@ -35,7 +34,7 @@ export function NotificationsPage() {
       {notifications.length > 0 && (
         <ul className="stack list-plain" aria-label={t.title}>
           {notifications.map((n) => (
-            <NotificationItem key={n.id} notification={n} onRead={() => void markRead(n.id)} />
+            <NotificationItem key={n.id} notification={n} target={pathOf(n)} onRead={() => void markRead(n.id)} />
           ))}
         </ul>
       )}
@@ -43,8 +42,14 @@ export function NotificationsPage() {
   )
 }
 
-function NotificationItem({ notification, onRead }: { notification: AppNotification; onRead: () => void }) {
-  const target = targetPath(notification)
+interface NotificationItemProps {
+  notification: AppNotification
+  /** The page it opens, or null when there is none. */
+  target: string | null
+  onRead: () => void
+}
+
+function NotificationItem({ notification, target, onRead }: NotificationItemProps) {
   return (
     <li className={`card stack${notification.read ? '' : ' card-unread'}`}>
       <div className="row">

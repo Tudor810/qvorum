@@ -377,6 +377,7 @@ export const strings = {
     apartments: 'Apartments',
     announcements: 'Announcements',
     votes: 'Votes',
+    notifications: 'Notifications',
     users: 'Accounts',
     associations: 'My associations',
     profile: 'Profile',

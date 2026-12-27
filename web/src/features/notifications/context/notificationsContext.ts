@@ -10,6 +10,8 @@ export interface NotificationsContextValue {
   /** The last one received live, until it is opened or dismissed. */
   live: AppNotification | null
   dismissLive: () => void
+  /** The page of the item it is about, or null when there is none. */
+  pathOf: (notification: AppNotification) => string | null
   markRead: (id: number) => Promise<void>
   markAllRead: () => Promise<void>
 }

@@ -6,10 +6,10 @@ import { useAuth } from '../../auth'
 import { connectLive } from '../api/liveNotifications'
 import { markAllReadRequest, markReadRequest, notificationsRequest } from '../api/notificationsApi'
 import type { NotificationsContextValue } from '../context/notificationsContext'
-import { mergeNotifications } from '../utils/notifications'
+import { mergeNotifications, targetPath } from '../utils/notifications'
 
 export function useNotificationsState(): NotificationsContextValue {
-  const { checkSession } = useAuth()
+  const { user, checkSession } = useAuth()
   const [notifications, setNotifications] = useState<AppNotification[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [live, setLive] = useState<AppNotification | null>(null)
@@ -73,6 +73,7 @@ export function useNotificationsState(): NotificationsContextValue {
     error,
     live,
     dismissLive: () => setLive(null),
+    pathOf: (notification) => targetPath(notification, user?.roles ?? []),
     markRead,
     markAllRead,
   }

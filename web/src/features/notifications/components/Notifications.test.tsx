@@ -1,6 +1,6 @@
 // UC4 inside the resident layout: list, badge and live banner. The app's own mocks answer, and the live
 // messages go through the real STOMP client (src/mocks/notifications.ts). Only GET /auth/me is faked.
-import { DISCONNECTED_BY_ADMIN, SESSION_ENDED, strings } from '@qvorum/shared'
+import { DISCONNECTED_BY_ADMIN, SESSION_ENDED, strings, type AppNotification } from '@qvorum/shared'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { routes } from '../../../app/routes'
 import { tokenStore } from '../../../lib/api'
 import { connectionsOf, disconnect, notify } from '../../../mocks/notifications'
-import { resident } from '../../../test/fixtures'
+import { administrator, resident } from '../../../test/fixtures'
 import { renderRoutes } from '../../../test/render'
 import { server } from '../../../test/server'
 
@@ -110,5 +110,48 @@ describe('live notifications', () => {
     await connected()
     page.unmount()
     await waitFor(() => expect(connectionsOf(resident.id)).toBe(0))
+  })
+})
+
+describe('the administrator’s notifications', () => {
+  const newIssue: AppNotification = {
+    id: 9,
+    type: 'ISSUE_UPDATE',
+    title: 'New issue report from apartment 1',
+    message: 'The lift is stuck.',
+    referenceId: 103,
+    createdAt: '2026-12-26T09:00:00Z',
+    read: false,
+  }
+
+  beforeEach(() => {
+    server.use(
+      http.get('*/auth/me', () => HttpResponse.json(administrator)),
+      http.get('*/notifications', () => HttpResponse.json([newIssue])),
+    )
+  })
+
+  it('counts them in the menu, without links to the resident’s pages', async () => {
+    server.use(http.put('*/notifications/9/read', () => new HttpResponse(null, { status: 204 })))
+    renderRoutes(routes, '/admin')
+    expect(await screen.findByLabelText(t.unreadCount(1))).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: new RegExp(strings.adminNav.notifications) }))
+
+    const [item] = await items()
+    expect(item).toHaveTextContent(newIssue.title)
+    expect(within(item).queryByRole('link')).not.toBeInTheDocument()
+    await userEvent.click(within(item).getByRole('button', { name: t.markRead }))
+    expect(screen.queryByLabelText(t.unreadCount(1))).not.toBeInTheDocument()
+  })
+
+  it('shows a live one on any page', async () => {
+    renderRoutes(routes, '/admin/votes')
+    await waitFor(() => expect(connectionsOf(administrator.id)).toBe(1), { timeout: 3000 })
+    const title = 'Vote result approved'
+    notify(administrator.id, { type: 'APPROVAL_RESULT', title, message: 'Roof repair', referenceId: 1 })
+    const banner = within(screen.getByRole('status', { name: t.live }))
+    expect(await banner.findByText(title)).toBeInTheDocument()
+    expect(banner.queryByRole('link')).not.toBeInTheDocument()
+    expect(await screen.findByLabelText(t.unreadCount(2))).toBeInTheDocument()
   })
 })
