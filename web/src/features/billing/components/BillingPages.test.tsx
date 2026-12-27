@@ -1,17 +1,18 @@
 // The server has these endpoints, so each test says what they answer.
-import { strings, type BillItem, type Invoice, type MaintenanceBill } from '@qvorum/shared'
+import { strings, type BillItem, type Invoice, type MaintenanceBill, type User } from '@qvorum/shared'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { routes } from '../../../app/routes'
 import { tokenStore } from '../../../lib/api'
-import { administrator } from '../../../test/fixtures'
+import { administrator, resident } from '../../../test/fixtures'
 import { renderRoutes } from '../../../test/render'
 import { server } from '../../../test/server'
 
 const t = strings.billing
 const PAGE = '/admin/invoices?month=2026-11'
+const president: User = { ...resident, id: 3, roles: ['PRESIDENT'], apartmentId: null }
 const water: Invoice = {
   id: 1,
   supplier: 'Aqua',
@@ -195,5 +196,31 @@ describe('invoices (UC16)', () => {
     expect(await screen.findByText(t.deleted)).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: t.bill })).not.toBeInTheDocument()
     expect(screen.getByText(t.empty)).toBeInTheDocument()
+  })
+})
+
+describe('invoices and bill for the president', () => {
+  beforeEach(() => {
+    server.use(
+      http.get('*/auth/me', () => HttpResponse.json(president)),
+      http.get('*/approvals', () => HttpResponse.json([])),
+    )
+  })
+
+  it('shows the invoices and a draft bill, without any button', async () => {
+    bill = draft
+    renderRoutes(routes, '/president/invoices?month=2026-11')
+    expect(await screen.findByRole('rowheader', { name: 'Aqua' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: t.bill })).toHaveTextContent(/RON\s300\.00/)
+    expect(screen.getByText(t.billStatuses.DRAFT)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: t.add })).not.toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: t.actions })).not.toBeInTheDocument()
+    expect(within(screen.getByRole('main')).queryAllByRole('button')).toEqual([])
+  })
+
+  it('says when the month has no bill, without how to make one', async () => {
+    renderRoutes(routes, '/president/invoices?month=2026-11')
+    expect(await screen.findByText(t.noBill)).toBeInTheDocument()
+    expect(within(screen.getByRole('main')).queryAllByRole('button')).toEqual([])
   })
 })

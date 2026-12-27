@@ -5,7 +5,7 @@ import { AuthLayout } from './AuthLayout'
 import { PresidentLayout } from './PresidentLayout'
 import { ResidentLayout } from './ResidentLayout'
 import { AnnouncementDetailsPage, AnnouncementFormPage, AnnouncementsPage } from '../features/announcements'
-import { ApartmentFormPage, ApartmentsPage } from '../features/apartments'
+import { ApartmentFormPage, ApartmentsPage, BuildingApartmentsPage } from '../features/apartments'
 import { ApprovalsPage, DecisionsPage } from '../features/approvals'
 import { ApartmentArrearsPage, ArrearsPage, CashReceiptPage } from '../features/arrears'
 import {
@@ -24,12 +24,12 @@ import {
   RequireAuth,
   RequirePresident,
 } from '../features/auth'
-import { InvoiceFormPage, InvoicesPage } from '../features/billing'
+import { BuildingInvoicesPage, InvoiceFormPage, InvoicesPage } from '../features/billing'
 import { BillPage, BillsPage, PaymentsPage, PayPage, ReceiptPage } from '../features/bills'
 import { DashboardPage } from '../features/dashboard'
 import { HomePage } from '../features/home'
 import { MeterPage, MetersPage } from '../features/meters'
-import { ManagedIssuePage, ManagedIssuesPage } from '../features/issue-management'
+import { BuildingIssuePage, BuildingIssuesPage, ManagedIssuePage, ManagedIssuesPage } from '../features/issue-management'
 import { IssuePage, IssuesPage, ReportIssuePage } from '../features/issues'
 import { AnnouncementPage, NoticeBoardPage } from '../features/notice-board'
 import { NotificationsPage } from '../features/notifications'
@@ -111,6 +111,10 @@ export const routes: RouteObject[] = [
             children: [
               { path: '/president', Component: ApprovalsPage },
               { path: '/president/decisions', Component: DecisionsPage },
+              { path: '/president/apartments', Component: BuildingApartmentsPage },
+              { path: '/president/issues', Component: BuildingIssuesPage },
+              { path: '/president/issues/:id', Component: BuildingIssuePage },
+              { path: '/president/invoices', Component: BuildingInvoicesPage },
               { path: '/president/arrears', Component: ArrearsPage },
               { path: '/president/arrears/:apartmentId', Component: ApartmentArrearsPage },
               { path: '/president/statistics', Component: StatisticsPage },

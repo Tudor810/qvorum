@@ -1,18 +1,19 @@
 // The issues come from the UC10 mock (src/mocks/issues.ts: 103 new lift, 102 plumbing in progress, 101 resolved).
 // The server has the other endpoints, so each test says what they answer.
-import { strings, type IssueReport, type ServiceCompany } from '@qvorum/shared'
+import { strings, type IssueReport, type ServiceCompany, type User } from '@qvorum/shared'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { routes } from '../../../app/routes'
 import { tokenStore } from '../../../lib/api'
-import { administrator } from '../../../test/fixtures'
+import { administrator, resident } from '../../../test/fixtures'
 import { renderRoutes } from '../../../test/render'
 import { server } from '../../../test/server'
 
 const t = strings.issueManagement
 const i = strings.issues
+const president: User = { ...resident, id: 3, roles: ['PRESIDENT'], apartmentId: null }
 const lift: ServiceCompany = { id: 7, name: 'Lift SRL', domain: 'ELEVATOR', email: 'lift@example.test', phone: '0264555102' }
 const plumber: ServiceCompany = { ...lift, id: 8, name: 'AquaFix', domain: 'PLUMBING' }
 const newIssue: IssueReport = {
@@ -190,5 +191,38 @@ describe('service companies (UC17)', () => {
     await click(strings.common.delete)
     expect(await screen.findByText(t.companyDeleted('Lift SRL'))).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('rowheader', { name: 'Lift SRL' })).not.toBeInTheDocument())
+  })
+})
+
+describe('issues for the president', () => {
+  beforeEach(() => {
+    server.use(
+      http.get('*/auth/me', () => HttpResponse.json(president)),
+      http.get('*/approvals', () => HttpResponse.json([])),
+      // The server refuses the president here, so the pages must not ask.
+      http.get('*/service-companies', () => HttpResponse.json({ message: 'Not for the president.' }, { status: 403 })),
+      http.get('*/issues', () => HttpResponse.json([started])),
+      http.get('*/issues/103', () => HttpResponse.json(started)),
+      http.get('*/issues/999', () => HttpResponse.json({ message: 'x' }, { status: 404 })),
+    )
+  })
+
+  it('opens an issue from the list, without any button to change it', async () => {
+    const { router } = renderRoutes(routes, '/president/issues')
+    await userEvent.click(await screen.findByRole('link', { name: 'Lift, apartment 1' }))
+    expect(await screen.findByText('The lift stops.')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/president/issues/103')
+    expect(screen.getByText('Assigned to Lift SRL.')).toBeInTheDocument()
+    expect(within(screen.getByRole('main')).queryAllByRole('button')).toEqual([])
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('link', { name: new RegExp(t.backToList) }))
+    expect(await screen.findByRole('group', { name: t.title })).toBeInTheDocument()
+    expect(screen.queryByText(t.companies)).not.toBeInTheDocument()
+  })
+
+  it('says when the issue does not exist', async () => {
+    renderRoutes(routes, '/president/issues/999')
+    expect(await screen.findByRole('alert')).toHaveTextContent(i.notFound)
   })
 })

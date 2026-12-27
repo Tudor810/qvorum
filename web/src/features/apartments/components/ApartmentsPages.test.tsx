@@ -1,16 +1,17 @@
-import { strings } from '@qvorum/shared'
+import { strings, type User } from '@qvorum/shared'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { describe, expect, it } from 'vitest'
 import { routes } from '../../../app/routes'
 import { tokenStore } from '../../../lib/api'
-import { administrator } from '../../../test/fixtures'
+import { administrator, resident } from '../../../test/fixtures'
 import { renderRoutes } from '../../../test/render'
 import { server } from '../../../test/server'
 
 const t = strings.apartments
 const { common } = strings
+const president: User = { ...resident, id: 3, roles: ['PRESIDENT'], apartmentId: null }
 
 function open(path: string) {
   tokenStore.set('jwt-1')
@@ -111,5 +112,39 @@ describe('apartments (UC12)', () => {
     open('/admin/apartments')
     expect(await screen.findByRole('alert')).toHaveTextContent('Broken')
     expect(screen.queryByText(t.empty)).not.toBeInTheDocument()
+  })
+})
+
+describe('apartments for the president', () => {
+  it('shows the apartments without any button to change them', async () => {
+    tokenStore.set('jwt-1')
+    server.use(
+      http.get('*/auth/me', () => HttpResponse.json(president)),
+      http.get('*/approvals', () => HttpResponse.json([])),
+      http.get('*/apartments', () =>
+        HttpResponse.json([
+          {
+            id: 2,
+            staircaseId: 1,
+            number: '1',
+            floor: 0,
+            area: 54.2,
+            share: 0.26,
+            occupants: 2,
+            meters: [{ id: 1, type: 'COLD_WATER', serialNumber: 'M3-1-CW' }],
+            residentName: 'Ana Popescu',
+          },
+        ]),
+      ),
+    )
+    renderRoutes(routes, '/president')
+    await userEvent.click(await screen.findByRole('link', { name: strings.presidentNav.apartments }))
+    const first = await row('1')
+    expect(first.getByText('Ana Popescu')).toBeInTheDocument()
+    expect(first.getByText('Cold water: M3-1-CW')).toBeInTheDocument()
+    expect(screen.getByText(t.sharesOff('26'))).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: t.add })).not.toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: t.actions })).not.toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: t.staircase })).not.toBeInTheDocument()
   })
 })

@@ -1,4 +1,4 @@
-// View: what was reported, the assigned company and every status change. Used by the resident and the administrator.
+// View: what was reported, the assigned company and every status change. Used by the resident, the administrator and the president.
 import { formatDate, strings, type IssueReport } from '@qvorum/shared'
 import { photoSrc } from '../../../lib/photoSrc'
 import { IssueStatusBadge } from './IssueStatusBadge'

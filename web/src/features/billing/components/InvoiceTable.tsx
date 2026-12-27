@@ -1,4 +1,4 @@
-// View: the month's invoices. Once the bill is published they can only be read.
+// View: the month's invoices. Once the bill is published they can only be read; the president always only reads.
 import { formatDate, formatMoney, strings, type Invoice } from '@qvorum/shared'
 import { Link } from 'react-router'
 import { ConfirmDelete } from '../../../components/ConfirmDelete'
@@ -9,19 +9,19 @@ const t = strings.billing
 interface InvoiceTableProps {
   month: string
   invoices: Invoice[]
-  published: boolean
+  readOnly: boolean
   busy: boolean
   error: string | null
   done: string | null
   onDelete: (id: number) => Promise<void>
 }
 
-export function InvoiceTable({ month, invoices, published, busy, error, done, onDelete }: InvoiceTableProps) {
+export function InvoiceTable({ month, invoices, readOnly, busy, error, done, onDelete }: InvoiceTableProps) {
   return (
     <section className="stack">
       <div className="row row-between">
         <h3>{t.invoices}</h3>
-        {!published && (
+        {!readOnly && (
           <Link to={`/admin/invoices/new?month=${month}`} className="btn btn-primary">
             {t.add}
           </Link>
@@ -55,7 +55,7 @@ export function InvoiceTable({ month, invoices, published, busy, error, done, on
                   <th scope="col">{t.issueDate}</th>
                   <th scope="col">{t.category}</th>
                   <th scope="col">{t.split}</th>
-                  {!published && <th scope="col">{t.actions}</th>}
+                  {!readOnly && <th scope="col">{t.actions}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -72,7 +72,7 @@ export function InvoiceTable({ month, invoices, published, busy, error, done, on
                       <td>{formatDate(invoice.issueDate)}</td>
                       <td>{invoice.category}</td>
                       <td>{strings.bills.splitMethods[invoice.splitMethod]}</td>
-                      {!published && (
+                      {!readOnly && (
                         <td>
                           <div className="row">
                             <Link

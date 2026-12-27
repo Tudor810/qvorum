@@ -9,6 +9,8 @@ const t = strings.billing
 interface MonthBillProps {
   bill: MaintenanceBill | null
   hasInvoices: boolean
+  /** For the president: no buttons. */
+  readOnly: boolean
   busy: boolean
   error: { message: string; apartments: string[] } | null
   done: string | null
@@ -16,7 +18,16 @@ interface MonthBillProps {
   onPublish: (billId: number) => Promise<void>
 }
 
-export function MonthBill({ bill, hasInvoices, busy, error, done, onGenerate, onPublish }: MonthBillProps) {
+export function MonthBill({
+  bill,
+  hasInvoices,
+  readOnly,
+  busy,
+  error,
+  done,
+  onGenerate,
+  onPublish,
+}: MonthBillProps) {
   const published = bill?.status === 'PUBLISHED'
 
   return (
@@ -44,12 +55,12 @@ export function MonthBill({ bill, hasInvoices, busy, error, done, onGenerate, on
         </p>
       ) : (
         <p className="text-muted">
-          {t.noBill} {t.billIntro}
+          {t.noBill} {!readOnly && t.billIntro}
         </p>
       )}
       {bill && <BillTable items={bill.items} published={published} />}
 
-      {!published && (
+      {!published && !readOnly && (
         <div className="row">
           <button
             type="button"
