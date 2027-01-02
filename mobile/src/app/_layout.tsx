@@ -1,13 +1,26 @@
-import { Stack } from 'expo-router';
+import { Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
 import { areaFor, AuthProvider, useAuth } from '@/features/auth';
+import { useNavigationTheme } from '@/lib/navigation';
 
 export default function RootLayout() {
+  const theme = useNavigationTheme();
+  const { background } = theme.colors;
+
+  // The window behind the whole app, which is white by default.
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(background);
+  }, [background]);
+
   return (
-    <AuthProvider>
-      <StatusBar style="auto" />
-      <RootNavigator />
-    </AuthProvider>
+    <ThemeProvider value={theme}>
+      <AuthProvider>
+        <StatusBar style="auto" />
+        <RootNavigator />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

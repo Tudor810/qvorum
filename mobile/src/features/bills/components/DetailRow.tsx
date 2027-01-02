@@ -25,6 +25,7 @@ export function DetailRow({ label, note, value, strong }: { label: string; note?
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: t.spacing.md },
-  label: { flexShrink: 1 },
-  value: { flexShrink: 1, textAlign: 'right' },
+  label: { flex: 1 },
+  // Never squeezed by a long label: an amount would break in the middle of the number.
+  value: { flexShrink: 0, maxWidth: '65%', textAlign: 'right' },
 }));
