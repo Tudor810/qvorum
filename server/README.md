@@ -126,6 +126,7 @@ com.qvorum.server
 ├─ security/      login, tokens, password hashing, access rules
 ├─ exception/     errors and how they become HTTP responses
 ├─ config/        application-wide configuration
+├─ integration/   Stripe, email and SMS
 ├─ monitoring/    connected clients and request history
 └─ console/       system administrator commands
 ```
@@ -158,7 +159,7 @@ The reasons for this split:
 2. **Rules are written once.** If the maintenance list can be generated both from an HTTP request and from a scheduled task, both call the same service method. Logic placed inside a controller would have to be copied.
 3. **Testing is simpler.** A service can be tested by giving it fake repositories, without starting a web server or a database.
 4. **Changes stay local.** Renaming a URL only touches a controller; changing a table only touches the entity and the repository.
-5. **It matches the documentation.** The project requires package and class diagrams; this structure maps one-to-one onto a layered package diagram (controller → service → repository → model).
+5. **It matches the documentation.** The packages are the ones in the package diagram (`docs/Qvorum_Architecture_Diagrams.drawio`): controller → service → repository → model.
 6. **It is the most common Spring Boot layout**, so tutorials, examples and Stack Overflow answers will look familiar.
 
 **The dependency rule:** a layer may only use the layers below it. A controller uses services, a service uses repositories, never the other way around. A repository never calls a service, and a service never knows about HTTP.
@@ -167,7 +168,7 @@ The reasons for this split:
 
 #### `controller/`: the HTTP entry points
 
-One class per area of the API (`AuthController`, later `AnnouncementController`, `InvoiceController`, …). A controller method:
+One class per area of the API (`AuthController`, `AnnouncementController`, `InvoiceController`, …). A controller method:
 - declares the URL and HTTP method (`@PostMapping("/login")`);
 - receives input (`@RequestBody`, `@PathVariable`, `@RequestParam`) as DTOs and validates it with `@Valid`;
 - calls **one** service method and returns its result.
@@ -248,7 +249,7 @@ Every error looks the same, so the clients can show `message` to the user direct
 
 #### `config/`: application-wide setup
 
-Configuration that is not tied to one feature: [`CorsConfig`](src/main/java/com/qvorum/server/config/CorsConfig.java) allows the web app (which runs on a different address/port) to call the API; browsers block such calls unless the server allows them (**CORS**). The WebSocket configuration for notifications and beans for external libraries (Stripe client, email sender) will also go here.
+Configuration that is not tied to one feature: [`CorsConfig`](src/main/java/com/qvorum/server/config/CorsConfig.java) allows the web app (which runs on a different address/port) to call the API; browsers block such calls unless the server allows them (**CORS**). `WebSocketConfig` sets up the live notifications and `SchedulingConfig` turns on the work that runs by itself, such as the deadline reminders.
 
 #### `monitoring/`: what the system administrator observes
 
@@ -307,7 +308,7 @@ On every start, Flyway checks which scripts have already run (it records them in
 Why Flyway instead of letting Hibernate create tables: the schema is written explicitly in SQL, it is versioned in Git, every machine ends up with exactly the same database, and the scripts double as the database deliverable of the project.
 
 **Rules:**
-- To change the database, add a new file `V4__description.sql`, `V5__…`. **Never edit a script that has already run**; Flyway detects the change and refuses to start.
+- To change the database, add a new file with the next free number, such as `V15__description.sql`. **Never edit a script that has already run**; Flyway detects the change and refuses to start.
 - Each entity must match its table, otherwise the validation fails at start-up.
 - During development, if the database gets into a bad state, delete it and start again (see section 7.3); all scripts run again from V1.
 
@@ -384,7 +385,7 @@ java -jar target/server-0.0.1-SNAPSHOT.jar   # run the built jar
 
 Example: announcements (UC14, "Manage announcements").
 
-1. **Database:** add `V4__create_announcements.sql` with the `CREATE TABLE announcements (...)` statement from the ERD.
+1. **Database:** if the table does not exist yet, add a migration with the next free number (section 6). `announcements` was created by `V4__create_full_schema.sql`.
 2. **Entity:** `model/Announcement.java` with `@Entity`, fields matching the columns, relationships (e.g. `@ManyToOne` to the author).
 3. **Repository:** `repository/AnnouncementRepository.java` extending `JpaRepository<Announcement, Long>`, plus query methods you need (`findAllByOrderByPublishedAtDesc()`).
 4. **DTOs:** `dto/community/AnnouncementDto.java` for responses and `dto/community/AnnouncementRequest.java` for input, with validation annotations. Add the matching TypeScript types to `shared/src/types`.
@@ -396,9 +397,9 @@ Keep URLs as plural nouns (`/announcements`, `/invoices`, `/issues/{id}`) and us
 
 ---
 
-## 9. What is not implemented yet
+## 9. How each part is implemented
 
-Already in place (phase 0):
+Every use case of the project is implemented on the server.
 
 - **Authentication on every request:** `JwtAuthenticationFilter` reads `Authorization: Bearer <token>`; every endpoint except `POST /auth/login`, `POST /auth/register`, `POST /auth/verify-email` and the signed photo links needs a valid token (401 otherwise). Restrict an endpoint to a role with `@PreAuthorize("hasRole('ADMINISTRATOR')")` (403 otherwise). A controller gets the current user with a parameter `@AuthenticationPrincipal AuthenticatedUser currentUser`. Endpoints: `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`.
 - **Registration (UC11):** `RegistrationService` saves the administrator and the first association, then emails a link, all in one transaction: if the email fails, nothing is saved. The database keeps only a hash of the token in the link, and while that hash is present the account cannot log in. The link leads to the web app at `WEB_URL` (`server/.env`, by default `http://localhost:5173`). `PendingRegistrations` deletes an unconfirmed registration when someone else needs its email or fiscal code.
@@ -435,10 +436,6 @@ Already in place (phase 0):
 - **Client sessions:** each login creates a client session in `ClientRegistry`, and its id is stored in the token. Logout, or `disconnect <id>` in the console, ends the session and the token stops working at once. Sessions live in memory, so restarting the server logs everyone out.
 - **Connected clients (UC24):** `clients` in the console prints `ClientRegistry` as a table (`TextTable`). `ClientDevice` keeps the address and the app of each login; `ClientApp` recognizes browsers by the `User-Agent` header, and everything else counts as the mobile app. `ExpiredSessions` ends the sessions whose token has expired, once a minute (`qvorum.sessions.check-interval`).
 - **Request history:** `RequestLoggingFilter` writes every request (method, path, status, duration, client, user) and every connect/disconnect to `request_logs`. In the console, `history` shows the events of a period and `export` saves them to a CSV file (UC25): `HistoryCommands` reads the command, `RequestHistory` finds the events and writes the file. A relative file name is saved in the folder the server was started from. The file contains emails, so never commit it.
-- **Email and SMS:** `EmailService` (SMTP; in development Mailpit from `docker-compose.yml` catches every email, see http://localhost:8025) and `SmsService` (writes to the log for now), both in `integration/`.
+- **Email and SMS:** `EmailService` (SMTP; in development Mailpit from `docker-compose.yml` catches every email, see http://localhost:8025) and `SmsService` (simulated: it writes the message to the log), both in `integration/`.
 - **Photo uploads:** `FileStorageService` stores JPEG/PNG files under `UPLOAD_DIR` and returns the relative path to save in the database.
 - **Tests:** `./mvnw test` starts its own PostgreSQL in Docker (Testcontainers), so Docker must be running, but the development database is never touched.
-
-Next steps:
-
-- **Tests:** service tests with fake repositories for each new feature.
