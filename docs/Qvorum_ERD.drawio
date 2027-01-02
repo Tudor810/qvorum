@@ -185,7 +185,7 @@
           <mxGeometry x="0" y="168" width="250" height="20" as="geometry" />
         </mxCell>
         <mxCell id="erd_61" value="meters" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#DDEFFC;strokeColor=#2A6496;fontSize=12;fontFamily=Arial;" vertex="1" parent="1">
-          <mxGeometry x="400" y="1002" width="250" height="108" as="geometry" />
+          <mxGeometry x="400" y="1002" width="250" height="128" as="geometry" />
         </mxCell>
         <mxCell id="erd_62" value="&lt;u&gt;&lt;b&gt;PK&lt;/b&gt; id: bigint&lt;/u&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Arial;" vertex="1" parent="erd_61">
           <mxGeometry x="0" y="28" width="250" height="20" as="geometry" />
@@ -198,6 +198,8 @@
         </mxCell>
         <mxCell id="erd_65" value="&lt;b&gt;UK&lt;/b&gt; serial_number: varchar(50)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Arial;" vertex="1" parent="erd_61">
           <mxGeometry x="0" y="88" width="250" height="20" as="geometry" />
+        </mxCell><mxCell id="erd_meters_removed_at" value="removed_at: timestamp" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Arial;" vertex="1" parent="erd_61">
+          <mxGeometry x="0" y="108" width="250" height="20" as="geometry" />
         </mxCell>
         <mxCell id="erd_66" value="occupancy_declarations" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#DDEFFC;strokeColor=#2A6496;fontSize=12;fontFamily=Arial;" vertex="1" parent="1">
           <mxGeometry x="400" y="1150" width="250" height="128" as="geometry" />
@@ -491,7 +493,7 @@
           <mxGeometry x="0" y="188" width="250" height="20" as="geometry" />
         </mxCell>
         <mxCell id="erd_163" value="votes" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#DDEFFC;strokeColor=#2A6496;fontSize=12;fontFamily=Arial;" vertex="1" parent="1">
-          <mxGeometry x="1120" y="1042" width="250" height="188" as="geometry" />
+          <mxGeometry x="1120" y="1042" width="250" height="208" as="geometry" />
         </mxCell>
         <mxCell id="erd_164" value="&lt;u&gt;&lt;b&gt;PK&lt;/b&gt; id: bigint&lt;/u&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Arial;" vertex="1" parent="erd_163">
           <mxGeometry x="0" y="28" width="250" height="20" as="geometry" />
@@ -516,6 +518,8 @@
         </mxCell>
         <mxCell id="erd_171" value="created_at: timestamp" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Arial;" vertex="1" parent="erd_163">
           <mxGeometry x="0" y="168" width="250" height="20" as="geometry" />
+        </mxCell><mxCell id="erd_votes_eligible_apartments" value="eligible_apartments: int" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Arial;" vertex="1" parent="erd_163">
+          <mxGeometry x="0" y="188" width="250" height="20" as="geometry" />
         </mxCell>
         <mxCell id="erd_172" value="ballots" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#DDEFFC;strokeColor=#2A6496;fontSize=12;fontFamily=Arial;" vertex="1" parent="1">
           <mxGeometry x="1120" y="1270" width="250" height="128" as="geometry" />
@@ -551,7 +555,7 @@
           <mxGeometry x="0" y="88" width="250" height="20" as="geometry" />
         </mxCell>
         <mxCell id="erd_183" value="payments" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#DDEFFC;strokeColor=#2A6496;fontSize=12;fontFamily=Arial;" vertex="1" parent="1">
-          <mxGeometry x="1480" y="278" width="250" height="188" as="geometry" />
+          <mxGeometry x="1480" y="278" width="250" height="208" as="geometry" />
         </mxCell>
         <mxCell id="erd_184" value="&lt;u&gt;&lt;b&gt;PK&lt;/b&gt; id: bigint&lt;/u&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Arial;" vertex="1" parent="erd_183">
           <mxGeometry x="0" y="28" width="250" height="20" as="geometry" />
@@ -576,6 +580,8 @@
         </mxCell>
         <mxCell id="erd_191" value="paid_at: timestamp" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Arial;" vertex="1" parent="erd_183">
           <mxGeometry x="0" y="168" width="250" height="20" as="geometry" />
+        </mxCell><mxCell id="erd_payments_payer_name" value="payer_name: varchar(201)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Arial;" vertex="1" parent="erd_183">
+          <mxGeometry x="0" y="188" width="250" height="20" as="geometry" />
         </mxCell>
         <mxCell id="erd_192" value="vote_options" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#DDEFFC;strokeColor=#2A6496;fontSize=12;fontFamily=Arial;" vertex="1" parent="1">
           <mxGeometry x="1480" y="506" width="250" height="88" as="geometry" />

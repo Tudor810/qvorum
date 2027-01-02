@@ -323,7 +323,7 @@
           <mxGeometry height="1468" width="4" x="818" y="56" as="geometry" />
         </mxCell>
         <mxCell id="uc1_7" parent="1" style="rounded=0;html=1;fillColor=none;strokeColor=#BBBBBB;dashed=1;" value="" vertex="1">
-          <mxGeometry height="1468" width="1200" x="-163" y="70" as="geometry" />
+          <mxGeometry height="1468" width="1200" x="20" y="56" as="geometry" />
         </mxCell>
         <mxCell id="uc1_8" parent="1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="24" width="24" x="208" y="186" as="geometry" />
@@ -2830,7 +2830,7 @@
         <mxCell id="uc14_15" value="operation?" style="rhombus;whiteSpace=nowrap;html=1;fillColor=#7FE5E5;strokeColor=#2C7A7B;fontSize=10;fontStyle=2;labelPosition=right;verticalLabelPosition=top;align=left;verticalAlign=bottom;spacingLeft=-6;fontFamily=Arial;" vertex="1" parent="1">
           <mxGeometry x="203" y="415" width="34" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="uc14_16" value="Enter title, content, type, attachments" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fontSize=11;fontStyle=1;fontFamily=Arial;fillColor=#FFF9C4;strokeColor=#8C7A00;" vertex="1" parent="1">
+        <mxCell id="uc14_16" value="Enter title, content, type, event date" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fontSize=11;fontStyle=1;fontFamily=Arial;fillColor=#FFF9C4;strokeColor=#8C7A00;" vertex="1" parent="1">
           <mxGeometry x="40" y="485" width="170" height="50" as="geometry" />
         </mxCell>
         <mxCell id="uc14_17" value="Check the fields" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fontSize=11;fontStyle=1;fontFamily=Arial;fillColor=#DDF7F7;strokeColor=#2C7A7B;" vertex="1" parent="1">
